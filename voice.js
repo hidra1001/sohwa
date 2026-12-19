@@ -4,7 +4,14 @@
   let list = null;
   try { fetch('audio/list.json').then(r => r.ok ? r.json() : null).then(a => { if (a) list = new Set(a); }).catch(() => {}); } catch (e) {}
   let cur = null;
-  const mode = () => { try { return localStorage.getItem('rp-voice') || 'clip'; } catch (e) { return 'clip'; } };
+  const mode = () => {
+    try {
+      const raw = localStorage.getItem('rp-voice');
+      if (!raw) return 'clip';
+      try { const v = JSON.parse(raw); return typeof v === 'string' ? v : 'clip'; }
+      catch (e) { return raw; }
+    } catch (e) { return 'clip'; }
+  };
   function tts(text) {
     try {
       if (!('speechSynthesis' in window)) return;

@@ -2,7 +2,7 @@
 import asyncio, re, os, sys, json
 import edge_tts
 
-APP = r"C:\dev\9th yeolmu\rainbow-app"
+APP = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(APP, "audio")
 os.makedirs(OUT, exist_ok=True)
 VOICE, RATE, PITCH = "ko-KR-SunHiNeural", "-20%", "+25Hz"
@@ -11,21 +11,26 @@ def safe(t):
     return re.sub(r"[.?!,]", "", t).strip().replace(" ", "_")
 
 texts = set()
-for f in ["hangul.html", "index.html", "arcade.html"]:
+for f in ["hangul.html", "brain.html", "index.html", "arcade.html"]:
     p = os.path.join(APP, f)
     if not os.path.exists(p): continue
     src = open(p, encoding="utf-8").read()
-    # WORDS: ['사과','🍎'] 꼴, SENTS: ['사과','문장.'] 꼴, ONOMAT: ['개굴개굴','개구리','🐸'] 꼴
-    for m in re.finditer(r"\['([가-힣]+)','([^']+)'(?:,'([^']+)')?\]", src):
+    # WORDS: ['사과','🍎'] 꼴, ONOMAT: ['개굴개굴','개구리','🐸'] 꼴, OPPOSITES: ['크다','작다','🐘','🐜'] 꼴
+    for m in re.finditer(r"\['([가-힣]+)','([^']+)'(?:,'([^']+)')?(?:,'([^']+)')?\]", src):
         texts.add(m.group(1))
-        for g in (m.group(2), m.group(3)):
+        for g in (m.group(2), m.group(3), m.group(4)):
             if g and re.search(r"[가-힣]", g) and not re.search(r"[\U0001F000-\U0001FFFF]", g):
                 texts.add(g)
     for m in re.finditer(r"\['(반대말|비슷한말)?:?([가-힣]+)','([가-힣]+)'\]", src):
         texts.add(m.group(2)); texts.add(m.group(3))
     for m in re.finditer(r"\[\['([가-힣]+)','([가-힣]+)'\]", src):
         texts.add(m.group(1)); texts.add(m.group(2))
-PHRASES = ["일반 친구를 만났어요!", "희귀 친구를 만났어요!", "영웅 친구를 만났어요!", "전설 친구를 만났어요!", "신화 친구를 만났어요!", "새 친구를 만났어요!", "안녕! 나는 소화 놀이터 친구야", "어서 와요!", "잘했어요!", "다시 한번 해 봐요"]
+PHRASES = [
+    "일반 친구를 만났어요!", "희귀 친구를 만났어요!", "영웅 친구를 만났어요!", "전설 친구를 만났어요!", "신화 친구를 만났어요!",
+    "새 친구를 만났어요!", "안녕! 나는 소화 놀이터 친구야", "어서 와요!", "잘했어요!", "다시 한번 해 봐요",
+    "ㄱ으로 시작하는 것", "ㄴ으로 시작하는 것", "ㄷ으로 시작하는 것", "ㅁ으로 시작하는 것", "ㅂ으로 시작하는 것", "ㅅ으로 시작하는 것",
+    "동물", "과일", "탈것", "음식", "자연", "물건",
+]
 texts.update(PHRASES)
 texts = sorted(t for t in texts if 1 <= len(t) <= 40)
 print("texts:", len(texts))

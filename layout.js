@@ -5,14 +5,14 @@
     if (!game || game.querySelector('.cols')) return;
     const byId = ids => ids.map(id => document.getElementById(id)).filter(Boolean);
     let L = [], R = [], wide = false;
-    if (document.getElementById('answers')) {            // 아케이드: 무대 | 규칙·답·안내
-      L = byId(['area']); R = byId(['ask', 'answers', 'skip-btn', 'feedback']); wide = true;
-    } else if (document.getElementById('area')) {        // 두뇌: 판 | 안내
-      L = byId(['area']); R = byId(['ask', 'feedback']); wide = true;
+    if (document.getElementById('answers')) {            // 아케이드: 무대 | 규칙·답·조작·안내
+      L = byId(['area']); R = byId(['ask', 'answers', 'catch-pad', 'skip-btn', 'feedback']); wide = true;
+    } else if (document.getElementById('area')) {        // 두뇌: 판 | 안내·조작
+      L = byId(['area']); R = byId(['ask', 'brain-ctrl', 'feedback']); wide = true;
     } else if (document.getElementById('pad')) {         // 산수: 문제 | 보기·숫자판
       L = byId(['ask', 'stage', 'eq']); R = byId(['choices', 'pad', 'feedback']);
-    } else {                                              // 한글: 그림·낱말 | 보기·타일
-      L = [...game.querySelectorAll('.pic'), ...byId(['ask', 'word'])]; R = byId(['choices', 'tiles', 'tools', 'feedback']);
+    } else {                                              // 한글: 그림·낱말 | 보기·타일·따라쓰기
+      L = [...game.querySelectorAll('.pic'), ...byId(['ask', 'word'])]; R = byId(['choices', 'tiles', 'trace-wrap', 'tools', 'feedback']);
     }
     if (!L.length) return;
     const cols = document.createElement('div'); cols.className = 'cols' + (wide ? ' wide-left' : '');

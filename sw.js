@@ -1,6 +1,11 @@
 /* 무지개 놀이터 서비스 워커: 오프라인에서도 놀 수 있게 파일을 저장해요 */
-const VERSION = 'rainbow-202609142113';
-const CORE = ['./', './index.html', './math.html', './hangul.html', './brain.html', './arcade.html', './voice.js', './chars.js', './img/pegasus.svg', './layout.css', './layout.js', './fit.js', './audio/list.json', './qr.png', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const VERSION = 'rainbow-202612200117';
+const CORE = ['./', './index.html', './math.html', './hangul.html', './brain.html', './arcade.html', './studio.html', './coloring-art.js', './common.css', './common.js', './voice.js', './chars.js', './img/pegasus.svg',
+  './img/coloring/cat.png', './img/coloring/dino.png', './img/coloring/whale.png',
+  './img/coloring/unicorn.png', './img/coloring/castle.png', './img/coloring/mermaid.png',
+  './img/coloring/rocket.png', './img/coloring/firetruck.png', './img/coloring/train.png',
+  './img/coloring/cake.png', './img/coloring/icecream.png', './img/coloring/butterfly.png',
+  './layout.css', './layout.js', './fit.js', './audio/list.json', './qr.png', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));

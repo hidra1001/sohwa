@@ -2011,10 +2011,9 @@
     const t = DOT_TEMPLATES[dState.idx], target = t.pts[dState.step];
     const dm = getDotMetrics(t.diff);
     const isEasy = t.diff === 'easy';
-    // 중급·도전은 드래그 중(move) 근접 자동 연결 금지: 직접 누르거나(down) 점 위에 놓을 때만(up) 연결
-    const canConnect = isEasy ? (phase === 'down' || phase === 'move') : (phase === 'down' || phase === 'up');
-    const hitR = isEasy ? dm.hitR : (dm.rTodo + 2);
-    if (canConnect && target && Math.hypot(pt.x - target[0], pt.y - target[1]) <= hitR) {
+    // 모든 난이도에서 펜을 떼지 않고 드래그로 연속 연결 가능. 보통·도전은 점 원 안(rTodo)에 정확히 들어와야 연결!
+    const hitR = isEasy ? dm.hitR : dm.rTodo;
+    if ((phase === 'down' || phase === 'move') && target && Math.hypot(pt.x - target[0], pt.y - target[1]) <= hitR) {
       dState.shakeIdx = -1;
       sndNote(SCALE[dState.step % SCALE.length], .28);
       spawnDotSpark(target[0], target[1], 14);
@@ -2033,8 +2032,8 @@
       }
       return;
     }
-    // 다른 숫자 점을 직접 눌렀거나(down) 놓았을 때(up) 흔들림 피드백
-    if (phase === 'down' || (!isEasy && phase === 'up')) {
+    // 다른 숫자 점을 직접 눌렀을 때(down)만 흔들림 피드백
+    if (phase === 'down') {
       const hitNode = e.target.closest && e.target.closest('[data-doti]');
       const idx = hitNode ? +hitNode.dataset.doti : -1;
       if (idx >= dState.step + 1) {
@@ -2054,13 +2053,9 @@
   $('dots-svg').addEventListener('pointermove', e => {
     if (dState.dragging) checkDotPtr(e, 'move');
   });
-  $('dots-svg').addEventListener('pointerup', e => {
-    if (dState.dragging) checkDotPtr(e, 'up');
+  ['pointerup','pointercancel'].forEach(ev => $('dots-svg').addEventListener(ev, () => {
     dState.dragging = false; dState.ptr = null; updateLiveLine();
-  });
-  $('dots-svg').addEventListener('pointercancel', () => {
-    dState.dragging = false; dState.ptr = null; updateLiveLine();
-  });
+  }));
   $('d-guide-toggle').addEventListener('click', () => {
     dState.guideOn = !dState.guideOn;
     $('d-guide-toggle').setAttribute('aria-pressed', String(dState.guideOn));

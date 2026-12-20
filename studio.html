@@ -42,6 +42,45 @@
   }
   .s-home:active { transform: translateY(2px); box-shadow: 0 1px 0 #EBB18A; }
   .s-tabs { display: flex; gap: 5px; flex: 1; justify-content: center; }
+  .s-mid { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; min-width: 0; }
+  .s-mode-btn {
+    font-family: var(--display); font-size: 15px; border: 2px solid #F5C8DC; background: #FFF5F9;
+    color: var(--plum); border-radius: 20px; padding: 6px 14px; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 3px 0 #F0D2DF; max-width: 240px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .s-mode-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #F0D2DF; }
+  body.theme-glow .s-mode-btn { background: #27235C; border-color: #6366F1; color: #E0E7FF; box-shadow: 0 3px 0 #141238; }
+  .s-save-badge {
+    font-family: var(--display); font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    white-space: nowrap; flex: none; border: 2px solid transparent; transition: background .2s, color .2s;
+  }
+  .s-save-badge[data-state="saved"] { background: #EAF9EE; color: #2E7D32; border-color: #BFE9C8; }
+  .s-save-badge[data-state="saving"] { background: #FFF8E1; color: #A66A00; border-color: #FFE082; }
+  .s-save-badge[data-state="fresh"] { background: #F5F1F4; color: var(--plum-soft); border-color: #E6DCE3; }
+  body.theme-glow .s-save-badge[data-state="saved"] { background: rgba(46,125,50,.28); color: #A5D6A7; border-color: #4CAF50; }
+  body.theme-glow .s-save-badge[data-state="saving"] { background: rgba(255,193,7,.22); color: #FFE082; border-color: #FFD54F; }
+  body.theme-glow .s-save-badge[data-state="fresh"] { background: rgba(255,255,255,.1); color: #C7D2FE; border-color: rgba(165,180,252,.35); }
+  .mode-menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+  .mode-pick {
+    display: flex; align-items: center; gap: 10px; text-align: left; width: 100%;
+    border: 3px solid #F5D5B8; background: #FFF8F2; border-radius: 20px; padding: 12px 14px;
+    font-family: var(--display); font-size: 17px; color: var(--plum); cursor: pointer;
+    box-shadow: 0 4px 0 #EBD0B9; transition: transform .08s;
+  }
+  .mode-pick i { font-style: normal; font-size: 28px; line-height: 1; flex: none; }
+  .mode-pick small { display: block; font-family: var(--body); font-size: 12px; color: var(--plum-soft); margin-top: 2px; }
+  .mode-pick:active { transform: translateY(2px); box-shadow: 0 2px 0 #EBD0B9; }
+  .mode-pick[aria-pressed="true"] { border-color: var(--pink-deep); background: #FFF0F6; box-shadow: 0 4px 0 #F2B5CF; }
+  .mode-pick.wide { grid-column: 1 / -1; justify-content: center; }
+  .more-list { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+  .more-btn {
+    width: 100%; border: 3px solid #F5D5B8; background: #FFF8F2; color: var(--plum);
+    border-radius: 18px; padding: 12px 16px; font-family: var(--display); font-size: 16px;
+    cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 4px 0 #EBD0B9;
+  }
+  .more-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #EBD0B9; }
+  .more-btn.more-danger { background: #FFF1F2; border-color: #FDA4AF; color: #BE123C; box-shadow: 0 4px 0 #FECDD3; }
   .s-tab {
     font-family: var(--display); font-size: 14px; border: 2px solid #F5D0E0; background: #fff;
     color: var(--plum-soft); border-radius: 18px; padding: 6px 11px; cursor: pointer; white-space: nowrap;
@@ -402,6 +441,7 @@
 <script src="voice.js"></script>
 <script src="chars.js"></script>
 <script src="common.js"></script>
+<script src="studio-db.js"></script>
 <script src="coloring-art.js"></script>
 <script src="dots-data.js"></script>
 </head>
@@ -409,19 +449,16 @@
 <canvas id="confetti"></canvas>
 
 <header class="s-top">
-  <a class="s-home" href="index.html">🏠 놀이터</a>
-  <div class="s-tabs" id="s-tabs">
-    <button type="button" class="s-tab" data-mode="color" aria-pressed="true">🎨 색칠</button>
-    <button type="button" class="s-tab" data-mode="glow">✨ 야광</button>
-    <button type="button" class="s-tab" data-mode="sticker">🧸 스티커</button>
-    <button type="button" class="s-tab" data-mode="dots">🔗 점잇기</button>
-    <button type="button" class="s-tab" data-mode="puzzle">🧩 모양퍼즐</button>
+  <button type="button" class="s-home" id="act-back">← 그림·꾸미기</button>
+  <div class="s-mid">
+    <button type="button" class="s-mode-btn" id="mode-menu-btn" aria-haspopup="dialog">🎨 색칠공부 ▾</button>
+    <span class="s-save-badge" id="save-badge" data-state="fresh">✨ 새 작품</span>
   </div>
   <div class="s-acts">
     <button type="button" class="s-act magic" id="act-replay" hidden>🎬 다시 그리기</button>
     <button type="button" class="s-act" id="act-undo">↩ 되돌리기</button>
-    <button type="button" class="s-act" id="act-clear">🔄 처음부터</button>
-    <button type="button" class="s-act save" id="act-save">💾 저장</button>
+    <button type="button" class="s-act save" id="act-save">📸 사진</button>
+    <button type="button" class="s-act" id="act-more" aria-label="더보기">⋯</button>
   </div>
 </header>
 
@@ -629,12 +666,35 @@
 <!-- 처음부터 확인 모달 -->
 <div class="modal-bg" id="reset-modal" hidden>
   <div class="modal-box" style="width:min(420px,92vw);text-align:center">
-    <h2 style="justify-content:center">🔄 처음부터 다시 칠할까요?</h2>
-    <p class="note" style="font-size:15px;margin:4px 0 16px;color:var(--plum)">지금까지 칠한 색깔이 모두 지워져요.</p>
+    <h2 id="reset-title" style="justify-content:center">🔄 처음부터 다시 시작할까요?</h2>
+    <p id="reset-desc" class="note" style="font-size:15px;margin:4px 0 16px;color:var(--plum)">지금까지 그린 내용이 모두 지워져요.</p>
     <div class="row-btns" style="justify-content:center;gap:10px">
-      <button type="button" class="btn" id="reset-cancel" style="font-size:16px;padding:11px 18px;background:var(--r4);box-shadow:0 5px 0 #5FB25A">계속 칠할래요 🎨</button>
+      <button type="button" class="btn" id="reset-cancel" style="font-size:16px;padding:11px 18px;background:var(--r4);box-shadow:0 5px 0 #5FB25A">계속 그릴래요 🎨</button>
       <button type="button" class="btn" id="reset-confirm" style="font-size:16px;padding:11px 18px;background:#FF6B6B;box-shadow:0 5px 0 #D94E4E">네, 처음부터! 🧹</button>
     </div>
+  </div>
+</div>
+
+<!-- 모드 전환 모달 -->
+<div class="modal-bg" id="mode-modal" hidden>
+  <div class="modal-box" style="width:min(520px,94vw)">
+    <h2><span>🧭 어디로 갈까요?</span><button type="button" class="chip-btn" id="mode-close" style="flex:none">닫기</button></h2>
+    <p class="note" style="text-align:left;margin:0 0 6px">지금 그리던 작품은 자동으로 저장되어 있어서 언제든 다시 이어 그릴 수 있어요!</p>
+    <div class="mode-menu-grid" id="mode-menu-grid">
+      <button type="button" class="mode-pick" data-mode="color"><i>🎨</i><span>색칠공부<small>도안 48종 · 자동 저장</small></span></button>
+      <button type="button" class="mode-pick" data-mode="glow"><i>✨</i><span>야광 그리기<small>네온 6종 브러시 · 자동 저장</small></span></button>
+      <button type="button" class="mode-pick" data-mode="sticker"><i>🧸</i><span>스티커 놀이터<small>배경 6종 · 자동 저장</small></span></button>
+      <button type="button" class="mode-pick" data-mode="dots"><i>🔗</i><span>점 잇기<small>숫자 100종</small></span></button>
+      <button type="button" class="mode-pick wide" data-mode="puzzle"><i>🧩</i><span>모양 퍼즐<small>원목 퍼즐 10종</small></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- 더보기 메뉴 모달 -->
+<div class="modal-bg" id="more-modal" hidden>
+  <div class="modal-box" style="width:min(420px,92vw)">
+    <h2><span>⋯ 더보기</span><button type="button" class="chip-btn" id="more-close" style="flex:none">닫기</button></h2>
+    <div class="more-list" id="more-list"></div>
   </div>
 </div>
 
@@ -647,7 +707,7 @@
       <a class="btn" id="frame-dl" href="#" download="소화놀이터-작품.png" style="font-size:16px;padding:10px 18px">📥 기기에 내려받기</a>
       <button type="button" class="btn" id="frame-close" style="font-size:16px;padding:10px 18px;background:var(--r4);box-shadow:0 5px 0 #5FB25A">계속 그리기 ✨</button>
     </div>
-    <p class="note" style="margin-top:8px">놀이터의 <b>🖼️ 내 미술관</b>에도 자동으로 걸어 두었어요!</p>
+    <p class="note" style="margin-top:8px">작품은 이미 <b>자동 저장</b>되어 있어요! 기기 사진첩에도 간직하려면 내려받기를 눌러요.</p>
   </div>
 </div>
 
@@ -730,19 +790,22 @@
   function openFrameModal(canvas, title, mode) {
     let png = '';
     try { png = canvas.toDataURL('image/png'); } catch (e) {}
-    try {
-      const thumbCv = (canvas.width > W || canvas.height > H)
-        ? (() => { const tc = document.createElement('canvas'); tc.width = W; tc.height = H; tc.getContext('2d').drawImage(canvas, 0, 0, W, H); return tc; })()
-        : canvas;
-      const jpg = thumbCv.toDataURL('image/jpeg', 0.72);
-      const gal = loadJSON('rp-gallery', []);
-      gal.unshift({ id: 'art-' + Date.now(), title, mode, img: jpg, at: Date.now() });
-      while (gal.length > 12) gal.pop();
-      for (let i = 0; i < 5; i++) {
-        try { localStorage.setItem('rp-gallery', JSON.stringify(gal)); break; }
-        catch (err) { if (gal.length > 1) gal.pop(); else throw err; }
-      }
-    } catch (e) {}
+    // 색칠·야광·스티커는 StudioDB에 편집 가능한 원본으로 자동 저장되므로, 점잇기 완성 사진만 rp-gallery에 보관
+    if (mode === 'dots') {
+      try {
+        const thumbCv2 = (canvas.width > W || canvas.height > H)
+          ? (() => { const tc = document.createElement('canvas'); tc.width = W; tc.height = H; tc.getContext('2d').drawImage(canvas, 0, 0, W, H); return tc; })()
+          : canvas;
+        const jpg = thumbCv2.toDataURL('image/jpeg', 0.78);
+        const gal = loadJSON('rp-gallery', []);
+        gal.unshift({ id: 'art-' + Date.now(), title, mode, img: jpg, at: Date.now() });
+        while (gal.length > 30) gal.pop();
+        for (let i = 0; i < 5; i++) {
+          try { localStorage.setItem('rp-gallery', JSON.stringify(gal)); break; }
+          catch (err) { if (gal.length > 1) gal.pop(); else throw err; }
+        }
+      } catch (e) {}
+    }
     logCreativePlay(mode);
     sndWin(); confetti(90);
     if (png) {
@@ -750,7 +813,7 @@
       $('frame-dl').href = png;
       $('frame-dl').download = `소화놀이터-${title}.png`;
       $('frame-modal').hidden = false;
-    } else toast('🖼️ 내 미술관에 저장했어요!');
+    } else toast('📸 사진이 준비되었어요!');
   }
   $('frame-close').addEventListener('click', () => { $('frame-modal').hidden = true; });
   $('frame-modal').addEventListener('click', e => { if (e.target === $('frame-modal')) $('frame-modal').hidden = true; });
@@ -825,121 +888,99 @@
   const maskSrcCv = document.createElement('canvas'); maskSrcCv.width = W; maskSrcCv.height = H;
   const maskSrcCtx = maskSrcCv.getContext('2d', { willReadFrequently: true });
 
-  /* ── 도안별 자동 저장 (IndexedDB + 메모리 캐시) ── */
-  const draftCache = new Map();
-  const savedDraftKeys = new Set();
+  /* ── 통합 작품 저장소 (StudioDB) 공통 헬퍼 & 썸네일 캔버스 ── */
+  const thumbCv = document.createElement('canvas'); thumbCv.width = 400; thumbCv.height = 320;
+  const thumbCtx = thumbCv.getContext('2d');
+  const savedPageIds = new Set();
   const draftScope = () => ((loadJSON('rp-profile', {}) || {}).name || 'default');
   const pageKey = page => (page ? page.id : '__blank__');
-  const fullKey = k => draftScope() + ':' + k;
-  const lastArtStorageKey = () => 'rp-color-last:' + draftScope();
 
-  const ColorDraftDB = (() => {
-    const DB_NAME = 'sohwa-color-drafts';
-    const STORE = 'drafts';
-    let dbPromise = null;
-    function open() {
-      if (dbPromise) return dbPromise;
-      dbPromise = new Promise(resolve => {
-        try {
-          if (!('indexedDB' in window)) return resolve(null);
-          const req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => resolve(null);
-        } catch (e) { resolve(null); }
-      });
-      return dbPromise;
+  function setSaveBadge(state) {
+    const el = $('save-badge');
+    if (!el) return;
+    if (curMode === 'dots' || curMode === 'puzzle') { el.hidden = true; return; }
+    el.hidden = false;
+    el.dataset.state = state;
+    el.textContent = state === 'saved' ? '✅ 자동 저장됨'
+      : state === 'saving' ? '⏳ 저장 중…'
+      : '✨ 새 작품';
+  }
+  function updateTopModeLabel() {
+    const btn = $('mode-menu-btn');
+    if (!btn) return;
+    let label = '🎨 색칠공부';
+    if (curMode === 'color') label = '🎨 ' + (cState.page ? cState.page.name : '자유 도화지');
+    else if (curMode === 'glow') label = '✨ ' + (gState.title || '야광 그림');
+    else if (curMode === 'sticker') label = '🧸 ' + (stState.title || (stState.scene.name.replace(/^[^\s]+\s*/, '') + ' 스티커'));
+    else if (curMode === 'dots') label = '🔗 점 잇기';
+    else if (curMode === 'puzzle') label = '🧩 모양 퍼즐';
+    btn.textContent = label + ' ▾';
+  }
+  async function refreshSavedPageIds() {
+    if (!window.StudioDB) return;
+    const works = await StudioDB.list(draftScope());
+    savedPageIds.clear();
+    for (const w of works) {
+      if (w.mode === 'color' && w.pageId) savedPageIds.add(w.pageId);
     }
-    return {
-      async getAllKeys() {
-        const db = await open();
-        if (!db) return [];
-        return new Promise(resolve => {
-          try {
-            const tx = db.transaction(STORE, 'readonly');
-            const req = tx.objectStore(STORE).getAllKeys();
-            req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
-            req.onerror = () => resolve([]);
-          } catch (e) { resolve([]); }
-        });
-      },
-      async get(key) {
-        const db = await open();
-        if (!db) return null;
-        return new Promise(resolve => {
-          try {
-            const tx = db.transaction(STORE, 'readonly');
-            const req = tx.objectStore(STORE).get(key);
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => resolve(null);
-          } catch (e) { resolve(null); }
-        });
-      },
-      async put(key, val) {
-        const db = await open();
-        if (!db) return false;
-        return new Promise(resolve => {
-          try {
-            const tx = db.transaction(STORE, 'readwrite');
-            tx.objectStore(STORE).put(val, key);
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-          } catch (e) { resolve(false); }
-        });
-      },
-      async del(key) {
-        const db = await open();
-        if (!db) return false;
-        return new Promise(resolve => {
-          try {
-            const tx = db.transaction(STORE, 'readwrite');
-            tx.objectStore(STORE).delete(key);
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-          } catch (e) { resolve(false); }
-        });
-      },
-    };
-  })();
+  }
 
   const COLOR_SIZES = [4, 8, 12, 18, 24, 32, 40, 50, 62, 76];
   let cState = {
-    page: COLORING_PAGES[0], tool: 'pen', color: '#FF4D6D', size: COLOR_SIZES[4],
+    page: COLORING_PAGES[0], workId: '', tool: 'pen', color: '#FF4D6D', size: COLOR_SIZES[4],
     clipOn: true, stamp: '⭐', isLine: new Uint8Array(W * H), undo: [],
     drawing: false, last: null, hue: 0, activeMask: null,
     dirty: false, hasPaint: false, loadSeq: 0, booted: false, brushDist: 0,
     strokePts: [], usePathBuf: false, strokeCol: '#FF4D6D',
   };
 
-  function rememberLastArt(page) {
-    try { localStorage.setItem(lastArtStorageKey(), pageKey(page)); } catch (e) {}
+  function makeColorThumb() {
+    thumbCtx.fillStyle = '#FFFFFF';
+    thumbCtx.fillRect(0, 0, 400, 320);
+    thumbCtx.drawImage(paintCv, 0, 0, 400, 320);
+    thumbCtx.drawImage(lineCv, 0, 0, 400, 320);
+    try { return thumbCv.toDataURL('image/jpeg', 0.78); } catch (e) { return ''; }
   }
-  function saveCurrentColorDraft() {
-    if (!cState.booted || !cState.dirty) return;
+  async function saveCurrentColorDraft() {
+    if (!cState.booted || !cState.dirty || !window.StudioDB) return false;
     try {
-      const fk = fullKey(pageKey(cState.page));
-      const png = paintCv.toDataURL('image/png');
-      draftCache.set(fk, png);
-      savedDraftKeys.add(fk);
+      const pk = pageKey(cState.page);
+      const id = cState.workId || (`color:${draftScope()}:${pk}`);
+      cState.workId = id;
+      const paintPng = paintCv.toDataURL('image/png');
+      const thumb = makeColorThumb() || paintPng;
       cState.dirty = false;
       cState.hasPaint = true;
-      rememberLastArt(cState.page);
-      ColorDraftDB.put(fk, { png, at: Date.now() }).catch(() => {});
-    } catch (e) {}
+      setSaveBadge('saving');
+      const ok = await StudioDB.put({
+        id,
+        scope: draftScope(),
+        mode: 'color',
+        pageId: pk,
+        title: cState.page ? cState.page.name : '자유 도화지',
+        paintPng,
+        thumb,
+        updatedAt: Date.now(),
+      });
+      if (ok) {
+        savedPageIds.add(pk);
+        StudioDB.setLastWorkId(draftScope(), 'color', id);
+        if (curMode === 'color') setSaveBadge('saved');
+      }
+      return ok;
+    } catch (e) { return false; }
   }
-  function resetCurrentColorPage() {
+  async function resetCurrentColorPage() {
     pCtx.fillStyle = '#FFFFFF'; pCtx.fillRect(0, 0, W, H);
     clearColorFx();
     cState.undo = [];
     cState.dirty = false;
     cState.hasPaint = false;
-    const fk = fullKey(pageKey(cState.page));
-    draftCache.delete(fk);
-    savedDraftKeys.delete(fk);
-    ColorDraftDB.del(fk).catch(() => {});
+    if (window.StudioDB && cState.workId) {
+      await StudioDB.del(cState.workId);
+      await refreshSavedPageIds();
+    }
+    setSaveBadge('fresh');
     sndPop();
     toast('깨끗한 새 도화지로 시작해요!');
   }
@@ -978,7 +1019,7 @@
   }
   function clearColor() {
     if (cState.hasPaint || cState.undo.length > 0) {
-      $('reset-modal').hidden = false;
+      openResetConfirm('color');
     } else {
       toast('이미 깨끗한 도안이에요!');
     }
@@ -1018,49 +1059,49 @@
     }
   }
 
-  function restoreColorDraftFor(fk, seq) {
-    const paintPng = png => {
-      if (!png || seq !== cState.loadSeq) return;
-      const dIm = new Image();
-      dIm.onload = () => {
-        if (seq !== cState.loadSeq) return;
-        pCtx.fillStyle = '#FFFFFF';
-        pCtx.fillRect(0, 0, W, H);
-        pCtx.drawImage(dIm, 0, 0, W, H);
-        cState.hasPaint = true;
-        cState.dirty = false;
-      };
-      dIm.src = png;
-    };
-    if (draftCache.has(fk)) {
-      paintPng(draftCache.get(fk));
+  function restoreColorDraftFor(workId, seq) {
+    if (!window.StudioDB || !workId) {
+      if (curMode === 'color') setSaveBadge('fresh');
       return;
     }
-    ColorDraftDB.get(fk).then(rec => {
+    StudioDB.get(workId).then(rec => {
       if (seq !== cState.loadSeq) return;
-      if (rec && rec.png) {
-        draftCache.set(fk, rec.png);
-        savedDraftKeys.add(fk);
-        paintPng(rec.png);
+      const png = rec && (rec.paintPng || rec.png);
+      if (png) {
+        const dIm = new Image();
+        dIm.onload = () => {
+          if (seq !== cState.loadSeq) return;
+          pCtx.fillStyle = '#FFFFFF';
+          pCtx.fillRect(0, 0, W, H);
+          pCtx.drawImage(dIm, 0, 0, W, H);
+          cState.hasPaint = true;
+          cState.dirty = false;
+          if (curMode === 'color') setSaveBadge('saved');
+        };
+        dIm.src = png;
+      } else {
+        if (curMode === 'color') setSaveBadge('fresh');
       }
-    }).catch(() => {});
+    }).catch(() => { if (curMode === 'color') setSaveBadge('fresh'); });
   }
 
-  function loadColorPage(page) {
+  function loadColorPage(page, customWorkId) {
     if (cState.booted && cState.dirty) saveCurrentColorDraft();
     const seq = ++cState.loadSeq;
     cState.page = page;
+    cState.workId = customWorkId || (`color:${draftScope()}:${pageKey(page)}`);
     cState.undo = [];
     cState.dirty = false;
     cState.hasPaint = false;
     cState.booted = true;
-    rememberLastArt(page);
+    if (window.StudioDB) StudioDB.setLastWorkId(draftScope(), 'color', cState.workId);
+    if (curMode === 'color') { updateTopModeLabel(); setSaveBadge('fresh'); }
 
     pCtx.fillStyle = '#FFFFFF'; pCtx.fillRect(0, 0, W, H);
     lCtx.clearRect(0, 0, LW, LH);
     cState.isLine = new Uint8Array(W * H);
 
-    restoreColorDraftFor(fullKey(pageKey(page)), seq);
+    restoreColorDraftFor(cState.workId, seq);
 
     if (!page) return;
     const im = new Image();
@@ -1629,12 +1670,12 @@
     $('art-modal-title').textContent = `🖼️ 색칠 도안 (${COLORING_PAGES.length}종) · ${artModalPage + 1}/${totalPages}쪽`;
 
     const blankBtn = $('art-blank-btn');
-    const blankInProg = savedDraftKeys.has(fullKey('__blank__'));
+    const blankInProg = savedPageIds.has('__blank__');
     blankBtn.textContent = blankInProg ? '📄 자유 도화지 🎨' : '📄 자유 도화지';
     blankBtn.setAttribute('aria-pressed', curK === '__blank__' ? 'true' : 'false');
 
     $('art-grid').innerHTML = slice.map(p => {
-      const inProg = savedDraftKeys.has(fullKey(p.id));
+      const inProg = savedPageIds.has(p.id);
       const isCur = curK === p.id;
       const cls = 'art-card' + (isCur ? ' current' : inProg ? ' in-prog' : '');
       const badge = inProg ? '<span class="art-badge">🎨 색칠중</span>' : '';
@@ -1644,7 +1685,7 @@
     $('art-prev').disabled = artModalPage <= 0;
     $('art-next').disabled = artModalPage >= totalPages - 1;
     $('art-pages').innerHTML = Array.from({ length: totalPages }, (_, i) => {
-      const hasDraft = COLORING_PAGES.slice(i * ART_PER_PAGE, (i + 1) * ART_PER_PAGE).some(p => savedDraftKeys.has(fullKey(p.id)));
+      const hasDraft = COLORING_PAGES.slice(i * ART_PER_PAGE, (i + 1) * ART_PER_PAGE).some(p => savedPageIds.has(p.id));
       return `<button type="button" class="pg-num${hasDraft ? ' has-draft' : ''}" data-apg="${i}" aria-pressed="${i === artModalPage}">${i + 1}</button>`;
     }).join('');
   }
@@ -1685,8 +1726,26 @@
       if (next >= 0 && next < totalPages) { renderArtModalPage(next); sndTap(); }
     }
   });
+  let resetTargetMode = 'color';
+  function openResetConfirm(mode) {
+    resetTargetMode = mode || curMode;
+    const msg = resetTargetMode === 'color'
+      ? ['🔄 처음부터 다시 칠할까요?', '지금까지 칠한 색깔이 모두 지워져요.', '계속 칠할래요 🎨']
+      : resetTargetMode === 'glow'
+      ? ['🔄 야광 그림을 모두 지울까요?', '지금까지 그린 빛이 모두 지워져요.', '계속 그릴래요 ✨']
+      : ['🔄 스티커를 모두 치울까요?', '붙여 둔 스티커가 모두 사라져요.', '계속 꾸밀래요 🧸'];
+    $('reset-title').textContent = msg[0];
+    $('reset-desc').textContent = msg[1];
+    $('reset-cancel').textContent = msg[2];
+    $('reset-modal').hidden = false;
+  }
   $('reset-cancel').addEventListener('click', () => { $('reset-modal').hidden = true; sndTap(); });
-  $('reset-confirm').addEventListener('click', () => { $('reset-modal').hidden = true; resetCurrentColorPage(); });
+  $('reset-confirm').addEventListener('click', () => {
+    $('reset-modal').hidden = true;
+    if (resetTargetMode === 'color') resetCurrentColorPage();
+    else if (resetTargetMode === 'glow') resetCurrentGlowWork();
+    else if (resetTargetMode === 'sticker') resetCurrentStickerWork();
+  });
   $('reset-modal').addEventListener('click', e => { if (e.target === $('reset-modal')) $('reset-modal').hidden = true; });
   $('art-grid').addEventListener('click', e => {
     const b = e.target.closest('[data-art]'); if (!b) return;
@@ -1773,7 +1832,101 @@
     color: 'rainbow', brush: 'neon', size: GLOW_SIZES[4],
     drawing: false, last: null, prevMid: null, hue: 0,
     strokes: [], curStroke: null, replaying: false, replayRaf: null, noteAt: 0, seedSeq: 1,
+    workId: null, title: '야광 그림', dirty: false, booted: false,
   };
+
+  function makeGlowThumb() {
+    thumbCtx.drawImage(glowCv, 0, 0, 400, 320);
+    try { return thumbCv.toDataURL('image/jpeg', 0.78); } catch (e) { return ''; }
+  }
+  function syncGlowControlsUI() {
+    $('g-mirror').setAttribute('aria-pressed', String(gState.mirror));
+    $('g-guide').setAttribute('aria-pressed', String(gState.guideOn));
+    document.querySelectorAll('#g-syms button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.sym === gState.sym ? 'true' : 'false'));
+    document.querySelectorAll('#g-bgs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.gbg === gState.bg ? 'true' : 'false'));
+    document.querySelectorAll('#g-traces button').forEach(x => x.setAttribute('aria-pressed', x.dataset.gt === gState.trace ? 'true' : 'false'));
+  }
+  async function saveCurrentGlowWork() {
+    if (!window.StudioDB || !gState.dirty) return false;
+    if (!gState.strokes.length) {
+      gState.dirty = false;
+      if (gState.workId) {
+        await StudioDB.del(gState.workId);
+        gState.workId = null;
+      }
+      if (curMode === 'glow') setSaveBadge('fresh');
+      return true;
+    }
+    try {
+      const id = gState.workId || (`glow:${draftScope()}:${Date.now()}-${Math.random().toString(36).slice(2, 5)}`);
+      gState.workId = id;
+      gState.dirty = false;
+      if (curMode === 'glow') setSaveBadge('saving');
+      const ok = await StudioDB.put({
+        id,
+        scope: draftScope(),
+        mode: 'glow',
+        title: gState.title || '야광 그림',
+        bg: gState.bg,
+        sym: gState.sym,
+        mirror: gState.mirror,
+        guideOn: gState.guideOn,
+        trace: gState.trace,
+        strokes: gState.strokes,
+        thumb: makeGlowThumb(),
+        updatedAt: Date.now(),
+      });
+      if (ok) {
+        StudioDB.setLastWorkId(draftScope(), 'glow', id);
+        if (curMode === 'glow') setSaveBadge('saved');
+      }
+      return ok;
+    } catch (e) { return false; }
+  }
+  function loadGlowWork(w) {
+    stopGlowReplay(false);
+    gState.workId = w.id || null;
+    gState.title = w.title || '야광 그림';
+    gState.bg = w.bg || 'space';
+    gState.sym = w.sym || 8;
+    gState.mirror = w.mirror !== false;
+    gState.guideOn = w.guideOn !== false;
+    gState.trace = w.trace || 'none';
+    gState.strokes = Array.isArray(w.strokes) ? w.strokes : [];
+    gState.dirty = false;
+    gState.booted = true;
+    syncGlowControlsUI();
+    redrawAllGlow();
+    drawGlowGuide();
+    if (window.StudioDB && gState.workId) StudioDB.setLastWorkId(draftScope(), 'glow', gState.workId);
+    if (curMode === 'glow') { updateTopModeLabel(); setSaveBadge(gState.strokes.length ? 'saved' : 'fresh'); }
+  }
+  async function startNewGlowWork() {
+    stopGlowReplay(false);
+    if (gState.dirty) await saveCurrentGlowWork();
+    gState.workId = null;
+    gState.title = '야광 그림';
+    gState.strokes = [];
+    gState.dirty = false;
+    gState.booted = true;
+    initGlowBg();
+    drawGlowGuide();
+    if (curMode === 'glow') { updateTopModeLabel(); setSaveBadge('fresh'); }
+  }
+  async function resetCurrentGlowWork() {
+    stopGlowReplay(false);
+    gState.strokes = [];
+    gState.dirty = false;
+    initGlowBg();
+    drawGlowGuide();
+    if (window.StudioDB && gState.workId) {
+      await StudioDB.del(gState.workId);
+      gState.workId = null;
+    }
+    if (curMode === 'glow') setSaveBadge('fresh');
+    sndPop();
+    toast('깨끗한 밤하늘로 새로 시작해요!');
+  }
 
   function glowTransforms(p, sym, mirror) {
     const cx = W / 2, cy = H / 2;
@@ -2052,6 +2205,7 @@
     const seg = { a: pt, b: { x: pt.x + 0.5, y: pt.y + 0.5 }, c: null, col: pickGlowColor(), seed: gState.seedSeq++ };
     gState.curStroke.segs.push(seg);
     renderGlowSeg(seg, gState.curStroke);
+    gState.dirty = true;
     tone(pick(PENTA), 0, .1, 'sine', .05);
   });
   glowCv.addEventListener('pointermove', e => {
@@ -2066,11 +2220,14 @@
       : { a: gState.last, b: pt, c: null, col: pickGlowColor(), seed: gState.seedSeq++ };
     gState.curStroke.segs.push(seg);
     renderGlowSeg(seg, gState.curStroke);
+    gState.dirty = true;
     gState.last = pt; gState.prevMid = mid;
     if (Date.now() - gState.noteAt > 140) { gState.noteAt = Date.now(); tone(pick(PENTA), 0, .13, 'sine', .06); }
   });
   ['pointerup','pointercancel'].forEach(ev => glowCv.addEventListener(ev, () => {
+    if (!gState.drawing) return;
     gState.drawing = false; gState.last = null; gState.prevMid = null;
+    saveCurrentGlowWork();
   }));
 
   $('act-replay').addEventListener('click', replayGlow);
@@ -2114,7 +2271,9 @@
     stopGlowReplay(false);
     gState.bg = b.dataset.gbg;
     document.querySelectorAll('#g-bgs button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-    redrawAllGlow(); sndTap();
+    redrawAllGlow();
+    if (gState.strokes.length) { gState.dirty = true; saveCurrentGlowWork(); }
+    sndTap();
   });
   $('g-traces').addEventListener('click', e => {
     const b = e.target.closest('[data-gt]'); if (!b) return;
@@ -2329,8 +2488,102 @@
     nat: { name: '자연', items: [['무지개','🌈'],['꽃','🌸'],['해바라기','🌻'],['나무','🌳'],['구름','☁️'],['해','☀️'],['하트','💗'],['왕관','👑'],['리본','🎀'],['반짝','✨'],['성','🏰'],['집','🏠']] },
     food: { name: '음식', items: [['케이크','🎂'],['아이스크림','🍦'],['피자','🍕'],['도넛','🍩'],['딸기','🍓'],['사탕','🍬'],['풍선','🎈'],['선물','🎁'],['폭죽','🎆'],['쿠키','🍪'],['사과','🍎'],['수박','🍉']] },
   };
-  let stState = { scene: ST_SCENES[0], cat: 'ani', items: [], selId: null, undo: [], addCount: 0 };
+  let stState = { scene: ST_SCENES[0], cat: 'ani', items: [], selId: null, undo: [], addCount: 0, workId: null, title: '', dirty: false, booted: false };
   const stGlyph = e => (window.rpGlyph ? window.rpGlyph(e) : e);
+  let stSaveTimer = null;
+
+  function stickerDefaultTitle() {
+    return stState.scene.name.replace(/^[^\s]+\s*/, '') + ' 스티커';
+  }
+  function scheduleStickerSave() {
+    stState.dirty = true;
+    if (curMode === 'sticker') setSaveBadge('saving');
+    if (stSaveTimer) clearTimeout(stSaveTimer);
+    stSaveTimer = setTimeout(() => { stSaveTimer = null; saveCurrentStickerWork(); }, 200);
+  }
+  async function saveCurrentStickerWork() {
+    if (stSaveTimer) { clearTimeout(stSaveTimer); stSaveTimer = null; }
+    if (!window.StudioDB || !stState.dirty) return false;
+    if (!stState.items.length) {
+      stState.dirty = false;
+      if (stState.workId) {
+        await StudioDB.del(stState.workId);
+        stState.workId = null;
+      }
+      if (curMode === 'sticker') setSaveBadge('fresh');
+      return true;
+    }
+    try {
+      const id = stState.workId || (`sticker:${draftScope()}:${Date.now()}-${Math.random().toString(36).slice(2, 5)}`);
+      stState.workId = id;
+      const title = stState.title || stickerDefaultTitle();
+      stState.title = title;
+      stState.dirty = false;
+      let thumb = '';
+      try {
+        const tc = await renderStickerToCanvas(400, 320);
+        thumb = tc.toDataURL('image/jpeg', 0.78);
+      } catch (e) {}
+      const ok = await StudioDB.put({
+        id,
+        scope: draftScope(),
+        mode: 'sticker',
+        title,
+        sceneId: stState.scene.id,
+        items: stState.items.map(it => ({ id: it.id, e: it.e, nm: it.nm, x: it.x, y: it.y, sz: it.sz, flip: !!it.flip, rot: it.rot || 0 })),
+        thumb,
+        updatedAt: Date.now(),
+      });
+      if (ok) {
+        StudioDB.setLastWorkId(draftScope(), 'sticker', id);
+        if (curMode === 'sticker') { updateTopModeLabel(); setSaveBadge('saved'); }
+      }
+      return ok;
+    } catch (e) { return false; }
+  }
+  function loadStickerWork(w) {
+    if (stSaveTimer) { clearTimeout(stSaveTimer); stSaveTimer = null; }
+    stState.workId = w.id || null;
+    stState.title = w.title || '';
+    stState.scene = ST_SCENES.find(s => s.id === w.sceneId) || ST_SCENES[0];
+    stState.items = Array.isArray(w.items) ? w.items.map(it => Object.assign({}, it)) : [];
+    stState.selId = null;
+    stState.undo = [];
+    stState.dirty = false;
+    stState.booted = true;
+    document.querySelectorAll('#st-scenes button').forEach(x => x.setAttribute('aria-pressed', x.dataset.sc === stState.scene.id ? 'true' : 'false'));
+    renderStStage();
+    if (window.StudioDB && stState.workId) StudioDB.setLastWorkId(draftScope(), 'sticker', stState.workId);
+    if (curMode === 'sticker') { updateTopModeLabel(); setSaveBadge(stState.items.length ? 'saved' : 'fresh'); }
+  }
+  async function startNewStickerWork() {
+    if (stState.dirty) await saveCurrentStickerWork();
+    stState.workId = null;
+    stState.title = '';
+    stState.items = [];
+    stState.selId = null;
+    stState.undo = [];
+    stState.dirty = false;
+    stState.booted = true;
+    renderStStage();
+    if (curMode === 'sticker') { updateTopModeLabel(); setSaveBadge('fresh'); }
+  }
+  async function resetCurrentStickerWork() {
+    if (stSaveTimer) { clearTimeout(stSaveTimer); stSaveTimer = null; }
+    stState.items = [];
+    stState.selId = null;
+    stState.undo = [];
+    stState.dirty = false;
+    renderStItems();
+    if (window.StudioDB && stState.workId) {
+      await StudioDB.del(stState.workId);
+      stState.workId = null;
+      stState.title = '';
+    }
+    if (curMode === 'sticker') { updateTopModeLabel(); setSaveBadge('fresh'); }
+    sndPop();
+    toast('깨끗한 배경으로 새로 시작해요!');
+  }
 
   function buildStickerUI() {
     const mine = getMyChars();
@@ -2403,6 +2656,7 @@
     renderStItems();
     const el = $('st-stage').querySelector(`[data-sid="${id}"]`);
     if (el) { el.classList.add('boing'); }
+    scheduleStickerSave();
     sndPop(); if (nm) speak(nm);
   }
 
@@ -2468,6 +2722,8 @@
     if (!moved) {
       el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing');
       sndTap(); if (it.nm) speak(it.nm);
+    } else {
+      scheduleStickerSave();
     }
   }
   ['pointerup','pointercancel'].forEach(ev => $('st-stage').addEventListener(ev, endStDrag));
@@ -2529,7 +2785,10 @@
     const b = e.target.closest('[data-sc]'); if (!b) return;
     stState.scene = ST_SCENES.find(s => s.id === b.dataset.sc);
     document.querySelectorAll('#st-scenes button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-    renderStBg(); sndTap();
+    renderStBg();
+    if (stState.items.length) scheduleStickerSave();
+    else updateTopModeLabel();
+    sndTap();
   });
   $('st-cats').addEventListener('click', e => {
     const b = e.target.closest('[data-stcat]'); if (!b) return;
@@ -2538,17 +2797,17 @@
     renderStGrid();
   });
   const selSt = () => stState.items.find(x => x.id === stState.selId);
-  $('st-big').addEventListener('click', () => { const s = selSt(); if (s) { pushStUndo(); s.sz = Math.min(148, s.sz + 14); renderStItems(); sndTap(); } });
-  $('st-small').addEventListener('click', () => { const s = selSt(); if (s) { pushStUndo(); s.sz = Math.max(28, s.sz - 14); renderStItems(); sndTap(); } });
-  $('st-flip').addEventListener('click', () => { const s = selSt(); if (s) { pushStUndo(); s.flip = !s.flip; renderStItems(); sndTap(); } });
-  $('st-rotl').addEventListener('click', () => { const s = selSt(); if (s) { pushStUndo(); s.rot = ((s.rot || 0) - 15) % 360; renderStItems(); sndTap(); } });
-  $('st-rotr').addEventListener('click', () => { const s = selSt(); if (s) { pushStUndo(); s.rot = ((s.rot || 0) + 15) % 360; renderStItems(); sndTap(); } });
+  $('st-big').addEventListener('click', () => { const s = selSt(); if (s) { pushStUndo(); s.sz = Math.min(148, s.sz + 14); renderStItems(); scheduleStickerSave(); sndTap(); } });
+  $('st-small').addEventListener('click', () => { const s = selSt(); if (s) { pushStUndo(); s.sz = Math.max(28, s.sz - 14); renderStItems(); scheduleStickerSave(); sndTap(); } });
+  $('st-flip').addEventListener('click', () => { const s = selSt(); if (s) { pushStUndo(); s.flip = !s.flip; renderStItems(); scheduleStickerSave(); sndTap(); } });
+  $('st-rotl').addEventListener('click', () => { const s = selSt(); if (s) { pushStUndo(); s.rot = ((s.rot || 0) - 15) % 360; renderStItems(); scheduleStickerSave(); sndTap(); } });
+  $('st-rotr').addEventListener('click', () => { const s = selSt(); if (s) { pushStUndo(); s.rot = ((s.rot || 0) + 15) % 360; renderStItems(); scheduleStickerSave(); sndTap(); } });
   $('st-front').addEventListener('click', () => {
     const s = selSt(); if (!s) return;
     pushStUndo();
     stState.items = stState.items.filter(x => x.id !== s.id);
     stState.items.push(s);
-    renderStItems(); sndTap();
+    renderStItems(); scheduleStickerSave(); sndTap();
   });
   $('st-dup').addEventListener('click', () => {
     const s = selSt(); if (!s) return;
@@ -2557,10 +2816,10 @@
     const copy = { ...s, id, x: Math.min(92, s.x + 6), y: Math.min(90, s.y + 5) };
     stState.items.push(copy);
     stState.selId = id;
-    renderStItems(); sndPop();
+    renderStItems(); scheduleStickerSave(); sndPop();
   });
   $('st-say').addEventListener('click', () => { const s = selSt(); if (s && s.nm) speak(s.nm); });
-  $('st-del').addEventListener('click', () => { const s = selSt(); if (s) { pushStUndo(); stState.items = stState.items.filter(x => x.id !== s.id); stState.selId = null; renderStItems(); sndPop(); } });
+  $('st-del').addEventListener('click', () => { const s = selSt(); if (s) { pushStUndo(); stState.items = stState.items.filter(x => x.id !== s.id); stState.selId = null; renderStItems(); scheduleStickerSave(); sndPop(); } });
 
   function loadImgAsync(src) {
     return new Promise(res => {
@@ -2570,29 +2829,32 @@
       im.src = src;
     });
   }
-  async function exportStickerArtwork() {
-    const out = document.createElement('canvas'); out.width = W; out.height = H;
+  async function renderStickerToCanvas(cw, ch) {
+    const out = document.createElement('canvas'); out.width = cw; out.height = ch;
     const o = out.getContext('2d');
     const stageRect = $('st-stage').getBoundingClientRect();
-    const fontScale = stageRect.width > 0 ? (W / stageRect.width) : 1;
+    const refW = stageRect.width > 0 ? stageRect.width : W;
+    const fontScale = cw / refW;
+    const shadowScale = cw / W;
 
-    // 실제 SVG 배경을 독립 직렬화해 800×640 캔버스에 그대로 렌더
-    const svgSrc = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" width="800" height="640">${stState.scene.svg}</svg>`;
+    // 실제 SVG 배경을 독립 직렬화해 캔버스 크기에 그대로 렌더
+    const svgSrc = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" width="${cw}" height="${ch}">${stState.scene.svg}</svg>`;
     const bgImg = await loadImgAsync('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgSrc));
     if (bgImg) {
-      o.drawImage(bgImg, 0, 0, W, H);
+      o.drawImage(bgImg, 0, 0, cw, ch);
     } else {
-      const g = o.createLinearGradient(0, 0, 0, H); g.addColorStop(0, stState.scene.c1); g.addColorStop(1, stState.scene.c2);
-      o.fillStyle = g; o.fillRect(0, 0, W, H);
+      const g = o.createLinearGradient(0, 0, 0, ch); g.addColorStop(0, stState.scene.c1); g.addColorStop(1, stState.scene.c2);
+      o.fillStyle = g; o.fillRect(0, 0, cw, ch);
     }
 
     const cInfo = window.rpCharInfo || {};
-    const dieCut = 'drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 5px 6px rgba(45,21,41,.28))';
+    const dw = Math.max(1, Math.round(2 * shadowScale));
+    const dieCut = `drop-shadow(${dw}px 0 0 #fff) drop-shadow(-${dw}px 0 0 #fff) drop-shadow(0 ${dw}px 0 #fff) drop-shadow(0 -${dw}px 0 #fff) drop-shadow(0 ${Math.max(2, Math.round(5 * shadowScale))}px ${Math.max(2, Math.round(6 * shadowScale))}px rgba(45,21,41,.28))`;
     for (const it of stState.items) {
       const info = cInfo[it.e];
       const sz = Math.round(it.sz * fontScale);
       o.save();
-      o.translate(it.x / 100 * W, it.y / 100 * H);
+      o.translate(it.x / 100 * cw, it.y / 100 * ch);
       if (it.rot) o.rotate(it.rot * Math.PI / 180);
       if (it.flip) o.scale(-1, 1);
       try { o.filter = (info && info.f ? info.f + ' ' : '') + dieCut; } catch (e) {}
@@ -2609,7 +2871,12 @@
       }
       o.restore();
     }
-    openFrameModal(out, '스티커놀이', 'sticker');
+    return out;
+  }
+  async function exportStickerArtwork() {
+    await saveCurrentStickerWork();
+    const out = await renderStickerToCanvas(W, H);
+    openFrameModal(out, stState.title || '스티커놀이', 'sticker');
   }
 
   /* ══════════ 4. 점 잇기 (실시간 마법 지팡이 고무줄 선 + 오답 흔들림 + 닫힘 연출 + 저장) ══════════ */
@@ -3114,60 +3381,243 @@
   $('pz-list').addEventListener('click', e => { const b = e.target.closest('[data-pi]'); if (b) { loadPuzzle(+b.dataset.pi); sndTap(); } });
   $('pz-next').addEventListener('click', () => loadPuzzle(pz.idx + 1));
 
-  /* ══════════ 모드 전환 & 상단 버튼 ══════════ */
+  /* ══════════ 통합 저장 · 모드 전환 · 상단 바 · 더보기 메뉴 ══════════ */
+  async function saveActiveWork() {
+    if (curMode === 'color') return saveCurrentColorDraft();
+    if (curMode === 'glow') return saveCurrentGlowWork();
+    if (curMode === 'sticker') return saveCurrentStickerWork();
+    return false;
+  }
+  function activeWorkId() {
+    if (curMode === 'color') return cState.hasPaint ? cState.workId : '';
+    if (curMode === 'glow') return gState.strokes.length ? gState.workId : '';
+    if (curMode === 'sticker') return stState.items.length ? stState.workId : '';
+    return '';
+  }
+  async function duplicateActiveWork() {
+    await saveActiveWork();
+    const wid = activeWorkId();
+    if (!wid || !window.StudioDB) return toast('먼저 그림을 조금 그려 주세요!');
+    const copy = await StudioDB.duplicate(wid);
+    if (!copy) return toast('복사에 실패했어요');
+    if (copy.mode === 'color') {
+      const p = copy.pageId === '__blank__' ? null : COLORING_PAGES.find(x => x.id === copy.pageId);
+      loadColorPage(p, copy.id);
+    } else if (copy.mode === 'glow') {
+      loadGlowWork(copy);
+    } else if (copy.mode === 'sticker') {
+      loadStickerWork(copy);
+    }
+    sndPop();
+    toast('원본을 지키고 복사본으로 열었어요!');
+  }
+
   function switchMode(mode) {
     if (!MODES.includes(mode)) mode = 'color';
     if (curMode === 'color' && mode !== 'color') { saveCurrentColorDraft(); clearColorFx(); }
-    if (curMode === 'glow' && mode !== 'glow') stopGlowReplay(true);
+    if (curMode === 'glow' && mode !== 'glow') { stopGlowReplay(true); saveCurrentGlowWork(); }
+    if (curMode === 'sticker' && mode !== 'sticker') { saveCurrentStickerWork(); }
     curMode = mode;
     document.body.classList.toggle('theme-glow', mode === 'glow');
-    document.querySelectorAll('#s-tabs .s-tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));
+    document.querySelectorAll('#mode-menu-grid [data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));
     MODES.forEach(m => { $('panel-' + m).hidden = m !== mode; $('side-' + m).hidden = m !== mode; });
     $('act-replay').hidden = mode !== 'glow';
     $('act-undo').hidden = !(mode === 'color' || mode === 'glow' || mode === 'sticker');
     $('act-save').hidden = !(mode === 'color' || mode === 'glow' || mode === 'sticker');
-    $('act-clear').textContent = mode === 'color' ? '🔄 처음부터' : '🗑️ 지우기';
+    $('act-more').hidden = false;
+    updateTopModeLabel();
+    if (mode === 'color') setSaveBadge(cState.dirty ? 'saving' : cState.hasPaint ? 'saved' : 'fresh');
+    else if (mode === 'glow') setSaveBadge(gState.dirty ? 'saving' : gState.strokes.length ? 'saved' : 'fresh');
+    else if (mode === 'sticker') setSaveBadge(stState.dirty ? 'saving' : stState.items.length ? 'saved' : 'fresh');
+    else setSaveBadge('fresh');
   }
-  $('s-tabs').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) { switchMode(b.dataset.mode); sndTap(); } });
+
+  $('act-back').addEventListener('click', async () => {
+    await saveActiveWork();
+    location.href = 'index.html#studio';
+  });
+  $('mode-menu-btn').addEventListener('click', () => {
+    document.querySelectorAll('#mode-menu-grid [data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === curMode ? 'true' : 'false'));
+    $('mode-modal').hidden = false;
+    sndTap();
+  });
+  $('mode-close').addEventListener('click', () => { $('mode-modal').hidden = true; });
+  $('mode-modal').addEventListener('click', e => { if (e.target === $('mode-modal')) $('mode-modal').hidden = true; });
+  $('mode-menu-grid').addEventListener('click', async e => {
+    const b = e.target.closest('[data-mode]'); if (!b) return;
+    const next = b.dataset.mode;
+    $('mode-modal').hidden = true;
+    if (next === curMode) return;
+    await saveActiveWork();
+    if (next === 'glow' && !gState.booted) {
+      const lastId = window.StudioDB ? StudioDB.getLastWorkId(draftScope(), 'glow') : '';
+      const rec = lastId ? await StudioDB.get(lastId) : null;
+      if (rec) loadGlowWork(rec); else await startNewGlowWork();
+    } else if (next === 'sticker' && !stState.booted) {
+      const lastId = window.StudioDB ? StudioDB.getLastWorkId(draftScope(), 'sticker') : '';
+      const rec = lastId ? await StudioDB.get(lastId) : null;
+      if (rec) loadStickerWork(rec); else await startNewStickerWork();
+    }
+    switchMode(next);
+    sndTap();
+  });
+
+  function openMoreModal() {
+    const list = $('more-list');
+    const items = [];
+    if (curMode === 'color') {
+      items.push({ id: 'mr-art', label: '🖼️ 다른 도안 고르기' });
+      items.push({ id: 'mr-dup', label: '📄 복사해서 새로 그리기' });
+      items.push({ id: 'mr-reset', label: '🔄 처음부터 다시 칠하기', danger: true });
+    } else if (curMode === 'glow') {
+      items.push({ id: 'mr-new', label: '✨ 새 야광 그림 시작하기' });
+      items.push({ id: 'mr-dup', label: '📄 복사해서 새로 그리기' });
+      items.push({ id: 'mr-reset', label: '🔄 처음부터 다시 그리기', danger: true });
+    } else if (curMode === 'sticker') {
+      items.push({ id: 'mr-new', label: '🧸 새 스티커 판 시작하기' });
+      items.push({ id: 'mr-dup', label: '📄 복사해서 새로 꾸미기' });
+      items.push({ id: 'mr-reset', label: '🔄 스티커 모두 치우기', danger: true });
+    } else if (curMode === 'dots') {
+      items.push({ id: 'mr-reset', label: '🔄 이 점 잇기 다시 하기' });
+    } else if (curMode === 'puzzle') {
+      items.push({ id: 'mr-reset', label: '🔄 이 퍼즐 다시 맞추기' });
+    }
+    items.push({ id: 'mr-mode', label: '🧭 다른 놀이로 바꾸기' });
+    items.push({ id: 'mr-home', label: '🏠 그림·꾸미기 목록으로' });
+    list.innerHTML = items.map(it => `<button type="button" class="more-btn${it.danger ? ' more-danger' : ''}" id="${it.id}">${it.label}</button>`).join('');
+    $('more-modal').hidden = false;
+    sndTap();
+  }
+  $('act-more').addEventListener('click', openMoreModal);
+  $('more-close').addEventListener('click', () => { $('more-modal').hidden = true; });
+  $('more-modal').addEventListener('click', e => { if (e.target === $('more-modal')) $('more-modal').hidden = true; });
+  $('more-list').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $('more-modal').hidden = true;
+    if (b.id === 'mr-art') openArtModal();
+    else if (b.id === 'mr-new') {
+      if (curMode === 'glow') await startNewGlowWork();
+      else if (curMode === 'sticker') await startNewStickerWork();
+      sndPop(); toast('새 그림판을 열었어요!');
+    } else if (b.id === 'mr-dup') await duplicateActiveWork();
+    else if (b.id === 'mr-reset') {
+      if (curMode === 'color') clearColor();
+      else if (curMode === 'glow') { if (gState.strokes.length) openResetConfirm('glow'); else toast('이미 깨끗한 밤하늘이에요!'); }
+      else if (curMode === 'sticker') { if (stState.items.length) openResetConfirm('sticker'); else toast('이미 깨끗한 배경이에요!'); }
+      else if (curMode === 'dots') loadDot(dState.idx);
+      else if (curMode === 'puzzle') loadPuzzle(pz.idx);
+    } else if (b.id === 'mr-mode') {
+      document.querySelectorAll('#mode-menu-grid [data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === curMode ? 'true' : 'false'));
+      $('mode-modal').hidden = false;
+    } else if (b.id === 'mr-home') {
+      await saveActiveWork();
+      location.href = 'index.html#studio';
+    }
+  });
+
   $('act-undo').addEventListener('click', () => {
     if (curMode === 'color') undoColor();
-    else if (curMode === 'glow') { stopGlowReplay(false); if (gState.strokes.length) { gState.strokes.pop(); redrawAllGlow(); sndTap(); } else toast('더 되돌릴 게 없어요'); }
-    else if (curMode === 'sticker') { const prev = stState.undo.pop(); if (prev) { stState.items = prev; renderStItems(); sndTap(); } else toast('더 되돌릴 게 없어요'); }
+    else if (curMode === 'glow') {
+      stopGlowReplay(false);
+      if (gState.strokes.length) {
+        gState.strokes.pop();
+        redrawAllGlow();
+        gState.dirty = true;
+        saveCurrentGlowWork();
+        sndTap();
+      } else toast('더 되돌릴 게 없어요');
+    } else if (curMode === 'sticker') {
+      const prev = stState.undo.pop();
+      if (prev) {
+        stState.items = prev;
+        renderStItems();
+        scheduleStickerSave();
+        sndTap();
+      } else toast('더 되돌릴 게 없어요');
+    }
   });
-  $('act-clear').addEventListener('click', () => {
-    if (curMode === 'color') clearColor();
-    else if (curMode === 'glow') { stopGlowReplay(false); gState.strokes = []; initGlowBg(); sndPop(); }
-    else if (curMode === 'sticker') { pushStUndo(); stState.items = []; stState.selId = null; renderStItems(); sndPop(); }
-    else if (curMode === 'dots') loadDot(dState.idx);
-    else if (curMode === 'puzzle') loadPuzzle(pz.idx);
-  });
-  $('act-save').addEventListener('click', () => {
+  $('act-save').addEventListener('click', async () => {
     if (curMode === 'color') exportColorArtwork();
-    else if (curMode === 'glow') { stopGlowReplay(true); openFrameModal(glowCv, '야광그림', 'glow'); }
+    else if (curMode === 'glow') { stopGlowReplay(true); await saveCurrentGlowWork(); openFrameModal(glowCv, gState.title || '야광그림', 'glow'); }
     else if (curMode === 'sticker') exportStickerArtwork();
   });
 
-  addEventListener('pagehide', () => saveCurrentColorDraft());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) saveCurrentColorDraft(); });
+  addEventListener('pagehide', () => { saveActiveWork(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveActiveWork(); });
 
   /* 부팅 */
   buildColorUI(); buildGlowUI(); buildStickerUI(); buildDotsUI(); buildPuzzleUI();
-  const qp = new URLSearchParams(location.search);
-  const reqArt = qp.get('art');
-  let initialPage = null;
-  if (reqArt) {
-    initialPage = reqArt === '__blank__' ? null : (COLORING_PAGES.find(p => p.id === reqArt) || COLORING_PAGES[0]);
-  } else {
-    let lastKey = '';
-    try { lastKey = localStorage.getItem(lastArtStorageKey()) || ''; } catch (e) {}
-    if (lastKey === '__blank__') initialPage = null;
-    else initialPage = (lastKey && COLORING_PAGES.find(p => p.id === lastKey)) || COLORING_PAGES[0];
-  }
-  loadColorPage(initialPage);
-  ColorDraftDB.getAllKeys().then(keys => {
-    for (const k of keys) savedDraftKeys.add(k);
-  }).catch(() => {});
-  switchMode(qp.get('mode') || 'color');
+  (async function bootStudio() {
+    const qp = new URLSearchParams(location.search);
+    const reqMode = qp.get('mode') || 'color';
+    const reqWork = qp.get('work') || '';
+    const isNew = qp.get('new') === '1';
+    const reqPick = qp.get('pick') === '1';
+    const reqArt = qp.get('art') || '';
+
+    if (window.StudioDB) {
+      await StudioDB.migrateLegacyColorDrafts(draftScope(), COLORING_PAGES);
+      await refreshSavedPageIds();
+    }
+
+    let handledWork = false;
+    if (reqWork && window.StudioDB) {
+      const rec = await StudioDB.get(reqWork);
+      if (rec) {
+        handledWork = true;
+        if (rec.mode === 'color') {
+          const p = rec.pageId === '__blank__' ? null : (COLORING_PAGES.find(x => x.id === rec.pageId) || COLORING_PAGES[0]);
+          loadColorPage(p, rec.id);
+          switchMode('color');
+        } else if (rec.mode === 'glow') {
+          loadGlowWork(rec);
+          switchMode('glow');
+        } else if (rec.mode === 'sticker') {
+          loadStickerWork(rec);
+          switchMode('sticker');
+        }
+      }
+    }
+
+    if (!handledWork) {
+      // 색칠 기본 페이지 결정
+      let initialPage = COLORING_PAGES[0];
+      let initialWorkId = '';
+      if (reqArt) {
+        initialPage = reqArt === '__blank__' ? null : (COLORING_PAGES.find(p => p.id === reqArt) || COLORING_PAGES[0]);
+      } else if (window.StudioDB) {
+        const lastCid = StudioDB.getLastWorkId(draftScope(), 'color');
+        if (lastCid) {
+          const crec = await StudioDB.get(lastCid);
+          if (crec) {
+            initialPage = crec.pageId === '__blank__' ? null : (COLORING_PAGES.find(p => p.id === crec.pageId) || COLORING_PAGES[0]);
+            initialWorkId = crec.id;
+          }
+        }
+      }
+      loadColorPage(initialPage, initialWorkId || undefined);
+
+      if (reqMode === 'glow') {
+        if (isNew) await startNewGlowWork();
+        else if (window.StudioDB) {
+          const lastGid = StudioDB.getLastWorkId(draftScope(), 'glow');
+          const grec = lastGid ? await StudioDB.get(lastGid) : null;
+          if (grec) loadGlowWork(grec); else await startNewGlowWork();
+        }
+      } else if (reqMode === 'sticker') {
+        if (isNew) await startNewStickerWork();
+        else if (window.StudioDB) {
+          const lastSid = StudioDB.getLastWorkId(draftScope(), 'sticker');
+          const srec = lastSid ? await StudioDB.get(lastSid) : null;
+          if (srec) loadStickerWork(srec); else await startNewStickerWork();
+        }
+      }
+      switchMode(reqMode);
+      if (reqMode === 'color' && reqPick) {
+        setTimeout(() => openArtModal(), 80);
+      }
+    }
+  })();
 })();
 </script>
 </body>

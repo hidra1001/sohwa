@@ -200,12 +200,32 @@
   .studio-card.s3 { background: #52C2B8; box-shadow: 0 6px 0 #34968D; }
   .studio-card.s4 { background: #FFB347; box-shadow: 0 6px 0 #D9902E; }
   .studio-card.s5 { background: #8E6CEF; box-shadow: 0 6px 0 #6A49C9; }
-  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
-  .gal-item {
-    border: 3px solid #FFD6E7; border-radius: 14px; background: var(--ground-2); padding: 4px;
-    cursor: pointer; text-align: center; font-family: var(--display); font-size: 12px; color: var(--plum);
+  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; }
+  .studio-sec-title { font-family: var(--display); font-size: 16px; color: var(--plum); margin: 2px 0 8px; display: flex; align-items: center; gap: 6px; }
+  .gal-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .gal-filter button {
+    font-family: var(--display); font-size: 13px; padding: 5px 12px; border-radius: 999px;
+    border: 2px solid #F5C8DC; background: #FFF5F9; color: var(--plum-soft); cursor: pointer;
   }
-  .gal-item img { width: 100%; aspect-ratio: 600 / 480; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 3px; background: #fff; }
+  .gal-filter button[aria-pressed="true"] { background: var(--pink); border-color: var(--pink-deep); color: #fff; }
+  .gal-item {
+    position: relative;
+    border: 3px solid #FFD6E7; border-radius: 16px; background: var(--ground-2); padding: 5px;
+    cursor: pointer; text-align: center; font-family: var(--display); font-size: 12.5px; color: var(--plum);
+    box-shadow: 0 3px 0 #F5DCE6; transition: transform .1s;
+  }
+  .gal-item:active { transform: translateY(2px); }
+  .gal-item img { width: 100%; aspect-ratio: 600 / 480; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 4px; background: #fff; border: 1.5px solid #F2E2D4; }
+  .gal-badge {
+    position: absolute; top: 9px; left: 9px; font-family: var(--display); font-size: 10px; line-height: 1;
+    padding: 4px 7px; border-radius: 999px; color: #fff; background: #FF5F7E;
+    box-shadow: 0 2px 5px rgba(0,0,0,.22); pointer-events: none;
+  }
+  .gal-badge.m-glow { background: #6D28D9; }
+  .gal-badge.m-sticker { background: #0D9488; }
+  .gal-badge.m-dots { background: #D97706; }
+  .gal-item .gal-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gal-item .gal-time { display: block; font-family: var(--body); font-size: 10.5px; color: var(--plum-soft); margin-top: 1px; }
   @media (min-width: 700px) { .studio-grid { grid-template-columns: repeat(6, 1fr); } .studio-card { grid-column: span 2; } .studio-card:nth-child(4) { grid-column: 1 / span 3; } .studio-card:nth-child(5) { grid-column: 4 / span 3; } }
 
   /* 탭 바 */
@@ -254,6 +274,7 @@
 </style>
 <script src="voice.js"></script>
 <script src="chars.js"></script>
+<script src="studio-db.js"></script>
 <script src="fit.js"></script>
 <script>if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register("sw.js").catch(() => {}); navigator.serviceWorker.addEventListener("controllerchange", () => { if (!window.__rp_reloaded) { window.__rp_reloaded = 1; location.reload(); } }); });</script>
 </head>
@@ -300,17 +321,24 @@
       <div class="games" id="games"></div>
     </section>
 
-    <!-- 그림·꾸미기 (창의 놀이터 5종 + 내 미술관) -->
+    <!-- 그림·꾸미기 (새로 만들기 5종 + 이어 그리기 · 내 작품) -->
     <section id="tab-studio" hidden>
+      <div class="studio-sec-title">✨ 새로 만들기</div>
       <div class="studio-grid">
-        <a class="studio-card s1" href="studio.html?mode=color"><i>🎨</i><span>색칠공부<small>그림책 도안 48종 · 자동 저장</small></span></a>
-        <a class="studio-card s2" href="studio.html?mode=glow"><i>✨</i><span>야광 그리기<small>네온 6종 브러시 · 만화경·밑그림</small></span></a>
-        <a class="studio-card s3" href="studio.html?mode=sticker"><i>🧸</i><span>스티커 놀이터<small>6종 인터랙티브 배경 · 내 캐릭터</small></span></a>
+        <a class="studio-card s1" href="studio.html?mode=color&pick=1"><i>🎨</i><span>색칠공부<small>도안 48종 · 새로 고르기</small></span></a>
+        <a class="studio-card s2" href="studio.html?mode=glow&new=1"><i>✨</i><span>야광 그리기<small>네온 6종 브러시 · 새 그림</small></span></a>
+        <a class="studio-card s3" href="studio.html?mode=sticker&new=1"><i>🧸</i><span>스티커 놀이터<small>배경 6종 · 새 꾸미기</small></span></a>
         <a class="studio-card s4" href="studio.html?mode=dots"><i>🔗</i><span>점 잇기<small>숫자 100종 · 쉬움·보통·도전</small></span></a>
         <a class="studio-card s5" href="studio.html?mode=puzzle"><i>🧩</i><span>모양 퍼즐<small>원목 퍼즐 10종 · 자석 스냅</small></span></a>
       </div>
       <div class="card">
-        <h2><span>🖼️ 내 미술관</span> <small id="gal-count"></small></h2>
+        <h2><span>📖 이어 그리기 · 내 작품</span> <small id="gal-count"></small></h2>
+        <div class="gal-filter" id="gal-filter">
+          <button type="button" data-gf="all" aria-pressed="true">전체</button>
+          <button type="button" data-gf="color" aria-pressed="false">🎨 색칠</button>
+          <button type="button" data-gf="glow" aria-pressed="false">✨ 야광</button>
+          <button type="button" data-gf="sticker" aria-pressed="false">🧸 스티커</button>
+        </div>
         <div class="gallery-grid" id="gallery"></div>
       </div>
     </section>
@@ -725,36 +753,118 @@
   function renderPickers(avId, ageId) {
     if ($(ageId)) $(ageId).innerHTML = Object.keys(AGES).map(l => `<button class="pick age" data-lv="${l}" aria-pressed="${P.level === l}">${AGES[l]}</button>`).join('');
   }
-  /* 내 미술관 */
-  function renderStudio() {
-    const gal = load('rp-gallery', []);
-    $('gal-count').textContent = gal.length ? `${gal.length} / 12` : '작품 없음';
-    $('gallery').innerHTML = gal.length
-      ? gal.map(it => `<button type="button" class="gal-item" data-gal="${it.id}"><img src="${it.img}" alt="${it.title}">${it.title}</button>`).join('')
-      : `<p class="note" style="grid-column:1/-1;margin:8px 0">색칠공부·야광·스티커 놀이터에서 <b>💾 저장</b>을 누르면 여기에 작품이 전시돼요!</p>`;
+  /* 이어 그리기 · 내 작품 (StudioDB + 레거시 사진 병합) */
+  let galFilter = 'all';
+  let studioRenderSeq = 0;
+  let cachedWorks = [];
+  const MODE_BADGE = { color: ['🎨 색칠', 'm-color'], glow: ['✨ 야광', 'm-glow'], sticker: ['🧸 스티커', 'm-sticker'], dots: ['🔗 점잇기', 'm-dots'] };
+  function fmtRelTime(ts) {
+    if (!ts) return '';
+    const diff = Date.now() - ts;
+    if (diff < 60 * 1000) return '방금 전';
+    if (diff < 3600 * 1000) return `${Math.floor(diff / 60000)}분 전`;
+    const d = new Date(ts);
+    if (dayKey(d) === TODAY) return '오늘';
+    return `${d.getMonth() + 1}/${d.getDate()}`;
   }
-  function openArtView(id) {
-    const gal = load('rp-gallery', []);
-    const it = gal.find(x => x.id === id); if (!it) return;
+  function drawGalleryCards() {
+    const filtered = galFilter === 'all' ? cachedWorks : cachedWorks.filter(w => w.mode === galFilter);
+    $('gal-count').textContent = cachedWorks.length ? `총 ${cachedWorks.length}개` : '작품 없음';
+    $('gallery').innerHTML = filtered.length
+      ? filtered.map(it => {
+          const [bl, bc] = MODE_BADGE[it.mode] || ['🖼️ 사진', 'm-dots'];
+          const src = it.thumb || it.paintPng || it.img || '';
+          const timeStr = fmtRelTime(it.updatedAt || it.at);
+          return `<button type="button" class="gal-item" data-gal="${it.id}" data-gkind="${it.kind || 'work'}">
+            <span class="gal-badge ${bc}">${bl}</span>
+            <img src="${src}" alt="${it.title || '내 작품'}" loading="lazy">
+            <span class="gal-title">${it.title || '내 작품'}</span>
+            ${timeStr ? `<span class="gal-time">${timeStr}</span>` : ''}
+          </button>`;
+        }).join('')
+      : `<p class="note" style="grid-column:1/-1;margin:10px 0">${galFilter === 'all' ? '위에서 그림을 그리면 여기에 <b>자동으로 저장</b>되어 언제든 이어 그릴 수 있어요!' : '아직 이 종류의 작품이 없어요.'}</p>`;
+  }
+  async function renderStudio() {
+    const seq = ++studioRenderSeq;
+    const scope = (P && P.name) ? P.name : 'default';
+    let dbWorks = [];
+    if (window.StudioDB) {
+      try { await StudioDB.migrateLegacyColorDrafts(scope, null); } catch (e) {}
+      try { dbWorks = await StudioDB.list(scope); } catch (e) { dbWorks = []; }
+    }
+    if (seq !== studioRenderSeq) return;
+    const legacy = load('rp-gallery', []).map(it => Object.assign({}, it, { kind: 'legacy', updatedAt: it.at || 0 }));
+    const merged = [
+      ...dbWorks.map(w => Object.assign({}, w, { kind: 'work' })),
+      ...legacy,
+    ];
+    merged.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    cachedWorks = merged;
+    drawGalleryCards();
+  }
+  function openArtView(id, kind) {
+    const it = cachedWorks.find(x => x.id === id);
+    if (!it) return;
+    const isWork = kind !== 'legacy' && (it.mode === 'color' || it.mode === 'glow' || it.mode === 'sticker');
+    const src = it.thumb || it.paintPng || it.img || '';
     const box = document.createElement('div'); box.className = 'reward'; box.id = 'gal-view';
+    const [bl] = MODE_BADGE[it.mode] || ['🖼️ 사진'];
     box.innerHTML = `<div class="box" style="width:min(540px,94vw)">
-      <h2>🖼️ ${it.title}</h2>
-      <img src="${it.img}" alt="${it.title}" style="width:100%;border-radius:16px;border:3px solid #FFD6E7;margin:8px 0 12px;background:#fff">
-      <div class="draw-actions">
-        <a class="btn" href="${it.img}" download="소화놀이터-${it.title}.jpg" style="font-size:16px">📥 내려받기</a>
-        <button type="button" class="danger" id="gv-del">🗑️ 삭제</button>
-        <button type="button" class="danger" id="gv-close">닫기</button>
+      <h2>${bl} · ${it.title || '내 작품'}</h2>
+      <img src="${src}" alt="${it.title || '내 작품'}" style="width:100%;border-radius:16px;border:3px solid #FFD6E7;margin:8px 0 12px;background:#fff">
+      <div class="draw-actions" style="flex-direction:column;gap:8px">
+        ${isWork ? `<a class="btn" href="studio.html?mode=${it.mode}&work=${encodeURIComponent(it.id)}" style="font-size:18px;width:100%;background:var(--r4);box-shadow:0 5px 0 #5FB25A">🎨 이어서 그리기</a>` : ''}
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          ${isWork ? `<button type="button" class="btn" id="gv-dup" style="font-size:14px;padding:9px 14px;background:linear-gradient(180deg,#5DADE2,#3B82F6);box-shadow:0 4px 0 #2563EB">📄 복사해서 새로</button>` : ''}
+          <a class="btn" id="gv-dl" href="${src}" download="소화놀이터-${it.title || '작품'}.jpg" style="font-size:14px;padding:9px 14px">📸 사진 저장</a>
+          <button type="button" class="danger" id="gv-del">🗑️ 삭제</button>
+          <button type="button" class="danger" id="gv-close">닫기</button>
+        </div>
       </div></div>`;
     document.body.appendChild(box);
     box.addEventListener('click', e => { if (e.target === box) box.remove(); });
     box.querySelector('#gv-close').addEventListener('click', () => box.remove());
-    box.querySelector('#gv-del').addEventListener('click', () => {
-      if (!confirm(`"${it.title}" 작품을 지울까요?`)) return;
-      save('rp-gallery', gal.filter(x => x.id !== id));
-      saveProfile(); box.remove(); renderStudio(); toast('작품을 지웠어요');
+    const dl = box.querySelector('#gv-dl');
+    dl.addEventListener('click', e => {
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveImage === 'function') {
+        e.preventDefault();
+        const ok = window.AndroidBridge.saveImage(dl.href, dl.download || '소화놀이터-작품.jpg');
+        toast(ok ? '📷 갤러리(Pictures/소화놀이터)에 저장했어요!' : '저장에 실패했어요');
+      }
+    });
+    const dupBtn = box.querySelector('#gv-dup');
+    if (dupBtn) dupBtn.addEventListener('click', async () => {
+      if (!window.StudioDB) return;
+      const copy = await StudioDB.duplicate(it.id);
+      if (copy) {
+        location.href = `studio.html?mode=${copy.mode}&work=${encodeURIComponent(copy.id)}`;
+      } else toast('복사에 실패했어요');
+    });
+    box.querySelector('#gv-del').addEventListener('click', async () => {
+      if (!confirm(`"${it.title || '내 작품'}"을(를) 지울까요?`)) return;
+      if (kind === 'legacy') {
+        const gal = load('rp-gallery', []);
+        save('rp-gallery', gal.filter(x => x.id !== id));
+        saveProfile();
+      } else if (window.StudioDB) {
+        await StudioDB.del(id);
+      }
+      box.remove();
+      renderStudio();
+      toast('작품을 지웠어요');
     });
   }
-  document.addEventListener('click', e => { const g = e.target.closest('[data-gal]'); if (g) openArtView(g.dataset.gal); });
+  document.addEventListener('click', e => {
+    const gf = e.target.closest('[data-gf]');
+    if (gf) {
+      galFilter = gf.dataset.gf;
+      document.querySelectorAll('#gal-filter button').forEach(b => b.setAttribute('aria-pressed', b === gf ? 'true' : 'false'));
+      drawGalleryCards();
+      return;
+    }
+    const g = e.target.closest('[data-gal]');
+    if (g) openArtView(g.dataset.gal, g.dataset.gkind);
+  });
 
   function renderAll() { greet(); renderMain(); renderStudio(); renderChars(); renderSettings(); renderPickers(null, 'ages2'); }
 
@@ -857,6 +967,7 @@
     P.name = v;
     save('rp-profile', P);
     saveProfile();
+    if (window.StudioDB && oldName) StudioDB.renameScope(oldName, v).catch(() => {});
     try { sessionStorage.setItem('rp-login', v); } catch (e) {}
     greet();
     toast('이름을 ' + v + '(으)로 바꿨어요');
@@ -965,7 +1076,10 @@
     try { sessionStorage.setItem('rp-login', P.name); } catch (e) {}
     $('setup').hidden = true; $('login').hidden = true; $('app').hidden = false; $('tabs').hidden = false;
     renderAll(); warmAudio(); saveProfile();
-    if (window.rpFit) window.rpFit();
+    if (location.hash === '#studio') {
+      showTab('studio');
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    } else if (window.rpFit) window.rpFit();
   }
   function showLogin() {
     const names = Object.keys(profiles());

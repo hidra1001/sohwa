@@ -492,14 +492,14 @@
         <button type="button" class="tool-btn" data-tool="crayon"><i>🖍️</i>크레용</button>
         <button type="button" class="tool-btn" data-tool="water"><i>💧</i>수채화</button>
         <button type="button" class="tool-btn" data-tool="eraser"><i>🧽</i>지우개</button>
-        <button type="button" class="tool-btn" data-tool="glitter"><i>✨</i>별빛가루</button>
-        <button type="button" class="tool-btn" data-tool="gem"><i>💎</i>보석반짝</button>
-        <button type="button" class="tool-btn" data-tool="starlight"><i>🌟</i>별똥별</button>
+        <button type="button" class="tool-btn" data-tool="neon"><i>⚡</i>네온관</button>
+        <button type="button" class="tool-btn" data-tool="firework"><i>🎆</i>불꽃</button>
+        <button type="button" class="tool-btn" data-tool="ribbon"><i>🎀</i>리본빛</button>
+        <button type="button" class="tool-btn" data-tool="star"><i>🌟</i>별빛</button>
+        <button type="button" class="tool-btn" data-tool="heart"><i>💖</i>하트빛</button>
         <button type="button" class="tool-btn" data-tool="bubble"><i>🫧</i>비눗방울</button>
         <button type="button" class="tool-btn" data-tool="rainbow"><i>🌈</i>무지개</button>
-        <button type="button" class="tool-btn" data-tool="hearts"><i>💖</i>하트반짝</button>
-        <button type="button" class="tool-btn" data-tool="confetti"><i>🌸</i>꽃가루</button>
-        <button type="button" class="tool-btn" data-tool="stamp"><i>🎀</i>도장</button>
+        <button type="button" class="tool-btn" data-tool="stamp"><i>🧸</i>도장</button>
       </div>
       <h3>펜 굵기 <small id="c-sz-label" style="font-family:var(--body);color:var(--plum-soft)">5단계</small></h3>
       <div class="size-grid" id="c-sizes"></div>
@@ -665,16 +665,16 @@
   function getAc() {
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; }
   }
-  let lastSparkleAt = 0, lastGemAt = 0, lastBubbleAt = 0, lastTwinkleAt = 0;
+  let lastSparkleAt = 0, lastFireworkAt = 0, lastBubbleAt = 0, lastTwinkleAt = 0;
   function sndSparkle() {
     const now = Date.now();
     if (now - lastSparkleAt < 120) return; lastSparkleAt = now;
     [1568, 2093, 2349].forEach((f, i) => tone(f, i * 0.04, 0.14, 'sine', 0.055));
   }
-  function sndGem() {
+  function sndFirework() {
     const now = Date.now();
-    if (now - lastGemAt < 140) return; lastGemAt = now;
-    [1760, 2349, 3136].forEach((f, i) => tone(f, i * 0.032, 0.16, 'sine', 0.05));
+    if (now - lastFireworkAt < 150) return; lastFireworkAt = now;
+    [880, 1318, 1760, 2349].forEach((f, i) => tone(f, i * 0.028, 0.09, 'triangle', 0.05));
   }
   function sndBubble() {
     const now = Date.now();
@@ -900,6 +900,7 @@
     clipOn: true, stamp: '⭐', isLine: new Uint8Array(W * H), undo: [],
     drawing: false, last: null, hue: 0, activeMask: null,
     dirty: false, hasPaint: false, loadSeq: 0, booted: false, brushDist: 0,
+    strokePts: [], usePathBuf: false, strokeCol: '#FF4D6D',
   };
 
   function rememberLastArt(page) {
@@ -1112,9 +1113,18 @@
     return true;
   }
 
-  /* ── 반짝이/마법 브러시 색상 헬퍼 & 도형 프리미티브 ── */
+  /* ── 반짝이/네온 브러시 색상 헬퍼 & 도형 프리미티브 ── */
   const RAINBOW_6 = ['#FF4D6D', '#FF9E44', '#FFD93D', '#2ECC71', '#4CC9F0', '#A855F7'];
-  const MAGIC_TOOLS = new Set(['glitter', 'gem', 'starlight', 'bubble', 'rainbow', 'hearts', 'confetti']);
+  const MAGIC_TOOLS = new Set(['neon', 'firework', 'ribbon', 'star', 'heart', 'bubble', 'rainbow']);
+  const PATH_GLOW_TOOLS = new Set(['neon', 'ribbon']);
+
+  function getNeonColor() {
+    if ((cState.color || '').toUpperCase() === '#FFFFFF') {
+      cState.hue = (cState.hue + 18) % 360;
+      return `hsl(${cState.hue}, 100%, 52%)`;
+    }
+    return cState.color;
+  }
 
   function hexToRgb(hex) {
     const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
@@ -1147,150 +1157,6 @@
     ctx.fill();
     ctx.restore();
   }
-  function drawStar5(ctx, x, y, r, col, rot = 0) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const ang = -Math.PI / 2 + (i * Math.PI) / 5;
-      const rad = i % 2 === 0 ? r : r * 0.44;
-      if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-      else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-    }
-    ctx.closePath();
-    ctx.fillStyle = col;
-    ctx.fill();
-    ctx.lineWidth = Math.max(0.8, r * 0.12);
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    ctx.beginPath();
-    ctx.arc(-r * 0.12, -r * 0.12, r * 0.22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-  function drawCrescent(ctx, x, y, r, col, rot = 0) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0.35, Math.PI * 2 - 0.35);
-    ctx.arc(r * 0.42, -r * 0.08, r * 0.72, Math.PI * 2 - 0.55, 0.55, true);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-  function drawDiamondGem(ctx, x, y, r, col, rot = 0) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    // 외곽 다이아몬드 프리즘
-    ctx.beginPath();
-    ctx.moveTo(0, -r * 1.15);
-    ctx.lineTo(r * 0.88, -r * 0.2);
-    ctx.lineTo(0, r * 1.15);
-    ctx.lineTo(-r * 0.88, -r * 0.2);
-    ctx.closePath();
-    ctx.fillStyle = col;
-    ctx.fill();
-    ctx.lineWidth = Math.max(1, r * 0.12);
-    ctx.strokeStyle = mixHex(col, '#FFFFFF', 0.7);
-    ctx.stroke();
-    // 상단 밝은 패싯
-    ctx.beginPath();
-    ctx.moveTo(0, -r * 1.15);
-    ctx.lineTo(r * 0.46, -r * 0.2);
-    ctx.lineTo(-r * 0.46, -r * 0.2);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(255,255,255,0.68)';
-    ctx.fill();
-    // 측면 반사
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.88, -r * 0.2);
-    ctx.lineTo(-r * 0.46, -r * 0.2);
-    ctx.lineTo(0, r * 1.15);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    ctx.fill();
-    // 십자 렌즈 플레어
-    ctx.fillStyle = '#FFFFFF';
-    drawStar4(ctx, -r * 0.25, -r * 0.42, Math.max(3.5, r * 0.58));
-    ctx.restore();
-  }
-  function drawHeart(ctx, x, y, r, col, rot = 0) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.beginPath();
-    ctx.moveTo(0, r * 0.82);
-    ctx.bezierCurveTo(-r * 1.15, r * 0.12, -r * 1.1, -r * 0.92, 0, -r * 0.34);
-    ctx.bezierCurveTo(r * 1.1, -r * 0.92, r * 1.15, r * 0.12, 0, r * 0.82);
-    ctx.closePath();
-    ctx.fillStyle = col;
-    ctx.fill();
-    ctx.lineWidth = Math.max(0.8, r * 0.1);
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.78)';
-    ctx.beginPath();
-    ctx.ellipse(-r * 0.34, -r * 0.28, r * 0.18, r * 0.11, -0.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-  function drawMiniFlower(ctx, x, y, r, col, rot = 0) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.fillStyle = col;
-    for (let i = 0; i < 5; i++) {
-      const a = (i * Math.PI * 2) / 5;
-      ctx.beginPath();
-      ctx.arc(Math.cos(a) * r * 0.56, Math.sin(a) * r * 0.56, r * 0.44, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = '#FFE066';
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.beginPath();
-    ctx.arc(-r * 0.08, -r * 0.08, r * 0.12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-  function drawSoapBubble(ctx, x, y, r, col) {
-    ctx.save();
-    ctx.translate(x, y);
-    const { r: cr, g: cg, b: cb } = hexToRgb(col);
-    const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.08, 0, 0, r);
-    grad.addColorStop(0, 'rgba(255,255,255,0.85)');
-    grad.addColorStop(0.55, `rgba(${cr},${cg},${cb},0.22)`);
-    grad.addColorStop(0.85, 'rgba(160,235,255,0.34)');
-    grad.addColorStop(1, 'rgba(255,140,220,0.68)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fill();
-    // 무지개 림
-    ctx.lineWidth = Math.max(1.2, r * 0.11);
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-    ctx.stroke();
-    // 반사 호
-    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-    ctx.lineWidth = Math.max(1.2, r * 0.14);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.68, Math.PI * 1.12, Math.PI * 1.48);
-    ctx.stroke();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(r * 0.34, r * 0.36, Math.max(1, r * 0.12), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
   /* ── 실시간 반짝이 파티클 오버레이 (#c-fx-cv) ── */
   let cFxParts = [], cFxRaf = 0;
   function clearColorFx() {
@@ -1315,12 +1181,26 @@
       fxCtx.globalAlpha = alpha;
       fxCtx.fillStyle = p.col;
       if (p.kind === 'bubble') {
-        fxCtx.strokeStyle = '#FFFFFF';
-        fxCtx.lineWidth = 1.6;
+        fxCtx.strokeStyle = p.col;
+        fxCtx.lineWidth = 2;
+        fxCtx.shadowColor = p.col;
+        fxCtx.shadowBlur = 6;
         fxCtx.beginPath(); fxCtx.arc(x, y, r, 0, Math.PI * 2); fxCtx.stroke();
+        fxCtx.shadowBlur = 0;
+        fxCtx.fillStyle = '#FFFFFF';
+        fxCtx.beginPath(); fxCtx.arc(x - r * 0.32, y - r * 0.32, Math.max(1.2, r * 0.22), 0, Math.PI * 2); fxCtx.fill();
       } else if (p.kind === 'heart') {
-        drawHeart(fxCtx, x, y, r * 0.85, p.col, p.rot + u * 0.5);
+        fxCtx.shadowColor = p.col;
+        fxCtx.shadowBlur = 8;
+        drawHeartShape(fxCtx, x, y, r * 0.9);
+        fxCtx.fill();
+        fxCtx.shadowBlur = 0;
+        fxCtx.fillStyle = 'rgba(255,255,255,0.85)';
+        drawHeartShape(fxCtx, x, y - r * 0.04, r * 0.42);
+        fxCtx.fill();
       } else {
+        fxCtx.shadowColor = p.col;
+        fxCtx.shadowBlur = 6;
         drawStar4(fxCtx, x, y, r, p.rot + u * 1.1);
       }
       fxCtx.restore();
@@ -1333,12 +1213,13 @@
     if (!MAGIC_TOOLS.has(tool)) return;
     const now = performance.now();
     const count = Math.random() < 0.45 ? 2 : 1;
-    const palette = tool === 'gem' ? ['#FFFFFF', '#7DF9FF', '#FF85C0', '#FFE066', cState.color]
-      : tool === 'starlight' ? ['#FFF59D', '#FFD93D', '#FFFFFF', mixHex(cState.color, '#FFFFFF', 0.5)]
-      : tool === 'hearts' ? ['#FF6B9E', '#FF85C0', '#FFD93D', '#FFFFFF', cState.color]
-      : tool === 'confetti' ? ['#FF85C0', '#FFE066', '#7ED957', '#4CC9F0', '#FFFFFF']
+    const col = (cState.color || '').toUpperCase() === '#FFFFFF' ? `hsl(${cState.hue},100%,52%)` : cState.color;
+    const palette = tool === 'firework' ? ['#FF4D6D', '#FFD93D', '#00E5FF', '#FF85C0', col]
+      : tool === 'star' ? ['#FFD93D', '#FFF59D', col, '#FFFFFF']
+      : tool === 'heart' ? [col, '#FF4D94', '#FF85C0', '#FFD93D']
+      : tool === 'bubble' ? [col, '#4CC9F0', '#C084FC', '#FF85C0']
       : tool === 'rainbow' ? RAINBOW_6
-      : ['#FFFFFF', '#FFF59D', mixHex(cState.color, '#FFFFFF', 0.55)];
+      : [col, '#FFFFFF', '#FFF59D'];
     for (let i = 0; i < count; i++) {
       if (cFxParts.length >= 60) cFxParts.shift();
       cFxParts.push({
@@ -1349,7 +1230,7 @@
         r: 4.5 + Math.random() * 5.5,
         rot: Math.random() * Math.PI,
         col: pick(palette),
-        kind: tool === 'bubble' ? 'bubble' : tool === 'hearts' ? 'heart' : 'star',
+        kind: tool === 'bubble' ? 'bubble' : tool === 'heart' ? 'heart' : 'star',
         t0: now,
         life: 320 + Math.random() * 200,
       });
@@ -1357,8 +1238,84 @@
     if (!cFxRaf) cFxRaf = requestAnimationFrame(tickColorFx);
   }
 
+  function traceSmoothPts(ctx, pts) {
+    if (!pts.length) return;
+    ctx.beginPath();
+    if (pts.length === 1) {
+      ctx.moveTo(pts[0].x, pts[0].y);
+      ctx.lineTo(pts[0].x + 0.1, pts[0].y + 0.1);
+      return;
+    }
+    ctx.moveTo(pts[0].x, pts[0].y);
+    if (pts.length === 2) {
+      ctx.lineTo(pts[1].x, pts[1].y);
+      return;
+    }
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+      const my = (pts[i].y + pts[i + 1].y) * 0.5;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    const last = pts[pts.length - 1];
+    ctx.lineTo(last.x, last.y);
+  }
+
+  function renderColorGlowPath(ctx) {
+    const pts = cState.strokePts;
+    if (!pts.length) return;
+    const tool = cState.tool;
+    const gsz = Math.max(6, cState.size * 0.62);
+    const col = cState.strokeCol;
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (tool === 'ribbon') {
+      const off = gsz * 1.05;
+      const ptsL = [], ptsR = [];
+      let prevNx = 0, prevNy = 1;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[Math.max(0, i - 1)];
+        const b = pts[Math.min(pts.length - 1, i + 1)];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len = Math.hypot(dx, dy);
+        if (len > 0.2) { prevNx = -dy / len; prevNy = dx / len; }
+        ptsL.push({ x: pts[i].x + prevNx * off * 0.5, y: pts[i].y + prevNy * off * 0.5 });
+        ptsR.push({ x: pts[i].x - prevNx * off * 0.5, y: pts[i].y - prevNy * off * 0.5 });
+      }
+      // 1패스: 발광 외곽 글로우
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.28; ctx.lineWidth = gsz * 0.92;
+      ctx.shadowColor = col; ctx.shadowBlur = 14;
+      traceSmoothPts(ctx, ptsL); ctx.stroke();
+      traceSmoothPts(ctx, ptsR); ctx.stroke();
+      // 2패스: 평행 리본 본체
+      ctx.globalAlpha = 0.92; ctx.lineWidth = gsz * 0.56; ctx.shadowBlur = 6;
+      traceSmoothPts(ctx, ptsL); ctx.stroke();
+      traceSmoothPts(ctx, ptsR); ctx.stroke();
+      // 3패스: 실크 화이트 하이라이트 실선
+      ctx.shadowBlur = 0; ctx.strokeStyle = '#FFFFFF';
+      ctx.globalAlpha = 0.92; ctx.lineWidth = Math.max(1.8, gsz * 0.2);
+      traceSmoothPts(ctx, ptsL); ctx.stroke();
+      ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(1.2, gsz * 0.14);
+      traceSmoothPts(ctx, ptsR); ctx.stroke();
+    } else {
+      // neon: 3겹 발광 튜브 (외곽 할로 → 진한 네온 몸통 → 흰색 중심 코어)
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.28; ctx.lineWidth = gsz * 2.2;
+      ctx.shadowColor = col; ctx.shadowBlur = 16;
+      traceSmoothPts(ctx, pts); ctx.stroke();
+      ctx.globalAlpha = 0.96; ctx.lineWidth = gsz * 1.05; ctx.shadowBlur = 12;
+      traceSmoothPts(ctx, pts); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.globalAlpha = 0.96; ctx.strokeStyle = '#FFFDFD';
+      ctx.lineWidth = Math.max(2, gsz * 0.34);
+      traceSmoothPts(ctx, pts); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawStrokeSegment(ctx, a, b, isTap = false) {
     const tool = cState.tool, sz = cState.size;
+    const gsz = Math.max(6, sz * 0.62);
     const dist = Math.hypot(b.x - a.x, b.y - a.y);
     ctx.save();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -1393,76 +1350,73 @@
         ctx.stroke();
       }
       if (isTap || Math.random() < 0.3) spawnColorFx(b.x, b.y, 'rainbow');
-    } else if (tool === 'glitter') {
-      ctx.strokeStyle = cState.color; ctx.lineWidth = sz * 0.78; ctx.globalAlpha = 0.55;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      ctx.globalAlpha = 1;
-      const steps = Math.max(1, Math.ceil(dist / 5));
-      const lightTint = mixHex(cState.color, '#FFFFFF', 0.65);
-      const glColors = ['#FFFFFF', '#FFF59D', '#FFD93D', lightTint];
-      for (let i = 0; i < steps; i++) {
-        const t = steps === 1 ? 1 : i / (steps - 1);
-        const mx = a.x + (b.x - a.x) * t, my = a.y + (b.y - a.y) * t;
-        for (let k = 0; k < 5; k++) {
-          ctx.fillStyle = pick(glColors);
-          ctx.globalAlpha = 0.55 + Math.random() * 0.45;
-          const dx = mx + (Math.random() - 0.5) * sz * 1.1;
-          const dy = my + (Math.random() - 0.5) * sz * 1.1;
-          ctx.beginPath(); ctx.arc(dx, dy, 1.1 + Math.random() * 2, 0, Math.PI * 2); ctx.fill();
+    } else if (tool === 'firework') {
+      const spacing = Math.max(22, gsz * 1.85);
+      const stampBurst = (x, y) => {
+        const col = getNeonColor();
+        const warmCol = col.startsWith('#') ? mixHex(col, '#FFD93D', 0.45) : '#FFD93D';
+        const rays = 8 + Math.floor(Math.random() * 3);
+        const lw = Math.max(2, gsz * 0.17);
+        ctx.save();
+        ctx.shadowColor = col; ctx.shadowBlur = 12;
+        for (let k = 0; k < rays; k++) {
+          const ang = (k / rays) * Math.PI * 2 + (Math.random() - 0.5) * 0.32;
+          const len = gsz * (0.95 + Math.random() * 1.25);
+          const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
+          ctx.strokeStyle = k % 3 === 1 ? warmCol : col;
+          ctx.lineWidth = lw;
+          ctx.globalAlpha = 0.92;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+          // 끝단 발광 스파크 팁
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(ex, ey, Math.max(2.6, lw * 1.15), 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#FFFDF5';
+          ctx.beginPath(); ctx.arc(ex, ey, Math.max(1.3, lw * 0.55), 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 12;
         }
-      }
-      ctx.globalAlpha = 1;
-      const glintN = isTap ? 2 : (Math.random() < 0.55 ? 1 : 0);
-      for (let k = 0; k < glintN; k++) {
-        const sx = b.x + (Math.random() - 0.5) * sz * 1.25;
-        const sy = b.y + (Math.random() - 0.5) * sz * 1.25;
-        ctx.fillStyle = pick(['#FFFFFF', '#FFF59D', lightTint]);
-        drawStar4(ctx, sx, sy, Math.max(4, sz * 0.24 + Math.random() * 4.5));
-      }
-      if (isTap || Math.random() < 0.38) { spawnColorFx(b.x, b.y, 'glitter'); sndSparkle(); }
-    } else if (tool === 'gem') {
-      ctx.strokeStyle = mixHex(cState.color, '#FFFFFF', 0.45);
-      ctx.lineWidth = Math.max(3, sz * 0.48);
-      ctx.globalAlpha = 0.32;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      ctx.globalAlpha = 1;
-      const spacing = Math.max(14, sz * 0.82);
-      const gemPalette = [cState.color, '#5CE1E6', '#FF85C0', '#FFE066', mixHex(cState.color, '#A855F7', 0.45)];
-      const stampGem = (x, y) => {
-        const r = Math.max(6, sz * (0.34 + Math.random() * 0.18));
-        drawDiamondGem(ctx, x + (Math.random() - 0.5) * sz * 0.38, y + (Math.random() - 0.5) * sz * 0.38, r, pick(gemPalette), (Math.random() - 0.5) * 0.8);
-        spawnColorFx(x, y, 'gem');
-        sndGem();
+        // 중심 폭발 빛원
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(x, y, Math.max(3.5, gsz * 0.3), 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(x, y, Math.max(1.8, gsz * 0.16), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        spawnColorFx(x, y, 'firework');
+        sndFirework();
       };
-      if (isTap) { stampGem(b.x, b.y); }
+      if (isTap) { stampBurst(b.x, b.y); }
       else {
         cState.brushDist += dist;
         while (cState.brushDist >= spacing) {
           cState.brushDist -= spacing;
           const u = dist > 0 ? Math.max(0, Math.min(1, 1 - cState.brushDist / dist)) : 1;
-          stampGem(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u);
+          stampBurst(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u);
         }
       }
-    } else if (tool === 'starlight') {
-      ctx.strokeStyle = mixHex(cState.color, '#FFE066', 0.55);
-      ctx.lineWidth = Math.max(3, sz * 0.55);
-      ctx.globalAlpha = 0.38;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = '#FFF9C4';
-      ctx.beginPath();
-      ctx.arc(b.x + (Math.random() - 0.5) * sz * 0.9, b.y + (Math.random() - 0.5) * sz * 0.9, 1.8 + Math.random() * 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      const spacing = Math.max(13, sz * 0.78);
-      const starCols = ['#FFD93D', '#FFF59D', '#FFFFFF', mixHex(cState.color, '#FFF59D', 0.45)];
+    } else if (tool === 'star') {
+      const spacing = Math.max(18, gsz * 1.45);
       const stampStar = (x, y) => {
-        const px = x + (Math.random() - 0.5) * sz * 0.45;
-        const py = y + (Math.random() - 0.5) * sz * 0.45;
-        const r = Math.max(6, sz * (0.32 + Math.random() * 0.18));
-        if (Math.random() < 0.28) drawCrescent(ctx, px, py, r * 0.92, '#FFE066', (Math.random() - 0.5) * 1.2);
-        else drawStar5(ctx, px, py, r, pick(starCols), Math.random() * Math.PI);
-        spawnColorFx(px, py, 'starlight');
+        const col = getNeonColor();
+        const px = x + (Math.random() - 0.5) * gsz * 0.55;
+        const py = y + (Math.random() - 0.5) * gsz * 0.55;
+        const pts = Math.random() < 0.5 ? 4 : 5;
+        const rot = Math.random() * Math.PI * 2;
+        const sr = gsz * (0.85 + Math.random() * 0.5);
+        ctx.save();
+        ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.fillStyle = col;
+        drawStarShape(ctx, px, py, sr, pts, rot); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#FFFFFF';
+        drawStarShape(ctx, px, py, sr * 0.46, pts, rot); ctx.fill();
+        // 위성 반짝이 점 2개
+        const d1x = (Math.random() - 0.5) * gsz * 2.1, d1y = (Math.random() - 0.5) * gsz * 2.1;
+        const d2x = (Math.random() - 0.5) * gsz * 2.0, d2y = (Math.random() - 0.5) * gsz * 2.0;
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(px + d1x, py + d1y, Math.max(2, gsz * 0.14), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFD93D';
+        ctx.beginPath(); ctx.arc(px + d2x, py + d2y, Math.max(1.8, gsz * 0.12), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        spawnColorFx(px, py, 'star');
         sndTwinkle();
       };
       if (isTap) { stampStar(b.x, b.y); }
@@ -1474,41 +1428,20 @@
           stampStar(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u);
         }
       }
-    } else if (tool === 'bubble') {
-      const spacing = Math.max(12, sz * 0.65);
-      const stampBub = (x, y) => {
-        const r = Math.max(5.5, sz * (0.28 + Math.random() * 0.34));
-        const px = x + (Math.random() - 0.5) * sz * 0.55;
-        const py = y + (Math.random() - 0.5) * sz * 0.55;
-        drawSoapBubble(ctx, px, py, r, cState.color);
-        spawnColorFx(px, py, 'bubble');
-        sndBubble();
-      };
-      if (isTap) { stampBub(b.x, b.y); }
-      else {
-        cState.brushDist += dist;
-        while (cState.brushDist >= spacing) {
-          cState.brushDist -= spacing;
-          const u = dist > 0 ? Math.max(0, Math.min(1, 1 - cState.brushDist / dist)) : 1;
-          stampBub(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u);
-        }
-      }
-    } else if (tool === 'hearts') {
-      ctx.strokeStyle = mixHex(cState.color, '#FFFFFF', 0.45);
-      ctx.lineWidth = Math.max(3, sz * 0.45);
-      ctx.globalAlpha = 0.28;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      ctx.globalAlpha = 1;
-      const spacing = Math.max(13, sz * 0.78);
-      const hCols = [cState.color, '#FF6B9E', '#FF9EC7', '#FFD93D'];
+    } else if (tool === 'heart') {
+      const spacing = Math.max(18, gsz * 1.45);
       const stampHeart = (x, y) => {
-        const px = x + (Math.random() - 0.5) * sz * 0.42;
-        const py = y + (Math.random() - 0.5) * sz * 0.42;
-        const r = Math.max(5.5, sz * (0.3 + Math.random() * 0.16));
-        drawHeart(ctx, px, py, r, pick(hCols), (Math.random() - 0.5) * 0.65);
-        ctx.fillStyle = '#FFFFFF';
-        drawStar4(ctx, px + r * 0.7, py - r * 0.6, Math.max(3, r * 0.45));
-        spawnColorFx(px, py, 'hearts');
+        const col = getNeonColor();
+        const px = x + (Math.random() - 0.5) * gsz * 0.5;
+        const py = y + (Math.random() - 0.5) * gsz * 0.5;
+        const hr = gsz * (0.85 + Math.random() * 0.42);
+        ctx.save();
+        ctx.shadowColor = col; ctx.shadowBlur = 16; ctx.fillStyle = col;
+        drawHeartShape(ctx, px, py, hr); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        drawHeartShape(ctx, px, py - hr * 0.04, hr * 0.46); ctx.fill();
+        ctx.restore();
+        spawnColorFx(px, py, 'heart');
         sndTwinkle();
       };
       if (isTap) { stampHeart(b.x, b.y); }
@@ -1520,36 +1453,36 @@
           stampHeart(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u);
         }
       }
-    } else if (tool === 'confetti') {
-      const spacing = Math.max(10, sz * 0.56);
-      const fCols = [cState.color, '#FF85C0', '#FFD93D', '#7ED957', '#4CC9F0', '#C084FC'];
-      const stampConf = (x, y) => {
-        const px = x + (Math.random() - 0.5) * sz * 0.75;
-        const py = y + (Math.random() - 0.5) * sz * 0.75;
-        const kind = Math.random();
-        if (kind < 0.42) {
-          drawMiniFlower(ctx, px, py, Math.max(5.5, sz * (0.28 + Math.random() * 0.16)), pick(fCols), Math.random() * Math.PI);
-        } else if (kind < 0.76) {
-          ctx.save();
-          ctx.translate(px, py); ctx.rotate(Math.random() * Math.PI);
-          ctx.fillStyle = pick(fCols);
-          const pw = Math.max(4, sz * 0.28), ph = Math.max(2.5, sz * 0.14);
-          ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
-          ctx.restore();
-        } else {
-          ctx.fillStyle = '#FFE066';
-          drawStar4(ctx, px, py, Math.max(3.5, sz * 0.2));
-        }
-        spawnColorFx(px, py, 'confetti');
-        sndTwinkle();
+    } else if (tool === 'bubble') {
+      const spacing = Math.max(18, gsz * 1.35);
+      const stampBub = (x, y) => {
+        const col = getNeonColor();
+        const px = x + (Math.random() - 0.5) * gsz * 0.65;
+        const py = y + (Math.random() - 0.5) * gsz * 0.65;
+        const br = gsz * (0.68 + Math.random() * 0.58);
+        ctx.save();
+        ctx.fillStyle = col; ctx.globalAlpha = 0.16;
+        ctx.beginPath(); ctx.arc(px, py, br, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.95; ctx.shadowColor = col; ctx.shadowBlur = 12;
+        ctx.strokeStyle = col; ctx.lineWidth = Math.max(2.6, gsz * 0.18);
+        ctx.beginPath(); ctx.arc(px, py, br, 0, Math.PI * 2); ctx.stroke();
+        // 광택 흰색 반사 호 + 좌상단 하이라이트 원
+        ctx.shadowBlur = 0; ctx.strokeStyle = '#FFFFFF'; ctx.globalAlpha = 0.88;
+        ctx.lineWidth = Math.max(1.5, br * 0.11); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(px, py, br * 0.72, Math.PI * 1.12, Math.PI * 1.48); ctx.stroke();
+        ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = 0.92;
+        ctx.beginPath(); ctx.arc(px - br * 0.33, py - br * 0.33, Math.max(2, br * 0.21), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        spawnColorFx(px, py, 'bubble');
+        sndBubble();
       };
-      if (isTap) { stampConf(b.x, b.y); }
+      if (isTap) { stampBub(b.x, b.y); }
       else {
         cState.brushDist += dist;
         while (cState.brushDist >= spacing) {
           cState.brushDist -= spacing;
           const u = dist > 0 ? Math.max(0, Math.min(1, 1 - cState.brushDist / dist)) : 1;
-          stampConf(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u);
+          stampBub(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u);
         }
       }
     } else {
@@ -1568,6 +1501,10 @@
     clipTmpCtx.drawImage(maskCv, 0, 0);
     clipTmpCtx.globalCompositeOperation = 'source-over';
     pCtx.drawImage(clipTmpCv, 0, 0);
+  }
+  function flushUnclippedPath() {
+    pCtx.drawImage(baseSnapCv, 0, 0);
+    pCtx.drawImage(strokeCv, 0, 0);
   }
 
   paintCv.addEventListener('pointerdown', e => {
@@ -1599,19 +1536,48 @@
     paintCv.setPointerCapture(e.pointerId);
     cState.drawing = true; cState.last = pt; cState.dirty = true; cState.hasPaint = true; cState.brushDist = 0;
     cState.activeMask = prepareBrushMask(pt.x, pt.y);
-    drawStrokeSegment(cState.activeMask ? sCtx : pCtx, pt, { x: pt.x + 0.1, y: pt.y + 0.1 }, true);
-    if (cState.activeMask) flushClippedStroke();
+    cState.usePathBuf = PATH_GLOW_TOOLS.has(cState.tool);
+    if (cState.usePathBuf) {
+      if (!cState.activeMask) {
+        sCtx.clearRect(0, 0, W, H);
+        bCtx.clearRect(0, 0, W, H);
+        bCtx.drawImage(paintCv, 0, 0);
+      }
+      cState.strokePts = [pt];
+      cState.strokeCol = getNeonColor();
+      renderColorGlowPath(sCtx);
+      if (cState.activeMask) flushClippedStroke();
+      else flushUnclippedPath();
+      spawnColorFx(pt.x, pt.y, cState.tool);
+      sndSparkle();
+    } else {
+      drawStrokeSegment(cState.activeMask ? sCtx : pCtx, pt, { x: pt.x + 0.1, y: pt.y + 0.1 }, true);
+      if (cState.activeMask) flushClippedStroke();
+    }
   });
   paintCv.addEventListener('pointermove', e => {
     if (!cState.drawing || curMode !== 'color') return;
     const pt = relPt(paintCv, e, W, H);
-    drawStrokeSegment(cState.activeMask ? sCtx : pCtx, cState.last, pt, false);
-    if (cState.activeMask) flushClippedStroke();
-    cState.last = pt;
+    if (cState.usePathBuf) {
+      const d = Math.hypot(pt.x - cState.last.x, pt.y - cState.last.y);
+      if (d >= 2) {
+        cState.strokePts.push(pt);
+        renderColorGlowPath(sCtx);
+        if (cState.activeMask) flushClippedStroke();
+        else flushUnclippedPath();
+        if (Math.random() < 0.35) { spawnColorFx(pt.x, pt.y, cState.tool); sndSparkle(); }
+        cState.last = pt;
+      }
+    } else {
+      drawStrokeSegment(cState.activeMask ? sCtx : pCtx, cState.last, pt, false);
+      if (cState.activeMask) flushClippedStroke();
+      cState.last = pt;
+    }
   });
   ['pointerup','pointercancel'].forEach(ev => paintCv.addEventListener(ev, () => {
     if (!cState.drawing) return;
     cState.drawing = false; cState.last = null; cState.activeMask = false;
+    cState.usePathBuf = false; cState.strokePts = [];
     saveCurrentColorDraft();
   }));
 

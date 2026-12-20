@@ -133,6 +133,7 @@
     background: linear-gradient(180deg, #FF99C8, #FF5FA2); border-color: #D62F73; color: #fff;
     box-shadow: 0 4px 0 #B5225F;
   }
+  #c-tools [data-tool="stamp"] { grid-column: span 2; flex-direction: row; justify-content: center; gap: 6px; font-size: 12.5px; }
   .row-btns { display: flex; gap: 5px; flex-wrap: wrap; }
   .chip-btn {
     flex: 1; min-width: 48px; border: 2px solid #F5C8DC; background: #FFF5F9; color: var(--plum);
@@ -498,7 +499,6 @@
         <button type="button" class="tool-btn" data-tool="star"><i>🌟</i>별빛</button>
         <button type="button" class="tool-btn" data-tool="heart"><i>💖</i>하트빛</button>
         <button type="button" class="tool-btn" data-tool="bubble"><i>🫧</i>비눗방울</button>
-        <button type="button" class="tool-btn" data-tool="rainbow"><i>🌈</i>무지개</button>
         <button type="button" class="tool-btn" data-tool="stamp"><i>🧸</i>도장</button>
       </div>
       <h3>펜 굵기 <small id="c-sz-label" style="font-family:var(--body);color:var(--plum-soft)">5단계</small></h3>
@@ -787,6 +787,17 @@
       <circle cx="16" cy="36" r="5" fill="${hex}" opacity=".85"/>
       <rect x="6" y="22" width="4" height="34" rx="2" fill="rgba(255,255,255,.28)"/></svg>`;
   };
+  const rainbowCrayonSVG = () => `<svg viewBox="0 0 32 60"><defs>
+      <linearGradient id="rb-cray" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FF4D6D"/><stop offset="22%" stop-color="#FF9E44"/>
+        <stop offset="44%" stop-color="#FFD93D"/><stop offset="64%" stop-color="#2ECC71"/>
+        <stop offset="82%" stop-color="#4CC9F0"/><stop offset="100%" stop-color="#A855F7"/>
+      </linearGradient></defs>
+      <path d="M16 2 L27 20 H5 Z" fill="url(#rb-cray)" stroke="rgba(0,0,0,.22)" stroke-width="1.5"/>
+      <rect x="4" y="20" width="24" height="38" rx="4" fill="url(#rb-cray)" stroke="rgba(0,0,0,.22)" stroke-width="1.5"/>
+      <rect x="4" y="28" width="24" height="16" fill="rgba(255,255,255,.86)"/>
+      <text x="16" y="40" text-anchor="middle" font-size="11">🌈</text>
+      <rect x="6" y="22" width="4" height="34" rx="2" fill="rgba(255,255,255,.32)"/></svg>`;
 
   /* ══════════ 1. 색칠공부 (800x640 브러시 + 영역 클리핑) ══════════ */
   const COLORS_16 = [
@@ -933,13 +944,20 @@
     toast('깨끗한 새 도화지로 시작해요!');
   }
 
+  function syncPenDotColor() {
+    const v = cState.color === 'rainbow'
+      ? 'conic-gradient(#FF4D6D,#FF9E44,#FFD93D,#2ECC71,#4CC9F0,#A855F7,#FF4D6D)'
+      : cState.color;
+    $('c-sizes').style.setProperty('--cur-pen', v);
+  }
   function buildColorUI() {
+    const rbBtn = `<button type="button" class="crayon-btn" data-col="rainbow" aria-pressed="false" title="무지개">${rainbowCrayonSVG()}</button>`;
     $('c-crayon-tray').innerHTML =
-      COLORS_16.map((c, i) => `<button type="button" class="crayon-btn" data-col="${c}" aria-pressed="${i === 0}" title="${c}">${crayonSVG(c)}</button>`).join('');
+      rbBtn + COLORS_16.map((c, i) => `<button type="button" class="crayon-btn" data-col="${c}" aria-pressed="${i === 0}" title="${c}">${crayonSVG(c)}</button>`).join('');
     $('c-sizes').innerHTML = COLOR_SIZES.map((sz, i) =>
       `<button type="button" class="sz-btn" data-sz="${sz}" data-step="${i + 1}" aria-pressed="${i === 4}" title="${i + 1}단계 (${sz}px)"><i style="width:${4 + i * 2}px;height:${4 + i * 2}px"></i><span>${i + 1}</span></button>`
     ).join('');
-    $('c-sizes').style.setProperty('--cur-pen', cState.color);
+    syncPenDotColor();
     $('c-sz-label').textContent = '5단계';
     const stamps = [...BASE_STAMPS, ...getMyChars().slice(0, 15)];
     $('c-stamps').innerHTML = stamps.map((s, i) => `<button type="button" class="stamp-btn" data-st="${s}" aria-pressed="${i === 0}">${window.rpGlyph ? rpGlyph(s) : s}</button>`).join('');
@@ -1115,15 +1133,35 @@
 
   /* ── 반짝이/네온 브러시 색상 헬퍼 & 도형 프리미티브 ── */
   const RAINBOW_6 = ['#FF4D6D', '#FF9E44', '#FFD93D', '#2ECC71', '#4CC9F0', '#A855F7'];
-  const MAGIC_TOOLS = new Set(['neon', 'firework', 'ribbon', 'star', 'heart', 'bubble', 'rainbow']);
+  const MAGIC_TOOLS = new Set(['neon', 'firework', 'ribbon', 'star', 'heart', 'bubble']);
   const PATH_GLOW_TOOLS = new Set(['neon', 'ribbon']);
 
-  function getNeonColor() {
-    if ((cState.color || '').toUpperCase() === '#FFFFFF') {
-      cState.hue = (cState.hue + 18) % 360;
-      return `hsl(${cState.hue}, 100%, 52%)`;
+  function nextRainbowCol(step = 14) {
+    cState.hue = (cState.hue + step) % 360;
+    return `hsl(${cState.hue}, 96%, 52%)`;
+  }
+  function resolveColor(step = 6) {
+    return cState.color === 'rainbow' ? nextRainbowCol(step) : cState.color;
+  }
+  function getNeonColor(step = 24) {
+    if (cState.color === 'rainbow' || (cState.color || '').toUpperCase() === '#FFFFFF') {
+      return nextRainbowCol(step);
     }
     return cState.color;
+  }
+  function makeRainbowStrokeGrad(ctx, pts) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const p of pts) {
+      if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y;
+      if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y;
+    }
+    if (Math.hypot(maxX - minX, maxY - minY) < 40) {
+      const p0 = pts[0];
+      minX = p0.x - 45; minY = p0.y - 45; maxX = p0.x + 45; maxY = p0.y + 45;
+    }
+    const g = ctx.createLinearGradient(minX, minY, maxX, maxY);
+    RAINBOW_6.forEach((c, i) => g.addColorStop(i / (RAINBOW_6.length - 1), c));
+    return g;
   }
 
   function hexToRgb(hex) {
@@ -1210,15 +1248,16 @@
     if (cFxParts.length) cFxRaf = requestAnimationFrame(tickColorFx);
   }
   function spawnColorFx(x, y, tool) {
-    if (!MAGIC_TOOLS.has(tool)) return;
+    if (!MAGIC_TOOLS.has(tool) && cState.color !== 'rainbow') return;
     const now = performance.now();
     const count = Math.random() < 0.45 ? 2 : 1;
-    const col = (cState.color || '').toUpperCase() === '#FFFFFF' ? `hsl(${cState.hue},100%,52%)` : cState.color;
-    const palette = tool === 'firework' ? ['#FF4D6D', '#FFD93D', '#00E5FF', '#FF85C0', col]
+    const isRb = cState.color === 'rainbow';
+    const col = (isRb || (cState.color || '').toUpperCase() === '#FFFFFF') ? `hsl(${cState.hue},96%,52%)` : cState.color;
+    const palette = isRb ? RAINBOW_6
+      : tool === 'firework' ? ['#FF4D6D', '#FFD93D', '#00E5FF', '#FF85C0', col]
       : tool === 'star' ? ['#FFD93D', '#FFF59D', col, '#FFFFFF']
       : tool === 'heart' ? [col, '#FF4D94', '#FF85C0', '#FFD93D']
       : tool === 'bubble' ? [col, '#4CC9F0', '#C084FC', '#FF85C0']
-      : tool === 'rainbow' ? RAINBOW_6
       : [col, '#FFFFFF', '#FFF59D'];
     for (let i = 0; i < count; i++) {
       if (cFxParts.length >= 60) cFxParts.shift();
@@ -1265,7 +1304,9 @@
     if (!pts.length) return;
     const tool = cState.tool;
     const gsz = Math.max(6, cState.size * 0.62);
-    const col = cState.strokeCol;
+    const isRb = cState.color === 'rainbow';
+    const strokeCol = isRb ? makeRainbowStrokeGrad(ctx, pts) : cState.strokeCol;
+    const glowCol = isRb ? '#FF4D94' : cState.strokeCol;
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.lineCap = 'round';
@@ -1285,8 +1326,8 @@
         ptsR.push({ x: pts[i].x - prevNx * off * 0.5, y: pts[i].y - prevNy * off * 0.5 });
       }
       // 1패스: 발광 외곽 글로우
-      ctx.strokeStyle = col; ctx.globalAlpha = 0.28; ctx.lineWidth = gsz * 0.92;
-      ctx.shadowColor = col; ctx.shadowBlur = 14;
+      ctx.strokeStyle = strokeCol; ctx.globalAlpha = 0.28; ctx.lineWidth = gsz * 0.92;
+      ctx.shadowColor = glowCol; ctx.shadowBlur = 14;
       traceSmoothPts(ctx, ptsL); ctx.stroke();
       traceSmoothPts(ctx, ptsR); ctx.stroke();
       // 2패스: 평행 리본 본체
@@ -1301,8 +1342,8 @@
       traceSmoothPts(ctx, ptsR); ctx.stroke();
     } else {
       // neon: 3겹 발광 튜브 (외곽 할로 → 진한 네온 몸통 → 흰색 중심 코어)
-      ctx.strokeStyle = col; ctx.globalAlpha = 0.28; ctx.lineWidth = gsz * 2.2;
-      ctx.shadowColor = col; ctx.shadowBlur = 16;
+      ctx.strokeStyle = strokeCol; ctx.globalAlpha = 0.28; ctx.lineWidth = gsz * 2.2;
+      ctx.shadowColor = glowCol; ctx.shadowBlur = 16;
       traceSmoothPts(ctx, pts); ctx.stroke();
       ctx.globalAlpha = 0.96; ctx.lineWidth = gsz * 1.05; ctx.shadowBlur = 12;
       traceSmoothPts(ctx, pts); ctx.stroke();
@@ -1317,39 +1358,30 @@
     const tool = cState.tool, sz = cState.size;
     const gsz = Math.max(6, sz * 0.62);
     const dist = Math.hypot(b.x - a.x, b.y - a.y);
+    const isRb = cState.color === 'rainbow';
     ctx.save();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (tool === 'eraser') {
       ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = sz * 1.3;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     } else if (tool === 'crayon') {
-      ctx.fillStyle = cState.color;
+      if (isRb) cState.hue = (cState.hue + Math.max(1.5, dist * 0.35)) % 360;
+      else ctx.fillStyle = cState.color;
       const n = Math.max(1, Math.ceil(dist / 3));
       for (let i = 0; i <= n; i++) {
         const px = a.x + (b.x - a.x) * i / n, py = a.y + (b.y - a.y) * i / n;
         for (let k = 0; k < 8; k++) {
+          if (isRb) ctx.fillStyle = `hsl(${(cState.hue + k * 18) % 360}, 95%, 52%)`;
           ctx.globalAlpha = 0.25 + Math.random() * 0.5;
           ctx.fillRect(px + (Math.random() - .5) * sz, py + (Math.random() - .5) * sz, 2.5 + Math.random() * 3.5, 2.5 + Math.random() * 3.5);
         }
       }
       sndCrayon();
     } else if (tool === 'water') {
-      ctx.strokeStyle = cState.color; ctx.lineWidth = sz * 1.35; ctx.globalAlpha = 0.16;
+      ctx.strokeStyle = resolveColor(Math.max(2, dist * 0.4));
+      ctx.lineWidth = sz * 1.35;
+      ctx.globalAlpha = isRb ? 0.22 : 0.16;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    } else if (tool === 'rainbow') {
-      const bandW = Math.max(2, (sz * 1.15) / RAINBOW_6.length);
-      let nx = 0, ny = 1;
-      if (dist > 0.2) { nx = -(b.y - a.y) / dist; ny = (b.x - a.x) / dist; }
-      for (let i = 0; i < RAINBOW_6.length; i++) {
-        const off = (i - (RAINBOW_6.length - 1) / 2) * bandW;
-        ctx.strokeStyle = RAINBOW_6[i];
-        ctx.lineWidth = bandW + 0.6;
-        ctx.beginPath();
-        ctx.moveTo(a.x + nx * off, a.y + ny * off);
-        ctx.lineTo(b.x + nx * off, b.y + ny * off);
-        ctx.stroke();
-      }
-      if (isTap || Math.random() < 0.3) spawnColorFx(b.x, b.y, 'rainbow');
     } else if (tool === 'firework') {
       const spacing = Math.max(22, gsz * 1.85);
       const stampBurst = (x, y) => {
@@ -1358,17 +1390,19 @@
         const rays = 8 + Math.floor(Math.random() * 3);
         const lw = Math.max(2, gsz * 0.17);
         ctx.save();
-        ctx.shadowColor = col; ctx.shadowBlur = 12;
+        ctx.shadowColor = isRb ? '#FF4D94' : col; ctx.shadowBlur = 12;
         for (let k = 0; k < rays; k++) {
+          const rayCol = isRb ? RAINBOW_6[k % RAINBOW_6.length] : (k % 3 === 1 ? warmCol : col);
           const ang = (k / rays) * Math.PI * 2 + (Math.random() - 0.5) * 0.32;
           const len = gsz * (0.95 + Math.random() * 1.25);
           const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
-          ctx.strokeStyle = k % 3 === 1 ? warmCol : col;
+          ctx.shadowColor = rayCol;
+          ctx.strokeStyle = rayCol;
           ctx.lineWidth = lw;
           ctx.globalAlpha = 0.92;
           ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
           // 끝단 발광 스파크 팁
-          ctx.fillStyle = col;
+          ctx.fillStyle = rayCol;
           ctx.beginPath(); ctx.arc(ex, ey, Math.max(2.6, lw * 1.15), 0, Math.PI * 2); ctx.fill();
           ctx.shadowBlur = 0;
           ctx.fillStyle = '#FFFDF5';
@@ -1376,7 +1410,7 @@
           ctx.shadowBlur = 12;
         }
         // 중심 폭발 빛원
-        ctx.fillStyle = col;
+        ctx.shadowColor = col; ctx.fillStyle = col;
         ctx.beginPath(); ctx.arc(x, y, Math.max(3.5, gsz * 0.3), 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
         ctx.fillStyle = '#FFFFFF';
@@ -1486,8 +1520,9 @@
         }
       }
     } else {
-      ctx.strokeStyle = cState.color; ctx.lineWidth = sz;
+      ctx.strokeStyle = resolveColor(Math.max(2, dist * 0.45)); ctx.lineWidth = sz;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      if (isRb && (isTap || Math.random() < 0.28)) spawnColorFx(b.x, b.y, 'pen');
     }
     ctx.restore();
   }
@@ -1676,7 +1711,7 @@
     document.querySelectorAll('#c-crayon-tray button').forEach(x => x.setAttribute('aria-pressed', 'false'));
     cState.color = cb.dataset.col;
     cb.setAttribute('aria-pressed', 'true');
-    $('c-sizes').style.setProperty('--cur-pen', cState.color);
+    syncPenDotColor();
     if (cState.tool === 'eraser') {
       cState.tool = 'pen';
       document.querySelectorAll('#c-tools button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tool === 'pen' ? 'true' : 'false'));

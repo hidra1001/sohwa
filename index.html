@@ -118,7 +118,7 @@
   .badge.normal { background: #B9AEB5; } .badge.rare { background: #5DADE2; } .badge.epic { background: #B57EDC; } .badge.legendary { background: linear-gradient(90deg, #FF6B6B, #FFB347, #7ED957, #5DADE2, #B57EDC); } .badge.mythic { background: linear-gradient(90deg, #FFB300, #FFD54F, #FF8F00); color: #4E3400; }
   .chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 7px; }
   .char .nm { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 9px; font-family: var(--display); color: var(--plum-soft); line-height: 1; pointer-events: none; }
-  .char.named .rg { font-size: 26px; margin-top: -10px; }
+  .char.named .rg { font-size: 30px; margin-top: -8px; }
   .avatar.t-legendary, .avatar.t-mythic, .pick.t-legendary, .pick.t-mythic { border-width: 4px; }
 
   /* 뽑기·보상·백업 모달 */
@@ -642,7 +642,7 @@
     }
     function stepSpin() {
       if (idx < delays.length) {
-        reel.textContent = ALL_CHARS[Math.floor(Math.random() * ALL_CHARS.length)];
+        reel.innerHTML = G(ALL_CHARS[Math.floor(Math.random() * ALL_CHARS.length)]);
         sndTick(idx);
         setTimeout(stepSpin, delays[idx++]);
       } else if (tier === 'mythic' || tier === 'legendary') {

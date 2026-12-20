@@ -1,6 +1,12 @@
 /* 무지개 놀이터 서비스 워커: 오프라인에서도 놀 수 있게 파일을 저장해요 */
-const VERSION = 'rainbow-202612201323';
-const CORE = ['./', './index.html', './math.html', './hangul.html', './brain.html', './arcade.html', './studio.html', './coloring-art.js', './dots-data.js', './common.css', './common.js', './voice.js', './chars.js', './img/pegasus.svg',
+const VERSION = 'rainbow-202612201334';
+const CORE = ['./', './index.html', './math.html', './hangul.html', './brain.html', './arcade.html', './studio.html', './coloring-art.js', './dots-data.js', './common.css', './common.js', './voice.js', './chars.js',
+  './img/chars/fairy.png', './img/chars/mermaid.png', './img/chars/genie.png', './img/chars/wizard.png',
+  './img/chars/elf.png', './img/chars/vampire.png', './img/chars/hero.png', './img/chars/phantom.png',
+  './img/chars/robot.png', './img/chars/pixelmon.png', './img/chars/ghost.png', './img/chars/alien.png',
+  './img/chars/blue_dragon.png', './img/chars/vermilion_bird.png', './img/chars/black_tortoise.png', './img/chars/white_tiger.png',
+  './img/chars/unicorn.png', './img/chars/pegasus.png', './img/chars/nine_tail_fox.png', './img/chars/qilin.png',
+  './img/chars/gold_dragon.png', './img/chars/phoenix.png', './img/chars/angel.png', './img/chars/cosmic_whale.png',
   './img/coloring/cat.png', './img/coloring/dino.png', './img/coloring/whale.png',
   './img/coloring/unicorn.png', './img/coloring/castle.png', './img/coloring/mermaid.png',
   './img/coloring/rocket.png', './img/coloring/firetruck.png', './img/coloring/train.png',

@@ -172,7 +172,6 @@
     background: linear-gradient(180deg, #FF99C8, #FF5FA2); border-color: #D62F73; color: #fff;
     box-shadow: 0 4px 0 #B5225F;
   }
-  #c-tools [data-tool="stamp"] { grid-column: span 2; flex-direction: row; justify-content: center; gap: 6px; font-size: 12.5px; }
   .row-btns { display: flex; gap: 5px; flex-wrap: wrap; }
   .chip-btn {
     flex: 1; min-width: 48px; border: 2px solid #F5C8DC; background: #FFF5F9; color: var(--plum);
@@ -182,10 +181,15 @@
   body.theme-glow .chip-btn { background: #1E1B4B; border-color: #6366F1; color: #E0E7FF; box-shadow: 0 2px 0 #111033; }
   .chip-btn[aria-pressed="true"] { background: var(--pink); border-color: var(--pink-deep); color: #fff; box-shadow: 0 2px 0 #B5225F; }
   .chip-btn:disabled { opacity: .42; cursor: default; box-shadow: none; }
-  .stamp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; max-height: 112px; overflow-y: auto; }
-  .stamp-btn { border: 2px solid #FFD6E7; background: #fff; border-radius: 10px; font-size: 21px; padding: 3px; cursor: pointer; display: grid; place-items: center; }
-  .stamp-btn .rg-img { width: 1.25em; height: 1.25em; }
-  .stamp-btn[aria-pressed="true"] { background: #FFF3C4; border-color: #FFB300; transform: scale(1.08); }
+  .pat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .pat-btn {
+    border: 2px solid #F5C8DC; background: #FFF8FB; border-radius: 12px; padding: 5px 3px;
+    font-family: var(--display); font-size: 11px; color: var(--plum); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    box-shadow: 0 2px 0 #F0D2DF;
+  }
+  .pat-btn .pat-sw { width: 100%; height: 26px; border-radius: 7px; border: 1.5px solid rgba(74,37,64,.16); display: block; }
+  .pat-btn[aria-pressed="true"] { border-color: var(--pink-deep); background: #FFE4F0; box-shadow: 0 2px 0 #D82E73; transform: translateY(-1px); }
 
   /* 10단계 펜 굵기 그리드 */
   .size-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
@@ -530,19 +534,20 @@
         <button type="button" class="tool-btn" data-tool="crayon"><i>🖍️</i>크레용</button>
         <button type="button" class="tool-btn" data-tool="water"><i>💧</i>수채화</button>
         <button type="button" class="tool-btn" data-tool="eraser"><i>🧽</i>지우개</button>
+        <button type="button" class="tool-btn" data-tool="spray"><i>💨</i>스프레이</button>
+        <button type="button" class="tool-btn" data-tool="cream"><i>🧁</i>생크림</button>
+        <button type="button" class="tool-btn" data-tool="pattern"><i>👗</i>무늬롤러</button>
         <button type="button" class="tool-btn" data-tool="neon"><i>⚡</i>네온관</button>
         <button type="button" class="tool-btn" data-tool="firework"><i>🎆</i>불꽃</button>
-        <button type="button" class="tool-btn" data-tool="ribbon"><i>🎀</i>리본빛</button>
         <button type="button" class="tool-btn" data-tool="star"><i>🌟</i>별빛</button>
         <button type="button" class="tool-btn" data-tool="heart"><i>💖</i>하트빛</button>
         <button type="button" class="tool-btn" data-tool="bubble"><i>🫧</i>비눗방울</button>
-        <button type="button" class="tool-btn" data-tool="stamp"><i>🧸</i>도장</button>
       </div>
       <h3>펜 굵기 <small id="c-sz-label" style="font-family:var(--body);color:var(--plum-soft)">5단계</small></h3>
       <div class="size-grid" id="c-sizes"></div>
-      <div id="c-stamp-box" hidden>
-        <h3>도장 · 내 캐릭터</h3>
-        <div class="stamp-grid" id="c-stamps"></div>
+      <div id="c-pat-box" hidden>
+        <h3>무늬 고르기 (6종)</h3>
+        <div class="pat-grid" id="c-pats"></div>
       </div>
       <p class="note" style="margin-top:6px">아래 크레파스를 골라 슥슥 칠해요! <b>🔒 선 안 넘김</b>을 켜면 그림 선 밖으로 안 나가요.</p>
     </div>
@@ -756,7 +761,7 @@
     if (now - lastTwinkleAt < 130) return; lastTwinkleAt = now;
     [1318, 1976].forEach((f, i) => tone(f, i * 0.045, 0.13, 'triangle', 0.045));
   }
-  let noiseBuf = null, lastCrayonAt = 0;
+  let noiseBuf = null, lastCrayonAt = 0, lastSprayAt = 0, lastCreamAt = 0;
   function sndCrayon() {
     if (Date.now() - lastCrayonAt < 110) return; lastCrayonAt = Date.now();
     const a = getAc(); if (!a) return;
@@ -768,6 +773,34 @@
     const flt = a.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1800; flt.Q.value = 1.5;
     const g = a.createGain(); g.gain.setValueAtTime(.025, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + 0.06);
     src.connect(flt).connect(g).connect(a.destination); src.start();
+  }
+  function sndSpray() {
+    if (Date.now() - lastSprayAt < 95) return; lastSprayAt = Date.now();
+    const a = getAc(); if (!a) return;
+    try {
+      if (!noiseBuf) {
+        noiseBuf = a.createBuffer(1, a.sampleRate * 0.06, a.sampleRate);
+        const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const src = a.createBufferSource(); src.buffer = noiseBuf;
+      const flt = a.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = 3400;
+      const g = a.createGain(); g.gain.setValueAtTime(0.022, a.currentTime); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.058);
+      src.connect(flt).connect(g).connect(a.destination); src.start();
+    } catch (e) {}
+  }
+  function sndCream() {
+    if (Date.now() - lastCreamAt < 95) return; lastCreamAt = Date.now();
+    const a = getAc(); if (!a) return;
+    try {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(320, a.currentTime);
+      o.frequency.exponentialRampToValueAtTime(460, a.currentTime + 0.06);
+      g.gain.setValueAtTime(0.045, a.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.07);
+      o.connect(g).connect(a.destination);
+      o.start(); o.stop(a.currentTime + 0.075);
+    } catch (e) {}
   }
   function sndSnap() { tone(660, 0, .07, 'sine', .16); tone(990, .04, .14, 'triangle', .14); }
 
@@ -869,7 +902,16 @@
     '#3B82F6','#7C5CFC','#C084FC','#FF85C0',
     '#A16E4B','#FFFFFF','#94A3B8','#3E2723'
   ];
-  const BASE_STAMPS = ['⭐','💗','🌸','👑','🦋','🌈','✨','🍀','🎀','🎵'];
+  const PATTERNS_6 = [
+    { id: 'dots',    name: '땡땡이' },
+    { id: 'stripes', name: '줄무늬' },
+    { id: 'check',   name: '체크' },
+    { id: 'hearts',  name: '하트무늬' },
+    { id: 'stars',   name: '별무늬' },
+    { id: 'bricks',  name: '벽돌' },
+  ];
+  const patTileCache = new Map();
+  const patUrlCache = new Map();
 
   const paintCv = $('c-paint-cv'), pCtx = paintCv.getContext('2d', { willReadFrequently: true });
   const lineCv = $('c-line-cv'), lCtx = lineCv.getContext('2d');
@@ -928,10 +970,10 @@
   const COLOR_SIZES = [4, 8, 12, 18, 24, 32, 40, 50, 62, 76];
   let cState = {
     page: COLORING_PAGES[0], workId: '', tool: 'pen', color: '#FF4D6D', size: COLOR_SIZES[4],
-    clipOn: true, stamp: '⭐', isLine: new Uint8Array(W * H), undo: [],
+    clipOn: true, pattern: 'dots', isLine: new Uint8Array(W * H), undo: [],
     drawing: false, last: null, hue: 0, activeMask: null,
     dirty: false, hasPaint: false, loadSeq: 0, booted: false, brushDist: 0,
-    strokePts: [], usePathBuf: false, strokeCol: '#FF4D6D',
+    strokePts: [], usePathBuf: false, strokeCol: '#FF4D6D', sprayTimer: null,
   };
 
   function makeColorThumb() {
@@ -991,6 +1033,118 @@
       : cState.color;
     $('c-sizes').style.setProperty('--cur-pen', v);
   }
+  function renderPatternTile(patId, col) {
+    const S = 48;
+    const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+    const ctx = cv.getContext('2d');
+    const isRb = col === 'rainbow';
+    const isWhite = (col || '').toUpperCase() === '#FFFFFF';
+    const fg = isWhite ? '#B57EDC' : col;
+    const bg = isRb ? '#FFFDF7' : isWhite ? '#FFFFFF' : mixHex(col, '#FFFFFF', 0.78);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, S, S);
+
+    if (patId === 'dots') {
+      const pts = [[12, 12], [36, 12], [0, 36], [24, 36], [48, 36]];
+      pts.forEach(([x, y], i) => {
+        ctx.fillStyle = isRb ? RAINBOW_6[i % RAINBOW_6.length] : fg;
+        ctx.beginPath(); ctx.arc(x, y, 7.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.beginPath(); ctx.arc(x - 2, y - 2, 2.1, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (patId === 'stripes') {
+      ctx.save();
+      ctx.translate(S / 2, S / 2);
+      ctx.rotate(-Math.PI / 4);
+      if (isRb) {
+        const bw = 11.3;
+        for (let i = -5; i <= 5; i++) {
+          ctx.fillStyle = RAINBOW_6[((i % 6) + 6) % 6];
+          ctx.fillRect(i * bw, -S * 1.5, bw + 0.6, S * 3);
+        }
+      } else {
+        for (let x = -S * 1.5; x < S * 1.5; x += 16) {
+          ctx.fillStyle = fg;
+          ctx.fillRect(x, -S * 1.5, 8, S * 3);
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.fillRect(x + 8, -S * 1.5, 4, S * 3);
+        }
+      }
+      ctx.restore();
+    } else if (patId === 'check') {
+      if (isRb) {
+        ctx.fillStyle = 'rgba(255,77,109,0.42)';
+        ctx.fillRect(0, 0, 24, S);
+        ctx.fillStyle = 'rgba(76,201,240,0.42)';
+        ctx.fillRect(24, 0, 24, S);
+        ctx.fillStyle = 'rgba(255,217,61,0.45)';
+        ctx.fillRect(0, 0, S, 24);
+        ctx.fillStyle = 'rgba(168,85,247,0.34)';
+        ctx.fillRect(0, 24, S, 24);
+      } else {
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, S, S);
+        const { r, g, b } = hexToRgb(fg);
+        ctx.fillStyle = `rgba(${r},${g},${b},0.46)`;
+        ctx.fillRect(0, 0, 24, S);
+        ctx.fillRect(0, 0, S, 24);
+      }
+    } else if (patId === 'hearts') {
+      const spots = [[12, 14], [36, 38]];
+      spots.forEach(([x, y], i) => {
+        ctx.fillStyle = isRb ? (i === 0 ? '#FF4D94' : '#FFB347') : fg;
+        drawHeartShape(ctx, x, y, 10.5);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.beginPath(); ctx.arc(x - 3.5, y - 3.5, 2, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (patId === 'stars') {
+      const spots = [[12, 12, 9.5, 5], [36, 36, 9.5, 5], [36, 12, 5.5, 4], [12, 36, 5.5, 4]];
+      spots.forEach(([x, y, r, p], i) => {
+        ctx.fillStyle = isRb ? ['#FFD93D', '#FF5FA2', '#4CC9F0', '#A855F7'][i] : fg;
+        drawStarShape(ctx, x, y, r, p, -Math.PI / 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        drawStarShape(ctx, x, y, r * 0.35, p, -Math.PI / 2);
+        ctx.fill();
+      });
+    } else {
+      // bricks: 2단 엇갈린 둥근 벽돌 + 흰 줄눈
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, S, S);
+      const b1 = isRb ? '#FF85B3' : fg;
+      const b2 = isRb ? '#FFD166' : mixHex(fg, '#FFFFFF', 0.24);
+      const b3 = isRb ? '#70D6FF' : mixHex(fg, '#FFFFFF', 0.12);
+      const rRect = (x, y, w, h, c) => {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, y, w, h, 3) : ctx.rect(x, y, w, h);
+        ctx.fill();
+      };
+      rRect(2, 2, 44, 20, b1);
+      rRect(-22, 26, 44, 20, b2);
+      rRect(26, 26, 44, 20, b3);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(4, 4, 40, 4);
+      ctx.fillRect(28, 28, 18, 4);
+    }
+    return cv;
+  }
+  function getPatternTile(patId, col) {
+    const key = patId + '|' + col;
+    if (!patTileCache.has(key)) patTileCache.set(key, renderPatternTile(patId, col));
+    return patTileCache.get(key);
+  }
+  function getPatternUrl(patId, col) {
+    const key = patId + '|' + col;
+    if (!patUrlCache.has(key)) patUrlCache.set(key, getPatternTile(patId, col).toDataURL('image/png'));
+    return patUrlCache.get(key);
+  }
+  function buildPatternSwatches() {
+    $('c-pats').innerHTML = PATTERNS_6.map(p => {
+      const url = getPatternUrl(p.id, cState.color);
+      return `<button type="button" class="pat-btn" data-pat="${p.id}" aria-pressed="${p.id === cState.pattern}"><span class="pat-sw" style="background:url('${url}') repeat"></span>${p.name}</button>`;
+    }).join('');
+  }
   function buildColorUI() {
     const rbBtn = `<button type="button" class="crayon-btn" data-col="rainbow" aria-pressed="false" title="무지개">${rainbowCrayonSVG()}</button>`;
     $('c-crayon-tray').innerHTML =
@@ -1000,8 +1154,7 @@
     ).join('');
     syncPenDotColor();
     $('c-sz-label').textContent = '5단계';
-    const stamps = [...BASE_STAMPS, ...getMyChars().slice(0, 15)];
-    $('c-stamps').innerHTML = stamps.map((s, i) => `<button type="button" class="stamp-btn" data-st="${s}" aria-pressed="${i === 0}">${window.rpGlyph ? rpGlyph(s) : s}</button>`).join('');
+    buildPatternSwatches();
   }
   function pushColorUndo() {
     try {
@@ -1174,8 +1327,8 @@
 
   /* ── 반짝이/네온 브러시 색상 헬퍼 & 도형 프리미티브 ── */
   const RAINBOW_6 = ['#FF4D6D', '#FF9E44', '#FFD93D', '#2ECC71', '#4CC9F0', '#A855F7'];
-  const MAGIC_TOOLS = new Set(['neon', 'firework', 'ribbon', 'star', 'heart', 'bubble']);
-  const PATH_GLOW_TOOLS = new Set(['neon', 'ribbon']);
+  const MAGIC_TOOLS = new Set(['neon', 'firework', 'star', 'heart', 'bubble']);
+  const PATH_GLOW_TOOLS = new Set(['neon']);
 
   function nextRainbowCol(step = 14) {
     cState.hue = (cState.hue + step) % 360;
@@ -1343,7 +1496,6 @@
   function renderColorGlowPath(ctx) {
     const pts = cState.strokePts;
     if (!pts.length) return;
-    const tool = cState.tool;
     const gsz = Math.max(6, cState.size * 0.62);
     const isRb = cState.color === 'rainbow';
     const strokeCol = isRb ? makeRainbowStrokeGrad(ctx, pts) : cState.strokeCol;
@@ -1352,46 +1504,108 @@
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    // neon: 3겹 발광 튜브 (외곽 할로 → 진한 네온 몸통 → 흰색 중심 코어)
+    ctx.strokeStyle = strokeCol; ctx.globalAlpha = 0.28; ctx.lineWidth = gsz * 2.2;
+    ctx.shadowColor = glowCol; ctx.shadowBlur = 16;
+    traceSmoothPts(ctx, pts); ctx.stroke();
+    ctx.globalAlpha = 0.96; ctx.lineWidth = gsz * 1.05; ctx.shadowBlur = 12;
+    traceSmoothPts(ctx, pts); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.globalAlpha = 0.96; ctx.strokeStyle = '#FFFDFD';
+    ctx.lineWidth = Math.max(2, gsz * 0.34);
+    traceSmoothPts(ctx, pts); ctx.stroke();
+    ctx.restore();
+  }
 
-    if (tool === 'ribbon') {
-      const off = gsz * 1.05;
-      const ptsL = [], ptsR = [];
-      let prevNx = 0, prevNy = 1;
-      for (let i = 0; i < pts.length; i++) {
-        const a = pts[Math.max(0, i - 1)];
-        const b = pts[Math.min(pts.length - 1, i + 1)];
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const len = Math.hypot(dx, dy);
-        if (len > 0.2) { prevNx = -dy / len; prevNy = dx / len; }
-        ptsL.push({ x: pts[i].x + prevNx * off * 0.5, y: pts[i].y + prevNy * off * 0.5 });
-        ptsR.push({ x: pts[i].x - prevNx * off * 0.5, y: pts[i].y - prevNy * off * 0.5 });
-      }
-      // 1패스: 발광 외곽 글로우
-      ctx.strokeStyle = strokeCol; ctx.globalAlpha = 0.28; ctx.lineWidth = gsz * 0.92;
-      ctx.shadowColor = glowCol; ctx.shadowBlur = 14;
-      traceSmoothPts(ctx, ptsL); ctx.stroke();
-      traceSmoothPts(ctx, ptsR); ctx.stroke();
-      // 2패스: 평행 리본 본체
-      ctx.globalAlpha = 0.92; ctx.lineWidth = gsz * 0.56; ctx.shadowBlur = 6;
-      traceSmoothPts(ctx, ptsL); ctx.stroke();
-      traceSmoothPts(ctx, ptsR); ctx.stroke();
-      // 3패스: 실크 화이트 하이라이트 실선
-      ctx.shadowBlur = 0; ctx.strokeStyle = '#FFFFFF';
-      ctx.globalAlpha = 0.92; ctx.lineWidth = Math.max(1.8, gsz * 0.2);
-      traceSmoothPts(ctx, ptsL); ctx.stroke();
-      ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(1.2, gsz * 0.14);
-      traceSmoothPts(ctx, ptsR); ctx.stroke();
+  function sprayAt(ctx, px, py, sz) {
+    const rad = Math.max(12, sz * 1.15);
+    const isRb = cState.color === 'rainbow';
+    let colAt;
+    if (isRb) {
+      cState.hue = (cState.hue + 4) % 360;
+      const h = cState.hue;
+      colAt = a => `hsla(${h},96%,54%,${a})`;
     } else {
-      // neon: 3겹 발광 튜브 (외곽 할로 → 진한 네온 몸통 → 흰색 중심 코어)
-      ctx.strokeStyle = strokeCol; ctx.globalAlpha = 0.28; ctx.lineWidth = gsz * 2.2;
-      ctx.shadowColor = glowCol; ctx.shadowBlur = 16;
-      traceSmoothPts(ctx, pts); ctx.stroke();
-      ctx.globalAlpha = 0.96; ctx.lineWidth = gsz * 1.05; ctx.shadowBlur = 12;
-      traceSmoothPts(ctx, pts); ctx.stroke();
-      ctx.shadowBlur = 0; ctx.globalAlpha = 0.96; ctx.strokeStyle = '#FFFDFD';
-      ctx.lineWidth = Math.max(2, gsz * 0.34);
-      traceSmoothPts(ctx, pts); ctx.stroke();
+      const { r, g, b } = hexToRgb(cState.color);
+      colAt = a => `rgba(${r},${g},${b},${a})`;
     }
+    ctx.save();
+    // 중앙 부드러운 안개
+    const gr = ctx.createRadialGradient(px, py, 0, px, py, rad);
+    gr.addColorStop(0, colAt(0.13));
+    gr.addColorStop(0.55, colAt(0.04));
+    gr.addColorStop(1, colAt(0));
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+    // 가우시안 군집 미세 입자 18개
+    for (let k = 0; k < 18; k++) {
+      const u = Math.random() * Math.random();
+      const rr = u * rad;
+      const ang = Math.random() * Math.PI * 2;
+      ctx.fillStyle = colAt((0.22 + (1 - u) * 0.45).toFixed(3));
+      ctx.beginPath();
+      ctx.arc(px + Math.cos(ang) * rr, py + Math.sin(ang) * rr, 0.8 + Math.random() * 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawCreamDollop(ctx, px, py, r, col, isRb, rot) {
+    let hi, mid, lo;
+    if (isRb) {
+      cState.hue = (cState.hue + 9) % 360;
+      const h = cState.hue;
+      hi = `hsl(${h},95%,84%)`;
+      mid = `hsl(${h},92%,62%)`;
+      lo = `hsl(${h},76%,40%)`;
+    } else if ((col || '').toUpperCase() === '#FFFFFF') {
+      hi = '#FFFFFF';
+      mid = '#FFF6E8';
+      lo = '#D8C7B2';
+    } else {
+      hi = mixHex(col, '#FFFFFF', 0.72);
+      mid = col;
+      lo = mixHex(col, '#3E1F2E', 0.30);
+    }
+    const rosettePath = (cx, cy, radBase) => {
+      ctx.beginPath();
+      const pts = 24;
+      for (let i = 0; i <= pts; i++) {
+        const ang = (i / pts) * Math.PI * 2;
+        const rr = radBase * (0.91 + 0.09 * Math.cos(6 * (ang - rot)));
+        const x = cx + Math.cos(ang) * rr;
+        const y = cy + Math.sin(ang) * rr;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    };
+    ctx.save();
+    // 1) 바닥 입체 그림자
+    ctx.fillStyle = 'rgba(70,35,55,0.20)';
+    rosettePath(px + r * 0.14, py + r * 0.20, r);
+    ctx.fill();
+    // 2) 6엽 별모양 짤주머니 본체
+    const gr = ctx.createRadialGradient(px - r * 0.30, py - r * 0.32, r * 0.08, px, py, r * 1.05);
+    gr.addColorStop(0, hi);
+    gr.addColorStop(0.55, mid);
+    gr.addColorStop(1, lo);
+    ctx.fillStyle = gr;
+    rosettePath(px, py, r);
+    ctx.fill();
+    // 3) 입체 주름 하이라이트 3줄 + 좌상단 광택점
+    ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+    ctx.lineWidth = Math.max(1.2, r * 0.11);
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      const a = rot + k * ((Math.PI * 2) / 3);
+      ctx.beginPath();
+      ctx.moveTo(px + Math.cos(a) * r * 0.16, py + Math.sin(a) * r * 0.16);
+      ctx.lineTo(px + Math.cos(a) * r * 0.72, py + Math.sin(a) * r * 0.72);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.beginPath();
+    ctx.ellipse(px - r * 0.30, py - r * 0.30, Math.max(1.6, r * 0.22), Math.max(1.2, r * 0.14), -0.6, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
@@ -1423,6 +1637,38 @@
       ctx.lineWidth = sz * 1.35;
       ctx.globalAlpha = isRb ? 0.22 : 0.16;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    } else if (tool === 'spray') {
+      const step = Math.max(5, sz * 0.28);
+      const n = Math.max(1, Math.ceil(dist / step));
+      for (let i = 0; i <= n; i++) {
+        const t = n === 0 ? 1 : i / n;
+        sprayAt(ctx, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, sz);
+      }
+      sndSpray();
+    } else if (tool === 'cream') {
+      const spacing = Math.max(4, sz * 0.28);
+      const r = Math.max(8, sz * 0.62);
+      const stampCream = (x, y) => {
+        drawCreamDollop(ctx, x, y, r, cState.color, isRb, (x + y) * 0.04);
+        sndCream();
+      };
+      if (isTap) { stampCream(b.x, b.y); }
+      else {
+        cState.brushDist += dist;
+        while (cState.brushDist >= spacing) {
+          cState.brushDist -= spacing;
+          const u = dist > 0 ? Math.max(0, Math.min(1, 1 - cState.brushDist / dist)) : 1;
+          stampCream(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u);
+        }
+      }
+    } else if (tool === 'pattern') {
+      const tile = getPatternTile(cState.pattern, cState.color);
+      const pat = ctx.createPattern(tile, 'repeat');
+      if (pat) {
+        ctx.strokeStyle = pat;
+        ctx.lineWidth = Math.max(14, sz * 1.45);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
     } else if (tool === 'firework') {
       const spacing = Math.max(22, gsz * 1.85);
       const stampBurst = (x, y) => {
@@ -1586,28 +1832,6 @@
   paintCv.addEventListener('pointerdown', e => {
     if (curMode !== 'color') return;
     const pt = relPt(paintCv, e, W, H);
-    if (cState.tool === 'stamp') {
-      pushColorUndo();
-      const useClip = prepareBrushMask(pt.x, pt.y);
-      const t = useClip ? sCtx : pCtx;
-      const info = window.rpCharInfo && window.rpCharInfo[cState.stamp];
-      if (info && info.img) {
-        const sz = Math.round(cState.size * 2.4);
-        const im = new Image();
-        im.onload = () => {
-          t.save(); t.drawImage(im, pt.x - sz / 2, pt.y - sz / 2, sz, sz); t.restore();
-          if (useClip) flushClippedStroke();
-          cState.dirty = true; cState.hasPaint = true; saveCurrentColorDraft();
-        };
-        im.src = info.img;
-      } else {
-        t.save(); t.font = `${Math.round(cState.size * 2.1)}px sans-serif`;
-        t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillText(cState.stamp, pt.x, pt.y); t.restore();
-        if (useClip) flushClippedStroke();
-        cState.dirty = true; cState.hasPaint = true; saveCurrentColorDraft();
-      }
-      sndPop(); return;
-    }
     pushColorUndo();
     paintCv.setPointerCapture(e.pointerId);
     cState.drawing = true; cState.last = pt; cState.dirty = true; cState.hasPaint = true; cState.brushDist = 0;
@@ -1629,6 +1853,15 @@
     } else {
       drawStrokeSegment(cState.activeMask ? sCtx : pCtx, pt, { x: pt.x + 0.1, y: pt.y + 0.1 }, true);
       if (cState.activeMask) flushClippedStroke();
+      if (cState.tool === 'spray') {
+        if (cState.sprayTimer) clearInterval(cState.sprayTimer);
+        cState.sprayTimer = setInterval(() => {
+          if (!cState.drawing || cState.tool !== 'spray' || !cState.last) return;
+          sprayAt(cState.activeMask ? sCtx : pCtx, cState.last.x, cState.last.y, cState.size);
+          if (cState.activeMask) flushClippedStroke();
+          sndSpray();
+        }, 65);
+      }
     }
   });
   paintCv.addEventListener('pointermove', e => {
@@ -1651,6 +1884,7 @@
     }
   });
   ['pointerup','pointercancel'].forEach(ev => paintCv.addEventListener(ev, () => {
+    if (cState.sprayTimer) { clearInterval(cState.sprayTimer); cState.sprayTimer = null; }
     if (!cState.drawing) return;
     cState.drawing = false; cState.last = null; cState.activeMask = false;
     cState.usePathBuf = false; cState.strokePts = [];
@@ -1762,7 +1996,10 @@
     const b = e.target.closest('[data-tool]'); if (!b) return;
     cState.tool = b.dataset.tool;
     document.querySelectorAll('#c-tools button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-    $('c-stamp-box').hidden = cState.tool !== 'stamp'; sndTap();
+    const showPat = cState.tool === 'pattern';
+    $('c-pat-box').hidden = !showPat;
+    if (showPat) buildPatternSwatches();
+    sndTap();
   });
   $('c-crayon-tray').addEventListener('click', e => {
     const cb = e.target.closest('[data-col]');
@@ -1771,6 +2008,7 @@
     cState.color = cb.dataset.col;
     cb.setAttribute('aria-pressed', 'true');
     syncPenDotColor();
+    buildPatternSwatches();
     if (cState.tool === 'eraser') {
       cState.tool = 'pen';
       document.querySelectorAll('#c-tools button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tool === 'pen' ? 'true' : 'false'));
@@ -1784,10 +2022,11 @@
     document.querySelectorAll('#c-sizes button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     sndTap();
   });
-  $('c-stamps').addEventListener('click', e => {
-    const b = e.target.closest('[data-st]'); if (!b) return;
-    cState.stamp = b.dataset.st;
-    document.querySelectorAll('#c-stamps button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); sndTap();
+  $('c-pats').addEventListener('click', e => {
+    const b = e.target.closest('[data-pat]'); if (!b) return;
+    cState.pattern = b.dataset.pat;
+    document.querySelectorAll('#c-pats button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    sndTap();
   });
   function exportColorArtwork() {
     saveCurrentColorDraft();

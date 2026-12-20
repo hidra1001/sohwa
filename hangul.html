@@ -78,7 +78,19 @@
   @keyframes hintpulse { from { transform: scale(1); } to { transform: scale(1.08); } }
 
   /* 글자 따라쓰기 */
-  #trace-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #trace-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .trace-tiers { display: flex; gap: 6px; justify-content: center; flex-wrap: nowrap; }
+  .trace-tiers button {
+    border: 2px solid #FFD6E7; background: #fff; color: var(--plum-soft);
+    border-radius: 999px; font-family: var(--display); font-size: 14px;
+    padding: 4px 11px; line-height: 1.2; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 2px 0 #FFE0EC;
+  }
+  .trace-tiers button:active { transform: translateY(1px); box-shadow: none; }
+  .trace-tiers button[aria-pressed="true"] {
+    background: var(--pink); border-color: var(--pink-deep); color: #fff;
+    box-shadow: 0 2px 0 var(--pink-deep);
+  }
   #trace-cv {
     width: 280px; height: 280px; border-radius: 26px; border: 4px dashed #FFB3D1;
     background: #FFF9FC; touch-action: none; cursor: crosshair; box-shadow: inset 0 0 0 3px #FFE4F0;
@@ -172,8 +184,8 @@
       <h2 class="ps-title" id="ps-title"></h2>
       <p class="ps-desc" id="ps-desc"></p>
       <p class="ps-level" id="ps-level"></p>
-      <div class="diffrow" id="diffrow"><span>난이도</span><button type="button" data-diff="-3">−3</button><button type="button" data-diff="-2">−2</button><button type="button" data-diff="-1">−1</button><button type="button" data-diff="0">기본</button><button type="button" data-diff="1">+1</button><button type="button" data-diff="2">+2</button><button type="button" data-diff="3">+3</button></div>
-      <p class="ps-note">쉬우면 보기가 적고 힌트가 빨라요. 어려우면 받침과 비슷한 보기가 늘어요.</p>
+      <div class="diffrow" id="diffrow"><span>난이도</span><button type="button" data-diff="-1">🌱 쉬움</button><button type="button" data-diff="0">⭐ 보통</button><button type="button" data-diff="1">🔥 도전</button></div>
+      <p class="ps-note" id="ps-note"></p>
       <button class="btn ps-start" id="ps-start">시작! ▶</button>
     </div>
   </section>
@@ -194,6 +206,11 @@
     <div class="choices" id="choices"></div>
     <div class="tiles" id="tiles" hidden></div>
     <div id="trace-wrap" hidden>
+      <div class="trace-tiers" id="trace-tiers">
+        <button type="button" data-tdiff="-1">자음·모음</button>
+        <button type="button" data-tdiff="0">기본 글자</button>
+        <button type="button" data-tdiff="1">받침 글자</button>
+      </div>
       <canvas id="trace-cv" width="300" height="300"></canvas>
       <div class="trace-info">
         <span class="trace-step" id="trace-step">획 0 / 1</span>
@@ -365,11 +382,23 @@
   const jamoTargets = w => [...w].map((ch, i) => ({ ch, i, d: decomp(ch) })).filter(x => x.d && [0,2,4,6,8,12,13,17,18,20].includes(x.d.jung) && x.d.jong === 0);
   const jamo3Targets = w => [...w].map((ch, i) => ({ ch, i, d: decomp(ch) })).filter(x => x.d && [0,2,4,6,8,12,13,17,18,20].includes(x.d.jung) && JONG_COMMON_IDX.includes(x.d.jong));
 
+  const DIFF_DESC = {
+    word: { '-1': '2글자 낱말 · 보기 3개 · 힌트 듣기 가능', 0: '2~3글자 낱말 · 비슷한 보기 4개 · 스스로 읽기', 1: '2~4글자 낱말 · 비슷한 보기 5개 · 기회 1번' },
+    syll: { '-1': '2글자 낱말 · 보기 3개 · 소리 자동 재생', 0: '2~3글자 낱말 · 비슷한 글자 보기 4개', 1: '2~4글자 낱말 · 비슷한 글자 보기 5개 · 기회 1번' },
+    cons: { '-1': '자음+모음 2칸 · 기본 글자 위주', 0: '자음+모음과 받침 글자를 반반 섞어 만들어요', 1: '받침 3칸 글자 위주 · 비슷한 자음 보기' },
+    order: { '-1': '2글자 낱말 · 방해 타일 1개 · 소리 자동 재생', 0: '2~3글자 낱말 · 비슷한 방해 타일 2개', 1: '3~4글자 낱말 · 비슷한 방해 타일 3개' },
+    e: { '-1': '2~3글자 받아쓰기 · 방해 타일 1개', 0: '2~3글자 받아쓰기 · 방해 타일 2개', 1: '최대 4글자 받아쓰기 · 방해 타일 3개' },
+    f: { '-1': '보기 3개 · 기회 3번', 0: '보기 4개 · 기회 2번', 1: '보기 5개 · 기회 1번' },
+    chain: { '-1': '보기 3개 · 기회 3번', 0: '보기 4개 · 기회 2번', 1: '보기 5개 · 기회 1번' },
+    opp: { '-1': '보기 3개 · 그림 힌트 표시 · 기회 3번', 0: '보기 4개 · 그림 힌트 표시 · 기회 2번', 1: '보기 5개 · 글자만 보기 · 기회 1번' },
+    trace: { '-1': '자음·모음 따라쓰기 · 넉넉한 선', 0: '기본 글자 따라쓰기 · 넉넉한 선', 1: '받침 글자 따라쓰기 · 꼼꼼한 선' },
+  };
+
   let DIFF = 0, level = 'easy', pendingMode = null;
   const EFF = () => DIFF;
-  const ADJ = () => EFF() >= 2 ? 1 : EFF() <= -2 ? -1 : 0;
-  const DIFF_TXT = () => DIFF ? (DIFF > 0 ? ' +' + DIFF : ' ' + DIFF) : '';
-  const nChoices = () => Math.max(3, Math.min(5, 3 + ADJ()));
+  const ADJ = () => DIFF;
+  const DIFF_TXT = () => ' ' + RP.diffLabel(DIFF);
+  const nChoices = () => DIFF <= -1 ? 3 : DIFF >= 1 ? 5 : 4;
   let state = { mode: 'word', level, round: 0, score: 0, q: null, locked: false, deck: [], learned: [], built: [], tries: 0, wrongTiles: 0, hintActive: false };
 
   function openPrestart(m) {
@@ -377,6 +406,7 @@
     const [ico, title, small] = MODE_LABEL[level][m];
     $('ps-ico').textContent = ico; $('ps-title').textContent = title; $('ps-desc').textContent = small;
     $('ps-level').textContent = LEVEL_NAME[level] + ' 놀이';
+    $('ps-note').textContent = (DIFF_DESC[m] && DIFF_DESC[m][DIFF]) || '';
     show('prestart');
   }
 
@@ -432,16 +462,20 @@
 
   function wordPool() {
     const m = state.mode;
-    if (m === 'e') return WORDS.filter(w => w[0].length >= 2 && w[0].length <= (EFF() >= 2 ? 4 : 3));
+    if (m === 'e') return WORDS.filter(w => w[0].length >= 2 && w[0].length <= (EFF() >= 1 ? 4 : 3));
     if (m === 'f') return ONOMAT.map(o => [o[0], o[2], o[1]]);
     if (m === 'cons') {
-      if (EFF() >= 2) {
-        const p3 = WORDS.filter(w => w[0].length >= 2 && w[0].length <= 3 && jamo3Targets(w[0]).length);
-        if (p3.length) return p3;
-      }
+      const p3 = WORDS.filter(w => w[0].length >= 2 && w[0].length <= 3 && jamo3Targets(w[0]).length);
+      if (EFF() >= 1 && p3.length) return p3;
+      if (EFF() === 0) return WORDS.filter(w => w[0].length >= 2 && w[0].length <= 3 && (jamoTargets(w[0]).length || jamo3Targets(w[0]).length));
       return WORDS.filter(w => w[0].length >= 2 && w[0].length <= 3 && jamoTargets(w[0]).length);
     }
-    const mx = EFF() >= 2 ? 4 : EFF() <= -2 ? 2 : 3;
+    if (m === 'order') {
+      if (EFF() <= -1) return WORDS.filter(w => w[0].length === 2);
+      if (EFF() >= 1) return WORDS.filter(w => w[0].length >= 3 && w[0].length <= 4);
+      return WORDS.filter(w => w[0].length >= 2 && w[0].length <= 3);
+    }
+    const mx = EFF() >= 1 ? 4 : EFF() <= -1 ? 2 : 3;
     return WORDS.filter(w => w[0].length >= 2 && w[0].length <= mx);
   }
 
@@ -494,12 +528,12 @@
     if (m === 'e') {
       let tiles = shuffle([...w]);
       if (tiles.join('') === w && w.length > 1) tiles = [...tiles.slice(1), tiles[0]];
-      const decoys = Math.max(w.length, ADJ());
+      const decoys = EFF() <= -1 ? 1 : EFF() >= 1 ? 3 : 2;
       for (let k = 0; k < decoys; k++) {
         const extra = variantsOf(pick([...w]), 3).filter(x => !w.includes(x) && !tiles.includes(x))[0]
           || similarSyllables(pick([...w]), w, 1).filter(x => !tiles.includes(x))[0]
           || randomSyllables(w[0], w, 1)[0];
-        if (extra) tiles.push(extra);
+        if (extra && !tiles.includes(extra)) tiles.push(extra);
       }
       return { w, e, ans: w, choices: [], blank: -1, tiles: shuffle(tiles), dict: true };
     }
@@ -512,42 +546,59 @@
     let choices = [], ans = '', blank = -1, tiles = [];
     if (m === 'word') {
       ans = w;
-      let dis = EFF() >= 2 ? similarWords(w, others, nC - 1) : shuffle([...new Set(others.filter(o => o[0].length === w.length).map(o => o[0]).concat(others.map(o => o[0])))]).slice(0, nC - 1);
+      let dis = EFF() >= 0 ? similarWords(w, others, nC - 1) : shuffle([...new Set(others.filter(o => o[0].length === w.length).map(o => o[0]).concat(others.map(o => o[0])))]).slice(0, nC - 1);
       if (dis.length < nC - 1) dis = [...new Set(dis.concat(similarWords(w, others, nC - 1 - dis.length)))];
       choices = shuffle([w, ...dis]);
     } else if (m === 'syll') {
       blank = rnd(w.length);
       ans = w[blank];
-      let dis = EFF() >= 2 ? similarSyllables(ans, w, nC - 1) : [];
+      let dis = EFF() >= 0 ? similarSyllables(ans, w, nC - 1) : [];
       if (dis.length < nC - 1) dis = dis.concat(randomSyllables(ans, w, nC - 1 - dis.length));
       choices = shuffle([ans, ...dis.slice(0, nC - 1)]);
     } else if (m === 'cons') {
-      if (EFF() >= 2 && jamo3Targets(w).length) {
-        const t = pick(jamo3Targets(w)); blank = t.i;
+      const SV = [0,2,4,6,8,12,13,17,18,20], BC = [0,2,3,5,6,7,9,11,12,18];
+      const pickConsDecoys = (cChar, cIdx, n, hard) => {
+        const out = [];
+        if (hard) {
+          const fam = CHO_FAM.find(f => f.includes(cChar)) || [];
+          for (const x of shuffle(fam.filter(ch => ch !== cChar))) {
+            if (out.length >= n) break;
+            out.push(x);
+          }
+        }
+        for (const x of shuffle(BC.filter(idx => idx !== cIdx).map(idx => CHO[idx]))) {
+          if (out.length >= n) break;
+          if (!out.includes(x)) out.push(x);
+        }
+        return out;
+      };
+      const tg2 = jamoTargets(w), tg3 = jamo3Targets(w);
+      const use3 = tg3.length > 0 && (EFF() >= 1 ? true : EFF() === 0 ? (!tg2.length || rnd(2) === 0) : false);
+      if (use3) {
+        const t = pick(tg3); blank = t.i;
         const d = t.d, c = CHO[d.cho], v = VOWCH[d.jung], g = JONG[d.jong];
-        const SV = [0,2,4,6,8,12,13,17,18,20], BC = [0,2,3,5,6,7,9,11,12,18];
-        const otherC = shuffle(BC.filter(x => x !== d.cho)).slice(0, 2).map(x => CHO[x]);
+        const otherC = pickConsDecoys(c, d.cho, 2, EFF() >= 1);
         const otherV = shuffle(SV.filter(x => x !== d.jung)).slice(0, 2).map(x => VOWCH[x]);
-        const otherG = shuffle(JONG_COMMON.filter(x => x !== g)).slice(0, 1);
+        const gFam = EFF() >= 1 ? (CHO_FAM.find(f => f.includes(g)) || []).filter(ch => ch !== g && JONG_COMMON.includes(ch)) : [];
+        const otherG = gFam.length ? [pick(gFam)] : shuffle(JONG_COMMON.filter(x => x !== g)).slice(0, 1);
         return { w, e, ans: c + v + g, choices: [], blank, tiles: shuffle([c, v, g, ...otherC, ...otherV, ...otherG]), parts: [c, v, g], jamo: true, jamo3: true };
       }
-      let tg = jamoTargets(w);
-      if (EFF() <= -2) { const ez = tg.filter(x => [0,2,6,9].includes(x.d.cho) && [0,8,13,20].includes(x.d.jung)); if (ez.length) tg = ez; }
+      let tg = tg2;
+      if (EFF() <= -1) { const ez = tg.filter(x => [0,2,6,9].includes(x.d.cho) && [0,8,13,20].includes(x.d.jung)); if (ez.length) tg = ez; }
       const t = pick(tg); blank = t.i;
       const d = t.d, c = CHO[d.cho], v = VOWCH[d.jung];
-      const SV = [0,2,4,6,8,12,13,17,18,20], BC = [0,2,3,5,6,7,9,11,12,18];
-      const nExtra = EFF() <= -2 ? 1 : 2;
-      const otherC = shuffle(BC.filter(x => x !== d.cho)).slice(0, nExtra).map(x => CHO[x]);
+      const nExtra = EFF() <= -1 ? 1 : 2;
+      const otherC = pickConsDecoys(c, d.cho, nExtra, EFF() >= 1);
       const otherV = shuffle(SV.filter(x => x !== d.jung)).slice(0, nExtra).map(x => VOWCH[x]);
       return { w, e, ans: c + v, choices: [], blank, tiles: shuffle([c, v, ...otherC, ...otherV]), parts: [c, v], jamo: true };
     } else {
       ans = w;
       tiles = shuffle([...w]);
       if (tiles.join('') === w && w.length > 1) tiles = [...tiles.slice(1), tiles[0]];
-      const decoys = Math.max(w.length, ADJ());
+      const decoys = EFF() <= -1 ? 1 : EFF() === 0 ? 2 : 3;
       for (let k = 0; k < decoys; k++) {
         const extra = similarSyllables(pick([...w]), w, 1).filter(x => !tiles.includes(x))[0] || randomSyllables(w[0], w, 1)[0];
-        if (extra) tiles.push(extra);
+        if (extra && !tiles.includes(extra)) tiles.push(extra);
       }
       tiles = shuffle(tiles);
     }
@@ -961,6 +1012,7 @@
     $('trace-wrap').hidden = !q.trace;
     $('hint-pic-btn').hidden = !q.dict;
     if (q.trace) {
+      document.querySelectorAll('#trace-tiers button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.tdiff === DIFF ? 'true' : 'false'));
       $('choices').hidden = true; $('tiles').hidden = true; $('tools').hidden = true;
       drawGuide(q.ch);
     } else if (useTiles) {
@@ -975,13 +1027,24 @@
       $('choices').innerHTML = q.choices.map((c, i) =>
         `<button class="btn choice ${c.length >= 5 ? 'xlong' : c.length >= 3 ? 'long' : ''}" id="choice-${i}" data-v="${c}">${q.choiceEmoji ? q.choiceEmoji[c] + `<small>${c}</small>` : c}</button>`).join('');
     }
+    const speakBtn = $('speak');
+    if (m === 'word') {
+      speakBtn.hidden = EFF() >= 0;
+      speakBtn.textContent = '🔊 힌트 듣기';
+    } else {
+      speakBtn.hidden = false;
+      speakBtn.textContent = '🔊 읽어 줘';
+    }
     $('feedback').textContent = ''; $('feedback').className = 'feedback';
     state.locked = false; state.missed = false;
-    // 음성 재생 정책: 낱말 만들기는 +1 이상이면 수동
+    // 음성 재생 정책: 낱말 찾기는 자동 재생 금지(정답 공개 시 재생),
+    // 빠진 글자·글자 만들기·낱말 만들기는 보통 이상에서 수동 재생
     if (q.trace) speak(q.w);
     else if (q.chain) speak(q.startW);
-    else if (q.opp) speak(q.w);
-    else if (!(m === 'order' && EFF() >= 1)) speak(q.w);
+    else if (q.opp || q.dict || q.mimic) speak(q.w);
+    else if (m === 'word') { /* 정답 스포일러 방지 */ }
+    else if (m === 'order' || m === 'syll' || m === 'cons') { if (EFF() <= -1) speak(q.w); }
+    else speak(q.w);
   }
 
   function correct(q) {
@@ -1018,7 +1081,7 @@
       onMiss(); sndBad();
       btn.classList.add('wrong'); btn.disabled = true;
       if (box) { box.classList.remove('no'); void box.offsetWidth; box.classList.add('no'); }
-      const limit = EFF() <= -1 ? 3 : EFF() >= 2 ? 1 : 2;
+      const limit = EFF() <= -1 ? 3 : EFF() >= 1 ? 1 : 2;
       if (state.tries >= limit) {
         state.locked = true;
         if (box) { box.textContent = q.ans; box.classList.remove('no'); box.classList.add('reveal'); }
@@ -1081,7 +1144,7 @@
         document.querySelectorAll('.slot').forEach(s => { s.classList.remove('no'); void s.offsetWidth; s.classList.add('no'); });
         state.wrongTiles = (state.wrongTiles || 0) + 1;
         if (state.wrongTiles >= 3) { sndBad(); return later(revealTiles, 500); }
-        const hintNow = state.wrongTiles >= (EFF() <= -1 ? 1 : 2) && EFF() < 2;
+        const hintNow = state.wrongTiles >= (EFF() <= -1 ? 1 : 2) && EFF() < 1;
         state.hintActive = hintNow;
         $('feedback').textContent = hintNow ? '반짝이는 글자부터 눌러 봐요 ✨' : '순서가 달라요. 다시 놓아 볼까요? 🍀';
         sndBad();
@@ -1150,6 +1213,9 @@
   }
   function renderDiff() {
     document.querySelectorAll('#diffrow button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.diff === DIFF ? 'true' : 'false'));
+    const curMode = pendingMode || state.mode;
+    if ($('ps-note')) $('ps-note').textContent = (DIFF_DESC[curMode] && DIFF_DESC[curMode][DIFF]) || '';
+    document.querySelectorAll('#trace-tiers button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.tdiff === DIFF ? 'true' : 'false'));
   }
 
   /* 이벤트 */
@@ -1166,6 +1232,15 @@
   document.querySelectorAll('#diffrow button').forEach(b => b.addEventListener('click', () => {
     DIFF = saveDiff(GAME_KEY, pendingMode || state.mode || 'x', +b.dataset.diff);
     renderDiff();
+  }));
+  document.querySelectorAll('#trace-tiers button').forEach(b => b.addEventListener('click', () => {
+    if (state.mode !== 'trace') return;
+    clearTimers();
+    DIFF = saveDiff(GAME_KEY, 'trace', +b.dataset.tdiff);
+    renderDiff();
+    state.deck = [];
+    state.q = makeQ();
+    renderQ();
   }));
   $('ps-start').addEventListener('click', () => { if (pendingMode) start(pendingMode); });
   $('again').addEventListener('click', () => start(state.mode));

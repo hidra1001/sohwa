@@ -1,5 +1,5 @@
 /* ë¬´ì?ê°??€?´í„° ?œë¹„???Œì»¤: ?¤í”„?¼ì¸?ì„œ???€ ???ˆê²Œ ?Œì¼???€?¥í•´??*/
-const VERSION = 'rainbow-202612201340';
+const VERSION = 'rainbow-202612201350';
 const CORE = ['./', './index.html', './math.html', './hangul.html', './hangul-strokes.js', './brain.html', './arcade.html', './studio.html', './coloring-art.js', './dots-data.js', './common.css', './common.js', './voice.js', './chars.js',
   './img/chars/fairy.png', './img/chars/mermaid.png', './img/chars/genie.png', './img/chars/wizard.png',
   './img/chars/elf.png', './img/chars/vampire.png', './img/chars/hero.png', './img/chars/phantom.png',

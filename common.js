@@ -123,18 +123,21 @@
     const saved = +loadJSON('rp-count', 10);
     return saved === 5 ? 5 : 10;
   }
+  const DIFF_LABELS = { '-1': '🌱 쉬움', '0': '⭐ 보통', '1': '🔥 도전' };
+  const normDiff = d => { const n = +d || 0; return n < 0 ? -1 : n > 0 ? 1 : 0; };
+  const diffLabel = d => DIFF_LABELS[String(normDiff(d))] || '⭐ 보통';
   const diffKey = (gameKey, mode) => 'rp-diff:' + gameKey + ':' + mode;
   function loadDiff(gameKey, mode) {
     const urlD = new URLSearchParams(location.search).get('diff');
     try {
       const v = localStorage.getItem(diffKey(gameKey, mode));
-      if (v !== null && v !== '') return Math.max(-3, Math.min(3, +v || 0));
+      if (v !== null && v !== '') return normDiff(v);
     } catch (e) {}
-    if (urlD !== null && urlD !== '' && Math.abs(+urlD) <= 3) return +urlD;
+    if (urlD !== null && urlD !== '') return normDiff(urlD);
     return 0;
   }
   function saveDiff(gameKey, mode, diff) {
-    const d = Math.max(-3, Math.min(3, +diff || 0));
+    const d = normDiff(diff);
     try { localStorage.setItem(diffKey(gameKey, mode), String(d)); } catch (e) {}
     return d;
   }
@@ -234,24 +237,24 @@
       saveJSON('rp-perfect-streak', streaks);
 
       const curDiff = loadDiff(gameKey, mode);
-      const effDiff = typeof diff === 'number' ? diff : curDiff;
-      if (streaks[sk] >= 2 && effDiff < 3) {
+      const effDiff = normDiff(typeof diff === 'number' ? diff : curDiff);
+      if (streaks[sk] >= 2 && effDiff < 1) {
         const resCard = $('result');
         const actions = resCard && resCard.querySelector('.actions');
         if (resCard && actions) {
-          const nextDiff = Math.min(3, effDiff + 1);
-          const lbl = nextDiff > 0 ? '+' + nextDiff : String(nextDiff);
+          const nextDiff = Math.min(1, effDiff + 1);
+          const lbl = diffLabel(nextDiff);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.id = 'diff-suggest';
           btn.className = 'diff-suggest';
-          btn.textContent = `🎉 ${streaks[sk]}번 연속 만점! 난이도를 ${lbl}(으)로 올려 볼까요? ⬆️`;
+          btn.textContent = `🎉 ${streaks[sk]}번 연속 만점! '${lbl}' 단계로 올려 볼까요? ⬆️`;
           btn.addEventListener('click', () => {
             if (btn.classList.contains('done')) return;
             saveDiff(gameKey, mode, nextDiff);
             streaks[sk] = 0; saveJSON('rp-perfect-streak', streaks);
             btn.classList.add('done');
-            btn.textContent = `좋아요! 다음부터 난이도 ${lbl}로 시작해요 ✔`;
+            btn.textContent = `좋아요! 다음부터 '${lbl}' 단계로 시작해요 ✔`;
             sndGood();
             if (typeof onRaiseDiff === 'function') onRaiseDiff(nextDiff);
           });
@@ -286,7 +289,7 @@
     $, rnd, rng, pick, shuffle, pad, dayKey, hasJong, josa, PRAISE, REDUCED,
     wakeAudio, tone, sndGood, sndBad, sndTap, sndPop, sndSplash, sndWin, sndCombo, sndNote, vibrate,
     speak, confetti, loadJSON, saveJSON, getParamN,
-    diffKey, loadDiff, saveDiff, getAvatar,
+    diffKey, loadDiff, saveDiff, diffLabel, getAvatar,
     initBuddy, onHit, onMiss, getCombo,
     gradeResult, reportMission,
   };

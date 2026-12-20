@@ -79,7 +79,7 @@
     box-shadow: 0 8px 0 #FFE0EC;
   }
   .shadow-stage span { font-size: 112px; line-height: 1; filter: brightness(0); transition: filter .45s, transform .45s; }
-  .shadow-stage.revealed span { filter: none; transform: scale(1.1) rotate(0deg) !important; }
+  .shadow-stage.revealed span { filter: none; transform: scale(1.1) rotate(0deg) scaleX(1) !important; }
 
   /* 다른 종류 찾기 */
   .ggrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 380px; margin: 0 auto; }
@@ -94,22 +94,38 @@
   .gcell.yes { background: #DFF5E5; border-color: var(--good); box-shadow: 0 6px 0 #4DB369; animation: pop .4s; }
   .gcell.no { background: #FFE0DC; border-color: var(--oops); animation: shake .4s; }
 
-  /* 미로 탈출 */
-  .maze-grid { display: grid; gap: 2px; background: #FFD6E7; border: 5px solid #FFB3D1; border-radius: 18px; padding: 4px; margin: 0 auto; max-width: 420px; aspect-ratio: 1; }
-  .mcell { display: grid; place-items: center; border-radius: 6px; font-size: clamp(18px, 4.5vw, 32px); line-height: 1; cursor: pointer; background: #FFF8FB; }
-  .mcell.wall { background: #E9A6C4; cursor: default; }
-  .mcell.goal { background: #FFF3C4; }
-  .mcell.me { background: #EAF9EE; box-shadow: inset 0 0 0 3px var(--good); }
-  .dpad { display: grid; grid-template-columns: repeat(3, 66px); grid-template-rows: repeat(2, 60px); gap: 8px; justify-content: center; margin: 8px auto; }
-  .dpad button { font-size: 26px; border: 0; border-radius: 18px; background: var(--r5); color: #fff; box-shadow: 0 5px 0 #3F8FC2; cursor: pointer; display: grid; place-items: center; }
-  .dpad button:active { transform: translateY(3px); box-shadow: 0 2px 0 #3F8FC2; }
+  /* 규칙 찾기 숫자 & SVG */
+  .pitem svg, .choice.pc svg { width: 38px; height: 38px; display: block; }
+  .pitem.num { font-family: var(--display); font-size: 26px; background: #FFF8E1; border-color: #FFD54F; color: var(--plum); }
+  .choice.numc { font-family: var(--display); font-size: 28px; padding: 14px 4px; }
+
+  /* 다른 그림 찾기 SVG & 타이머 */
+  .ocell svg { width: 82%; height: 82%; display: block; pointer-events: none; }
+  .otimer-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .otimer-row .timer { flex: 1; margin-bottom: 0; }
+  .otimer-txt { font-family: var(--display); font-size: 16px; color: var(--pink-deep); min-width: 56px; text-align: right; white-space: nowrap; }
+
+  /* 미로 탈출 (Canvas) */
+  .maze-wrap { position: relative; margin: 0 auto; width: 100%; max-width: 460px; aspect-ratio: 1; border-radius: 22px; overflow: hidden; box-shadow: 0 8px 0 rgba(91,42,78,.16), 0 12px 24px rgba(91,42,78,.12); background: #fff; touch-action: none; }
+  #maze-cv { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+  .mz-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 8px auto 6px; }
+  .mz-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--ground-2); border: 2px solid #FFD6E7; border-radius: 20px; padding: 4px 12px; font-family: var(--display); font-size: 14px; color: var(--plum); }
+  .mz-pill.open { background: #EAF9EE; border-color: var(--good); color: #2E7D32; }
+  .mz-pill.star { background: #FFF8E1; border-color: #FFD54F; color: #795500; }
+  .mz-pill.theme { background: #EEF7FF; border-color: #AED6F1; color: #2E6A9E; }
+  .mz-ctrl-row { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 50px); gap: 6px; justify-content: center; margin: 0; }
+  .dpad button { font-size: 22px; border: 0; border-radius: 16px; background: var(--r5); color: #fff; box-shadow: 0 4px 0 #3F8FC2; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .dpad button:active { transform: translateY(3px); box-shadow: 0 1px 0 #3F8FC2; }
   .dpad .up { grid-column: 2; grid-row: 1; }
   .dpad .lt { grid-column: 1; grid-row: 2; }
   .dpad .dn { grid-column: 2; grid-row: 2; }
   .dpad .rt { grid-column: 3; grid-row: 2; }
+  .mz-hint { font-family: var(--display); font-size: 16px; border: 3px solid #FFD54F; border-radius: 20px; background: #FFF8E1; color: #795500; padding: 10px 14px; cursor: pointer; box-shadow: 0 4px 0 #E6B800; display: inline-flex; align-items: center; gap: 4px; }
+  .mz-hint:active { transform: translateY(3px); box-shadow: 0 1px 0 #E6B800; }
 
   @media (prefers-reduced-motion: reduce) { .mcard.done, .ocell.yes, .tcell.hint { animation: none; } .mcard .in { transition: transform .15s; } }
-  @media (max-width: 400px) { .card { padding: 20px 14px 22px; } .choice { font-size: 30px; } .pitem { width: 46px; height: 46px; font-size: 28px; } }
+  @media (max-width: 400px) { .card { padding: 20px 14px 22px; } .choice { font-size: 30px; } .pitem { width: 46px; height: 46px; font-size: 28px; } .pitem svg { width: 32px; height: 32px; } .dpad { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 46px); } }
 </style>
 <link rel="stylesheet" href="layout.css">
 <script src="voice.js"></script>
@@ -169,8 +185,8 @@
       <h2 class="ps-title" id="ps-title"></h2>
       <p class="ps-desc" id="ps-desc"></p>
       <p class="ps-level" id="ps-level"></p>
-      <div class="diffrow" id="diffrow"><span>난이도</span><button type="button" data-diff="-3">−3</button><button type="button" data-diff="-2">−2</button><button type="button" data-diff="-1">−1</button><button type="button" data-diff="0">기본</button><button type="button" data-diff="1">+1</button><button type="button" data-diff="2">+2</button><button type="button" data-diff="3">+3</button></div>
-      <p class="ps-note">쉬우면 힌트와 기회가 넉넉해요. 어려우면 더 넓고 빨라져요.</p>
+      <div class="diffrow" id="diffrow"><span>난이도</span><button type="button" data-diff="-1">🌱 쉬움</button><button type="button" data-diff="0">⭐ 보통</button><button type="button" data-diff="1">🔥 도전</button></div>
+      <p class="ps-note" id="ps-note"></p>
       <button class="btn ps-start" id="ps-start">시작! ▶</button>
     </div>
   </section>
@@ -225,48 +241,294 @@
   const modeName = (m, l) => MODE_LABEL[l][m][1];
 
   const EMO = ['🍎','🍌','🍓','🐶','🐱','🐰','⭐','🌈','🎈','🚗','🐸','🦋','🌸','🍩','🦄','🐥','🍉','🐢','🎁','🚀'];
-  const ODD = [["🐶","🐺"],["🍎","🍅"],["🐱","🐯"],["🍪","🍩"],["🌞","🌚"],["🐢","🐊"],["🦋","🐛"],["🍋","🍊"],["🐭","🐹"],["🌷","🌹"],["🐔","🐓"],["🚗","🚙"],["😀","😜"],["🌞","🌙"],["🔵","🟦"],["🟢","🟩"],["🐢","🦎"],["🍏","🍐"],["🐑","🐐"],["🦆","🐤"],["🌲","🌳"],["⏰","🧭"],["🔴","🟠"],["🐈","🐆"],["😎","🤓"],["🐻","🧸"],["🍇","🫐"],["🌸","🌺"],["🐸","🦖"],["⭐","🌟"]];
 
-  // 그림자 찾기 재료 (실루엣이 뚜렷한 것 36개)
-  const SHADOWS = [
-    ['코끼리','🐘'],['기린','🦒'],['토끼','🐰'],['고양이','🐱'],['강아지','🐶'],['공룡','🦖'],
-    ['사자','🦁'],['거북이','🐢'],['문어','🐙'],['고래','🐳'],['상어','🦈'],['나비','🦋'],
-    ['달팽이','🐌'],['펭귄','🐧'],['오리','🦆'],['개구리','🐸'],['악어','🐊'],['게','🦀'],
-    ['사과','🍎'],['바나나','🍌'],['딸기','🍓'],['포도','🍇'],['수박','🍉'],['버섯','🍄'],
-    ['자동차','🚗'],['비행기','✈️'],['기차','🚂'],['헬리콥터','🚁'],['로켓','🚀'],['자전거','🚲'],
-    ['우산','☂️'],['왕관','👑'],['기타','🎸'],['풍선','🎈'],['선물','🎁'],['시계','⏰']
-  ];
-
-  // 다른 종류 찾기 (8개 카테고리)
-  const CATS = {
-    '동물': [['강아지','🐶'],['고양이','🐱'],['토끼','🐰'],['사자','🦁'],['코끼리','🐘'],['기린','🦒'],['펭귄','🐧'],['개구리','🐸'],['거북이','🐢']],
-    '과일': [['사과','🍎'],['바나나','🍌'],['딸기','🍓'],['포도','🍇'],['수박','🍉'],['복숭아','🍑'],['체리','🍒'],['귤','🍊'],['레몬','🍋']],
-    '탈것': [['자동차','🚗'],['버스','🚌'],['비행기','✈️'],['기차','🚂'],['자전거','🚲'],['트럭','🚚'],['소방차','🚒'],['헬리콥터','🚁'],['우주선','🚀']],
-    '음식': [['피자','🍕'],['햄버거','🍔'],['라면','🍜'],['김밥','🍙'],['초밥','🍣'],['케이크','🎂'],['아이스크림','🍦'],['도넛','🍩'],['만두','🥟']],
-    '자연': [['꽃','🌸'],['나무','🌳'],['해','☀️'],['달','🌙'],['별','⭐'],['구름','☁️'],['무지개','🌈'],['산','⛰️'],['번개','⚡']],
-    '옷':   [['모자','🎩'],['신발','👟'],['티셔츠','👕'],['바지','👖'],['치마','👗'],['양말','🧦'],['장갑','🧤'],['목도리','🧣'],['코트','🧥']],
-    '악기': [['피아노','🎹'],['기타','🎸'],['북','🥁'],['트럼펫','🎺'],['바이올린','🎻'],['마이크','🎤']],
-    '물건': [['가방','🎒'],['책','📚'],['연필','✏️'],['가위','✂️'],['우산','☂️'],['시계','⏰'],['열쇠','🔑'],['안경','👓'],['카메라','📷']],
+  /* ── 난이도별 안내 문구 (3단계) ── */
+  const DIFF_DESC = {
+    memory: {
+      '-1': '4쌍(8장) · 처음에 1.8초 미리 봐요',
+      '0': '6쌍(12장) · 처음에 1.1초 잠깐 봐요',
+      '1': '8쌍(16장) · 미리 보기 없이 바로 도전해요',
+    },
+    pattern: {
+      '-1': 'AB · AAB 그림 규칙 · 보기 3개',
+      '0': 'AAB · ABB · ABC · AABB · 색·모양 · 숫자(+1/+2) · 보기 4개',
+      '1': 'ABC · AABB · ABAC · 색·모양 · 뛰어세기(+2/+5) · 보기 4개',
+    },
+    simon: {
+      '-1': '2개부터 시작 · 4판 · 기회 3번 · 느리게',
+      '0': '3개부터 시작 · 6판 · 기회 2번 · 보통 속도',
+      '1': '4개부터 시작 · 7판 · 기회 1번 · 빠르게',
+    },
+    odd: {
+      '-1': '4×4 칸 · 시간제한 없이 천천히 찾아요',
+      '0': '5×5 칸 · 18초 타이머 안에 찾아요',
+      '1': '6×6 칸 · 14초 타이머 안에 빠르게 찾아요',
+    },
+    tap: {
+      '-1': '1부터 10까지 순서대로 눌러요',
+      '0': '1부터 15까지 (5×3) 순서대로 눌러요',
+      '1': '1부터 20까지 (또는 15부터 거꾸로!) 도전해요',
+    },
+    shadow: {
+      '-1': '같은 무리 보기 3개 · 똑바로 선 그림자',
+      '0': '같은 무리 보기 4개 · 살짝 기운 그림자(±20°)',
+      '1': '같은 무리 보기 4개 · 회전(±45°~135°) 또는 뒤집힌 그림자',
+    },
+    group: {
+      '-1': '4개 중에서 다른 종류 하나 찾기',
+      '0': '6개 중에서 이유를 생각해 다른 친구 찾기',
+      '1': '6개 중에서 알쏭달쏭 분류 문제 도전!',
+    },
+    maze: {
+      '-1': '9→11칸 미로 · 바로 문으로 골인해요',
+      '0': '11→15칸 미로 · 열쇠🔑로 문을 열고 별⭐도 모아요',
+      '1': '13→17칸 큰 미로 · 열쇠🔑와 별⭐ 3개까지 도전!',
+    },
   };
-  const CAT_NAMES = Object.keys(CATS);
+
+  /* ── 다른 그림 찾기: 미세한 이모지 짝 + 커스텀 SVG 10종 ── */
+  const ODD_EMO = [
+    ['😀','😃'],['🙂','🙃'],['🍀','☘️'],['🌒','🌔'],
+    ['😄','😁'],['🐱','🐯'],['🦆','🦢'],['🐻','🐨'],
+  ];
+  const ODD_SVGS = ['clock','wink','ladybug','fish','house','flower','rocket','umbrella','cat','heart'];
+  function makeOddSVG(kind, isOdd) {
+    const svg = (inner) => `<svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
+    if (kind === 'clock') {
+      // 3:00 vs 9:00
+      const hx = isOdd ? 26 : 74;
+      return svg(`
+        <circle cx="50" cy="50" r="42" fill="#FFFDF5" stroke="#5DADE2" stroke-width="6"/>
+        <circle cx="50" cy="18" r="3" fill="#5B2A4E"/><circle cx="82" cy="50" r="3" fill="#5B2A4E"/>
+        <circle cx="50" cy="82" r="3" fill="#5B2A4E"/><circle cx="18" cy="50" r="3" fill="#5B2A4E"/>
+        <line x1="50" y1="50" x2="50" y2="22" stroke="#5B2A4E" stroke-width="6" stroke-linecap="round"/>
+        <line x1="50" y1="50" x2="${hx}" y2="50" stroke="#FF6B6B" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="5" fill="#5B2A4E"/>
+      `);
+    }
+    if (kind === 'wink') {
+      // 윙크 왼쪽 vs 오른쪽
+      const leftEye = isOdd
+        ? `<circle cx="34" cy="44" r="6" fill="#5B2A4E"/>`
+        : `<path d="M26 45 Q34 37 42 45" fill="none" stroke="#5B2A4E" stroke-width="5.5" stroke-linecap="round"/>`;
+      const rightEye = isOdd
+        ? `<path d="M58 45 Q66 37 74 45" fill="none" stroke="#5B2A4E" stroke-width="5.5" stroke-linecap="round"/>`
+        : `<circle cx="66" cy="44" r="6" fill="#5B2A4E"/>`;
+      return svg(`
+        <circle cx="50" cy="50" r="42" fill="#FFE66D" stroke="#F2A93B" stroke-width="5"/>
+        ${leftEye}${rightEye}
+        <circle cx="24" cy="57" r="6" fill="#FF9AA2" opacity=".65"/><circle cx="76" cy="57" r="6" fill="#FF9AA2" opacity=".65"/>
+        <path d="M35 63 Q50 77 65 63" fill="none" stroke="#5B2A4E" stroke-width="5" stroke-linecap="round"/>
+      `);
+    }
+    if (kind === 'ladybug') {
+      // 점 6개 vs 점 4개
+      const dots = isOdd
+        ? `<circle cx="34" cy="46" r="6" fill="#2D232E"/><circle cx="36" cy="68" r="6" fill="#2D232E"/>
+           <circle cx="66" cy="46" r="6" fill="#2D232E"/><circle cx="64" cy="68" r="6" fill="#2D232E"/>`
+        : `<circle cx="35" cy="42" r="5.5" fill="#2D232E"/><circle cx="30" cy="59" r="5.5" fill="#2D232E"/><circle cx="38" cy="75" r="5.5" fill="#2D232E"/>
+           <circle cx="65" cy="42" r="5.5" fill="#2D232E"/><circle cx="70" cy="59" r="5.5" fill="#2D232E"/><circle cx="62" cy="75" r="5.5" fill="#2D232E"/>`;
+      return svg(`
+        <line x1="42" y1="18" x2="34" y2="8" stroke="#2D232E" stroke-width="4" stroke-linecap="round"/>
+        <line x1="58" y1="18" x2="66" y2="8" stroke="#2D232E" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="50" cy="26" r="14" fill="#2D232E"/>
+        <ellipse cx="50" cy="58" rx="34" ry="30" fill="#FF5E5B" stroke="#C93B3B" stroke-width="4"/>
+        <line x1="50" y1="28" x2="50" y2="88" stroke="#2D232E" stroke-width="5"/>
+        ${dots}
+      `);
+    }
+    if (kind === 'fish') {
+      // 오른쪽 vs 왼쪽 헤엄치기
+      const inner = `
+        <polygon points="24,50 6,30 6,70" fill="#FFB347" stroke="#E08A20" stroke-width="4" stroke-linejoin="round"/>
+        <ellipse cx="52" cy="50" rx="32" ry="22" fill="#5DADE2" stroke="#2E86C1" stroke-width="4"/>
+        <path d="M44 38 Q52 50 44 62" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+        <circle cx="69" cy="45" r="5" fill="#fff"/><circle cx="71" cy="45" r="2.6" fill="#2D232E"/>
+      `;
+      return svg(isOdd ? `<g transform="translate(100,0) scale(-1,1)">${inner}</g>` : inner);
+    }
+    if (kind === 'house') {
+      // 굴뚝 오른쪽 vs 왼쪽
+      const chimX = isOdd ? 22 : 66;
+      return svg(`
+        <rect x="${chimX}" y="18" width="12" height="24" rx="2" fill="#D96B6B" stroke="#A64444" stroke-width="3.5"/>
+        <polygon points="10,48 50,14 90,48" fill="#FF6B6B" stroke="#D94E4E" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="20" y="46" width="60" height="42" rx="4" fill="#FFF3D6" stroke="#D8A76E" stroke-width="4"/>
+        <rect x="42" y="60" width="16" height="28" rx="3" fill="#FFB347" stroke="#C97F21" stroke-width="3.5"/>
+        <circle cx="53" cy="74" r="2.2" fill="#5B2A4E"/>
+        <rect x="26" y="54" width="11" height="11" rx="2" fill="#8CD3FF" stroke="#4D94C4" stroke-width="2.5"/>
+        <rect x="63" y="54" width="11" height="11" rx="2" fill="#8CD3FF" stroke="#4D94C4" stroke-width="2.5"/>
+      `);
+    }
+    if (kind === 'flower') {
+      // 꽃잎 5개 vs 4개
+      const n = isOdd ? 4 : 5;
+      let petals = '';
+      for (let i = 0; i < n; i++) {
+        const a = (i * 360 / n) - 90;
+        petals += `<ellipse cx="50" cy="24" rx="13" ry="18" fill="#FF85B3" stroke="#E05288" stroke-width="3.5" transform="rotate(${a} 50 50)"/>`;
+      }
+      return svg(`${petals}<circle cx="50" cy="50" r="14" fill="#FFE66D" stroke="#E0B020" stroke-width="4"/>`);
+    }
+    if (kind === 'rocket') {
+      // 창문 2개 vs 1개
+      const wins = isOdd
+        ? `<circle cx="50" cy="48" r="10" fill="#8CD3FF" stroke="#2E86C1" stroke-width="4"/>`
+        : `<circle cx="50" cy="39" r="8.5" fill="#8CD3FF" stroke="#2E86C1" stroke-width="4"/>
+           <circle cx="50" cy="60" r="8.5" fill="#8CD3FF" stroke="#2E86C1" stroke-width="4"/>`;
+      return svg(`
+        <polygon points="34,64 16,80 34,78" fill="#FF6B6B" stroke="#C93B3B" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="66,64 84,80 66,78" fill="#FF6B6B" stroke="#C93B3B" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="40,80 50,96 60,80" fill="#FFB347"/>
+        <path d="M50 8 C66 24 68 50 66 80 L34 80 C32 50 34 24 50 8 Z" fill="#F4F7FB" stroke="#5B2A4E" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M37 26 Q50 18 63 26 L50 8 Z" fill="#FF6B6B"/>
+        ${wins}
+      `);
+    }
+    if (kind === 'umbrella') {
+      // 손잡이 고리 오른쪽 vs 왼쪽
+      const hook = isOdd
+        ? `<path d="M50 48 L50 78 A9 9 0 0 1 32 78" fill="none" stroke="#8E5A3B" stroke-width="6" stroke-linecap="round"/>`
+        : `<path d="M50 48 L50 78 A9 9 0 0 0 68 78" fill="none" stroke="#8E5A3B" stroke-width="6" stroke-linecap="round"/>`;
+      return svg(`
+        ${hook}
+        <line x1="50" y1="10" x2="50" y2="20" stroke="#8E5A3B" stroke-width="6" stroke-linecap="round"/>
+        <path d="M12 50 A38 34 0 0 1 88 50 Q78 44 69 50 Q59 44 50 50 Q41 44 31 50 Q22 44 12 50 Z" fill="#B57EDC" stroke="#7E48A8" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M31 50 Q38 22 50 16 Q62 22 69 50" fill="none" stroke="#E5C8F5" stroke-width="3"/>
+      `);
+    }
+    if (kind === 'cat') {
+      // 수염 양쪽 3가닥 vs 2가닥
+      const extra = isOdd ? '' : `
+        <line x1="12" y1="68" x2="34" y2="63" stroke="#5B2A4E" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="88" y1="68" x2="66" y2="63" stroke="#5B2A4E" stroke-width="3.5" stroke-linecap="round"/>`;
+      return svg(`
+        <polygon points="18,46 22,12 44,30" fill="#FFD1A9" stroke="#C98755" stroke-width="4" stroke-linejoin="round"/>
+        <polygon points="82,46 78,12 56,30" fill="#FFD1A9" stroke="#C98755" stroke-width="4" stroke-linejoin="round"/>
+        <ellipse cx="50" cy="56" rx="34" ry="29" fill="#FFD1A9" stroke="#C98755" stroke-width="4"/>
+        <circle cx="37" cy="50" r="4.5" fill="#5B2A4E"/><circle cx="63" cy="50" r="4.5" fill="#5B2A4E"/>
+        <polygon points="45,58 55,58 50,64" fill="#FF7EA2"/>
+        <line x1="10" y1="50" x2="32" y2="55" stroke="#5B2A4E" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="10" y1="59" x2="32" y2="59" stroke="#5B2A4E" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="90" y1="50" x2="68" y2="55" stroke="#5B2A4E" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="90" y1="59" x2="68" y2="59" stroke="#5B2A4E" stroke-width="3.5" stroke-linecap="round"/>
+        ${extra}
+      `);
+    }
+    // heart: 바른 하트 vs 거꾸로 하트
+    const hPath = `<path d="M50 84 C20 64 10 42 18 27 C26 12 44 15 50 28 C56 15 74 12 82 27 C90 42 80 64 50 84 Z" fill="#FF6B8A" stroke="#D94568" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="32" cy="34" r="5" fill="#fff" opacity=".6"/>`;
+    return svg(isOdd ? `<g transform="rotate(180 50 50)">${hPath}</g>` : hPath);
+  }
+
+  /* ── 그림자 찾기: 4개 실루엣 무리 (원형 물체 제거, 같은 무리 오답) ── */
+  const SHADOW_GROUPS = {
+    '동물': [
+      ['코끼리','🐘'],['기린','🦒'],['토끼','🐰'],['고양이','🐱'],['강아지','🐶'],
+      ['공룡','🦖'],['사자','🦁'],['펭귄','🐧'],['오리','🦆'],['개구리','🐸'],['악어','🐊'],
+    ],
+    '바다·곤충': [
+      ['거북이','🐢'],['문어','🐙'],['고래','🐳'],['상어','🦈'],['나비','🦋'],
+      ['달팽이','🐌'],['게','🦀'],['꿀벌','🐝'],['무당벌레','🐞'],
+    ],
+    '탈것': [
+      ['자동차','🚗'],['비행기','✈️'],['기차','🚂'],['헬리콥터','🚁'],
+      ['로켓','🚀'],['자전거','🚲'],['범선','⛵'],['트럭','🚚'],
+    ],
+    '물건': [
+      ['우산','☂️'],['왕관','👑'],['기타','🎸'],['가위','✂️'],['열쇠','🔑'],
+      ['트로피','🏆'],['모자','🎩'],['바이올린','🎻'],['의자','🪑'],['확성기','📣'],
+    ],
+  };
+  const SHADOW_ALL = Object.entries(SHADOW_GROUPS).flatMap(([g, items]) => items.map(([n, e]) => ({ g, n, e })));
+
+  /* ── 다른 종류 찾기: 기본 + 6살 추론 카테고리 (의미 중복 방지) ── */
+  const GROUP_CATS = {
+    '과일': {
+      classic: true, reason: '과일',
+      avoid: ['음식', '차갑게 먹는 것'],
+      items: [['사과','🍎'],['바나나','🍌'],['딸기','🍓'],['포도','🍇'],['복숭아','🍑'],['체리','🍒'],['귤','🍊'],['레몬','🍋']],
+    },
+    '채소': {
+      classic: true, reason: '채소',
+      avoid: ['음식'],
+      items: [['당근','🥕'],['브로콜리','🥦'],['양파','🧅'],['옥수수','🌽'],['감자','🥔'],['오이','🥒'],['피망','🫑'],['가지','🍆']],
+    },
+    '동물': {
+      classic: true, reason: '동물',
+      avoid: ['하늘을 나는 친구', '바다에 사는 친구'],
+      items: [['강아지','🐶'],['고양이','🐱'],['토끼','🐰'],['사자','🦁'],['코끼리','🐘'],['기린','🦒'],['돼지','🐷'],['원숭이','🐵']],
+    },
+    '옷': {
+      classic: true, reason: '입고 쓰는 옷·신발',
+      avoid: [],
+      items: [['모자','🎩'],['신발','👟'],['티셔츠','👕'],['바지','👖'],['치마','👗'],['양말','🧦'],['장갑','🧤'],['목도리','🧣']],
+    },
+    '악기': {
+      classic: true, reason: '소리 내는 악기',
+      avoid: [],
+      items: [['피아노','🎹'],['기타','🎸'],['북','🥁'],['트럼펫','🎺'],['바이올린','🎻'],['하프','🪕'],['색소폰','🎷']],
+    },
+    '탈것': {
+      classic: true, reason: '타고 다니는 탈것',
+      avoid: ['바퀴가 달린 것', '하늘을 나는 친구'],
+      items: [['자동차','🚗'],['버스','🚌'],['비행기','✈️'],['기차','🚂'],['자전거','🚲'],['배','🚢'],['헬리콥터','🚁'],['로켓','🚀']],
+    },
+    '하늘을 나는 친구': {
+      classic: false, reason: '하늘을 나는 친구',
+      avoid: ['동물', '탈것'],
+      items: [['독수리','🦅'],['나비','🦋'],['꿀벌','🐝'],['비둘기','🕊️'],['부엉이','🦉'],['박쥐','🦇'],['무당벌레','🐞']],
+    },
+    '바다에 사는 친구': {
+      classic: false, reason: '바다에 사는 친구',
+      avoid: ['동물', '음식'],
+      items: [['고래','🐳'],['상어','🦈'],['문어','🐙'],['게','🦀'],['돌고래','🐬'],['열대어','🐠'],['복어','🐡'],['해파리','🪼']],
+    },
+    '바퀴가 달린 것': {
+      classic: false, reason: '바퀴가 달린 것',
+      avoid: ['탈것'],
+      items: [['자동차','🚗'],['버스','🚌'],['자전거','🚲'],['트럭','🚚'],['소방차','🚒'],['쇼핑카트','🛒'],['스쿠터','🛴'],['경찰차','🚓']],
+    },
+    '차갑게 먹는 것': {
+      classic: false, reason: '차갑게 먹는 간식',
+      avoid: ['과일', '음식'],
+      items: [['아이스크림','🍦'],['빙수','🍧'],['젤라또','🍨'],['찬 우유','🥛'],['주스','🧃'],['슬러시','🥤']],
+    },
+    '음식': {
+      classic: true, reason: '따뜻하게 먹는 음식',
+      avoid: ['과일', '채소', '차갑게 먹는 것', '바다에 사는 친구'],
+      items: [['피자','🍕'],['햄버거','🍔'],['라면','🍜'],['카레','🍛'],['만두','🥟'],['국수','🍝'],['떡볶이','🍢'],['수프','🍲']],
+    },
+  };
+  const GROUP_CLASSIC = Object.keys(GROUP_CATS).filter(k => GROUP_CATS[k].classic);
+  const GROUP_REASON = Object.keys(GROUP_CATS).filter(k => !GROUP_CATS[k].classic);
 
   const PAD_FREQ = [262, 330, 392, 523];
   const PAD_ICO = ['🍎', '⭐', '🍀', '🐳'];
   let DIFF = 0, level = 'easy', pendingMode = null, state = null;
   let timers = [], intervals = [];
-  const EFF = () => DIFF;
-  const TS = () => 1 - EFF() * .16;
-  const ADJ = () => EFF() >= 2 ? 1 : EFF() <= -2 ? -1 : 0;
-  const DIFF_TXT = () => DIFF ? (DIFF > 0 ? ' +' + DIFF : ' ' + DIFF) : '';
+  let mazeRaf = null;
+  const DIFF_TXT = () => ' · ' + RP.diffLabel(DIFF);
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
   const every = (fn, ms) => { const t = setInterval(fn, ms); intervals.push(t); return t; };
-  const clearTimers = () => { timers.forEach(clearTimeout); intervals.forEach(clearInterval); timers = []; intervals = []; };
+  function stopMazeRaf() { if (mazeRaf) { cancelAnimationFrame(mazeRaf); mazeRaf = null; } }
+  const clearTimers = () => {
+    timers.forEach(clearTimeout); intervals.forEach(clearInterval);
+    timers = []; intervals = [];
+    stopMazeRaf();
+  };
 
+  function updatePsNote() {
+    const m = pendingMode || (state && state.mode);
+    const el = $('ps-note');
+    if (el && m && DIFF_DESC[m]) el.textContent = DIFF_DESC[m][String(DIFF)] || DIFF_DESC[m]['0'];
+  }
   function openPrestart(m) {
     pendingMode = m; DIFF = loadDiff(GAME_KEY, m); renderDiff();
     const [ico, title, small] = MODE_LABEL[level][m];
     $('ps-ico').textContent = ico; $('ps-title').textContent = title; $('ps-desc').textContent = small;
     $('ps-level').textContent = LEVEL_NAME[level] + ' 놀이';
+    updatePsNote();
     show('prestart');
   }
   const bestKey = (l, m) => 'rainbow-brain-best-' + l + '-' + m;
@@ -310,32 +572,36 @@
     ({ memory: setupMemory, pattern: nextPattern, simon: startSimon, odd: nextOdd, tap: setupTap, shadow: nextShadow, group: nextGroup, maze: setupMaze })[mode]();
   }
 
-  /* ── 1. 짝 맞추기 (미리 보기 1.8초 + 난이도별 쌍 수) ── */
+  /* ── 1. 짝 맞추기 (4쌍 1.8초 / 6쌍 1.1초 / 8쌍 미리보기 없음) ── */
   function setupMemory() {
-    const pairs = EFF() <= -2 ? 3 : EFF() <= 0 ? 4 : EFF() === 1 ? 6 : 8;
-    const cols = pairs >= 6 ? 4 : pairs === 4 ? 4 : 3;
+    const pairs = DIFF === -1 ? 4 : DIFF === 0 ? 6 : 8;
+    const peekMs = DIFF === -1 ? 1800 : DIFF === 0 ? 1100 : 0;
+    const cols = 4;
     const faces = shuffle(EMO).slice(0, pairs);
     const cards = shuffle(faces.flatMap(f => [f, f]));
     state.m = { pairs, moves: 0, matched: 0, open: [] };
-    state.locked = true;
     setRound('한 판');
-    ask('잠깐 잘 외워 보세요! 👀');
+    const startOpen = peekMs > 0;
+    state.locked = startOpen;
+    ask(startOpen ? '잠깐 잘 외워 보세요! 👀' : '같은 그림 두 장을 찾아 뒤집어요');
     $('area').innerHTML = `<p class="info" id="minfo"></p>
       <div class="mgrid${pairs >= 8 ? ' big' : ''}" style="grid-template-columns:repeat(${cols},1fr)">${cards.map((f, k) =>
-        `<button class="mcard open" id="mc-${k}" data-f="${f}" aria-label="카드 ${k + 1}"><span class="in"><span class="face front">✨</span><span class="face back">${f}</span></span></button>`).join('')}</div>`;
+        `<button class="mcard${startOpen ? ' open' : ''}" id="mc-${k}" data-f="${f}" aria-label="카드 ${k + 1}"><span class="in"><span class="face front">✨</span><span class="face back">${f}</span></span></button>`).join('')}</div>`;
     memInfo();
-    later(() => {
-      document.querySelectorAll('.mcard').forEach(c => c.classList.remove('open'));
-      ask('같은 그림 두 장을 찾아 뒤집어요');
-      state.locked = false;
-    }, EFF() <= -1 ? 2200 : 1700);
+    if (startOpen) {
+      later(() => {
+        document.querySelectorAll('.mcard').forEach(c => c.classList.remove('open'));
+        ask('같은 그림 두 장을 찾아 뒤집어요');
+        state.locked = false;
+      }, peekMs);
+    }
   }
   function memInfo() {
     const m = state.m;
     $('minfo').textContent = `짝 ${m.matched} / ${m.pairs} · 뒤집은 횟수 ${m.moves}번`;
     renderStars(Math.round(m.matched / m.pairs * TOTAL));
   }
-  function memScore() { const m = state.m; return Math.max(1, Math.min(TOTAL, Math.round(TOTAL * Math.min(1, (m.pairs * 1.4) / Math.max(1, m.moves))))); }
+  function memScore() { const m = state.m; return Math.max(1, Math.min(TOTAL, Math.round(TOTAL * Math.min(1, (m.pairs * 1.45) / Math.max(1, m.moves))))); }
   function tapCard(btn) {
     const m = state.m;
     if (state.locked || btn.classList.contains('open') || btn.classList.contains('done')) return;
@@ -355,42 +621,96 @@
     }
   }
 
-  /* ── 2. 규칙 찾기 (난이도별 패턴·보기 수) ── */
-  const emo = v => ({ t: 'emo', v });
-  const key = it => JSON.stringify(it);
-  const itemHTML = it => `<span class="pitem">${it.v}</span>`;
-  function uniq(items) { const seen = new Set(); return items.filter(i => { const k = key(i); if (seen.has(k)) return false; seen.add(k); return true; }); }
+  /* ── 2. 규칙 찾기 (이모지 + SVG 색·모양 이중 규칙 + 숫자 규칙) ── */
+  const SHAPE_COLORS = ['#FF6B6B', '#5DADE2', '#7ED957', '#FFB347', '#B57EDC'];
+  const SHAPE_KINDS = ['circle', 'square', 'triangle', 'diamond', 'star'];
+  function makeShapeSVG(shape, color) {
+    let body = '';
+    if (shape === 'circle') body = `<circle cx="50" cy="50" r="34" fill="${color}" stroke="#5B2A4E" stroke-width="5"/>`;
+    else if (shape === 'square') body = `<rect x="18" y="18" width="64" height="64" rx="12" fill="${color}" stroke="#5B2A4E" stroke-width="5"/>`;
+    else if (shape === 'triangle') body = `<polygon points="50,14 86,82 14,82" fill="${color}" stroke="#5B2A4E" stroke-width="5" stroke-linejoin="round"/>`;
+    else if (shape === 'diamond') body = `<polygon points="50,10 88,50 50,90 12,50" fill="${color}" stroke="#5B2A4E" stroke-width="5" stroke-linejoin="round"/>`;
+    else body = `<polygon points="50,10 61,38 91,38 67,56 76,86 50,68 24,86 33,56 9,38 39,38" fill="${color}" stroke="#5B2A4E" stroke-width="5" stroke-linejoin="round"/>`;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
+  }
+  const emoItem = v => ({ t: 'emo', v, k: 'e:' + v });
+  const shapeItem = (shape, color) => ({ t: 'svg', v: makeShapeSVG(shape, color), k: `s:${shape}:${color}` });
+  const numItem = n => ({ t: 'num', v: String(n), k: 'n:' + n });
+  const key = it => it.k;
+  function uniq(items) { const seen = new Set(); return items.filter(i => { if (seen.has(i.k)) return false; seen.add(i.k); return true; }); }
   function fromUnit(unit, map, len) {
     const seq = []; for (let i = 0; i < len; i++) seq.push(map[unit[i % unit.length]]);
     return { seq, ans: map[unit[len % unit.length]] };
   }
   function makePattern() {
+    const nC = DIFF === -1 ? 3 : 4;
+    if (DIFF === -1) {
+      const em = shuffle(EMO).slice(0, 3);
+      const unit = pick(['AB', 'AAB']);
+      const map = { A: emoItem(em[0]), B: emoItem(em[1]) };
+      const { seq, ans } = fromUnit(unit, map, 6);
+      const full = [...seq, ans];
+      const blank = rnd(full.length);
+      const ans2 = full[blank];
+      const choices = shuffle(uniq([ans2, emoItem(em[0]), emoItem(em[1]), emoItem(em[2])]).slice(0, nC));
+      return { full, blank, ans: ans2, choices, kind: 'emo', hint: '그림 규칙을 찾아 빈칸에 올 것을 골라요' };
+    }
+    const modePool = DIFF === 0
+      ? ['emo', 'emo', 'dual', 'num']
+      : ['emo', 'dual', 'dual', 'num', 'num'];
+    const kind = pick(modePool);
+
+    if (kind === 'num') {
+      const step = DIFF === 0 ? pick([1, 2]) : pick([2, 5]);
+      const startMax = step === 5 ? 10 : step === 2 ? 8 : 10;
+      const s0 = step === 5 ? (1 + rnd(3)) * 5 : 1 + rnd(startMax);
+      const full = Array.from({ length: 6 }, (_, i) => numItem(s0 + i * step));
+      const blank = 2 + rnd(full.length - 2);
+      const ans = full[blank];
+      const ansNum = +ans.v;
+      const cand = [ansNum + step, ansNum - step, ansNum + 1, ansNum - 1, ansNum + step * 2, ansNum + 3]
+        .filter(v => v > 0 && v !== ansNum);
+      const choices = shuffle(uniq([ans, ...shuffle(cand).map(numItem)]).slice(0, nC));
+      return { full, blank, ans, choices, kind: 'num', hint: `숫자 규칙(+${step})을 찾아 빈칸을 채워요!` };
+    }
+
+    if (kind === 'dual') {
+      const cols = shuffle(SHAPE_COLORS).slice(0, 3);
+      const shs = shuffle(SHAPE_KINDS).slice(0, 3);
+      const cPat = pick(DIFF === 0 ? [['0','1'], ['0','0','1']] : [['0','1'], ['0','1','2'], ['0','0','1']]);
+      const sPat = pick(DIFF === 0 ? [['0','1'], ['0','1','0']] : [['0','1','2'], ['0','0','1']]);
+      const len = 7;
+      const full = Array.from({ length: len }, (_, i) => shapeItem(shs[+sPat[i % sPat.length]], cols[+cPat[i % cPat.length]]));
+      const blank = 3 + rnd(len - 3);
+      const ans = full[blank];
+      const allCombos = [];
+      for (const s of shs) for (const c of cols) allCombos.push(shapeItem(s, c));
+      const choices = shuffle(uniq([ans, ...shuffle(allCombos)]).slice(0, nC));
+      return { full, blank, ans, choices, kind: 'dual', hint: '색깔과 모양 규칙을 함께 찾아보세요!' };
+    }
+
+    // emoji pattern
     const em = shuffle(EMO).slice(0, 4);
-    const units = EFF() <= -2 ? ['AB'] : EFF() <= 0 ? ['AB','AAB','ABB'] : EFF() <= 2 ? ['AAB','ABB','ABC','AABB'] : ['ABC','AABB','ABAC'];
+    const units = DIFF === 0 ? ['AAB', 'ABB', 'ABC', 'AABB'] : ['ABC', 'AABB', 'ABAC'];
     const unit = pick(units);
-    const map = { A: emo(em[0]), B: emo(em[1]), C: emo(em[2]) };
+    const map = { A: emoItem(em[0]), B: emoItem(em[1]), C: emoItem(em[2]) };
     const { seq, ans } = fromUnit(unit, map, unit.length >= 4 ? 7 : 6);
-    const nC = EFF() >= 1 ? 4 : 3;
-    const pool = uniq([ans, emo(em[0]), emo(em[1]), emo(em[2]), emo(em[3])]);
-    const choices = shuffle(pool.slice(0, nC));
-    return { seq, ans, choices, unit };
+    const full = [...seq, ans];
+    const blank = 2 + rnd(full.length - 2);
+    const ans2 = full[blank];
+    const choices = shuffle(uniq([ans2, emoItem(em[0]), emoItem(em[1]), emoItem(em[2]), emoItem(em[3])]).slice(0, nC));
+    return { full, blank, ans: ans2, choices, kind: 'emo', hint: '규칙을 찾아 빈칸에 올 것을 골라요' };
   }
   function nextPattern() {
     const q = makePattern(); state.tried = false;
-    const full = [...q.seq, q.ans];
-    const bi = EFF() <= -2 ? full.length - 1 : rnd(full.length);
-    const ans2 = full[bi];
-    if (key(ans2) !== key(q.ans)) {
-      q.ans = ans2;
-      if (!q.choices.some(c => key(c) === key(ans2))) {
-        q.choices[0] = ans2;
-        q.choices = shuffle(q.choices);
-      }
-    }
-    q.full = full; q.blank = bi; state.q = q;
-    setRound(); ask('규칙을 찾아 빈칸에 올 것을 골라요');
-    $('area').innerHTML = `<div class="prow">${q.full.map((it, i) => i === q.blank ? '<span class="pitem q">?</span>' : itemHTML(it)).join('')}</div>
-      <div class="choices${q.choices.length === 4 ? ' four' : ''}">${q.choices.map((c, i) => `<button class="btn choice pc" id="pch-${i}" data-i="${i}">${c.v}</button>`).join('')}</div>`;
+    state.q = q;
+    setRound(); ask(q.hint);
+    $('area').innerHTML = `<div class="prow">${q.full.map((it, i) => {
+      if (i === q.blank) return '<span class="pitem q">?</span>';
+      return `<span class="pitem${it.t === 'num' ? ' num' : ''}">${it.v}</span>`;
+    }).join('')}</div>
+      <div class="choices${q.choices.length === 4 ? ' four' : ''}">${q.choices.map((c, i) =>
+        `<button class="btn choice pc${c.t === 'num' ? ' numc' : ''}" id="pch-${i}" data-i="${i}">${c.v}</button>`).join('')}</div>`;
     say(''); state.locked = false;
   }
   function tapPatternChoice(btn) {
@@ -408,13 +728,14 @@
     }
   }
 
-  /* ── 3. 순서 기억 (아이콘 + 하트 기회 + 6살 적정 최대 5라운드) ── */
+  /* ── 3. 순서 기억 (쉬움 2·4판·550·3 / 보통 3·6판·430·2 / 도전 4·7판·330·1) ── */
   function startSimon() {
-    const n = 4, startLen = Math.max(1, 2 + ADJ());
-    const lit = Math.round(600 * TS());
-    const lives = EFF() <= -2 ? 3 : EFF() <= 0 ? 2 : 1;
-    const maxRounds = Math.min(TOTAL, 5);
-    state.s = { n, seq: [], pos: 0, input: false, lit, gap: 170, lives, maxRounds, cleared: 0, maxCleared: 0 };
+    const n = 4;
+    const startLen = DIFF === -1 ? 2 : DIFF === 0 ? 3 : 4;
+    const maxRounds = DIFF === -1 ? 4 : DIFF === 0 ? 6 : 7;
+    const lit = DIFF === -1 ? 550 : DIFF === 0 ? 430 : 330;
+    const lives = DIFF === -1 ? 3 : DIFF === 0 ? 2 : 1;
+    state.s = { n, seq: [], pos: 0, input: false, lit, gap: DIFF === 1 ? 140 : 170, lives, maxRounds, cleared: 0, maxCleared: 0 };
     while (state.s.seq.length < startLen) state.s.seq.push(rnd(n));
     const pal = ['var(--r1)','var(--r2)','var(--r4)','var(--r5)'];
     $('area').innerHTML = `<p class="info" id="sinfo"></p><div class="pads" id="pads">${Array.from({length: n}, (_, i) =>
@@ -422,7 +743,7 @@
     updateSimonInfo();
     later(showSeq, 700);
   }
-  function updateSimonInfo() { const el = $('sinfo'); if (el && state.s) el.textContent = '기회 ' + '❤️'.repeat(state.s.lives); }
+  function updateSimonInfo() { const el = $('sinfo'); if (el && state.s) el.textContent = '기회 ' + '❤️'.repeat(Math.max(0, state.s.lives)); }
   function setPad(i, on) { const p = $('pad-' + i); if (p) p.classList.toggle('lit', on); }
   function showSeq() {
     const s = state.s; s.input = false; s.pos = 0;
@@ -463,29 +784,52 @@
     }
   }
 
-  /* ── 4. 다른 그림 찾기 (타이머 바 동기화) ── */
+  /* ── 4. 다른 그림 찾기 (SVG 10종 + 미세 이모지 8종 / 4×4·5×5·6×6) ── */
   function nextOdd() {
-    const g = EFF() >= 2 ? 5 : EFF() <= -2 ? 3 : 4;
-    let [base, odd] = pick(ODD);
-    if (rnd(2)) [base, odd] = [odd, base];
+    if (!state.oddDeck || !state.oddDeck.length) {
+      state.oddDeck = shuffle([
+        ...ODD_SVGS.map(kind => ({ t: 'svg', kind })),
+        ...ODD_EMO.map(pair => ({ t: 'emo', pair })),
+      ]);
+    }
+    const spec = state.oddDeck.pop();
+    const g = DIFF === -1 ? 4 : DIFF === 0 ? 5 : 6;
+    const timed = DIFF >= 0;
+    const durMs = DIFF === 0 ? 18000 : 14000;
+    const flip = rnd(2) === 1;
+    let baseHtml, oddHtml;
+    if (spec.t === 'svg') {
+      baseHtml = makeOddSVG(spec.kind, flip);
+      oddHtml = makeOddSVG(spec.kind, !flip);
+    } else {
+      baseHtml = flip ? spec.pair[1] : spec.pair[0];
+      oddHtml = flip ? spec.pair[0] : spec.pair[1];
+    }
     const oddIdx = rnd(g * g);
-    state.o = { oddIdx, tried: false, done: false };
+    state.o = { oddIdx, tried: false, done: false, t0: Date.now(), durMs };
     state.tried = false;
-    setRound(); ask('다른 그림 하나를 찾아 눌러요'); say('');
-    const fs = `calc(min(460px, 100vw - 90px) / ${g} * 0.56)`;
-    const timed = EFF() >= 2;
-    const durMs = Math.round(11000 * TS());
-    $('area').innerHTML = (timed ? `<div class="timer"><i id="tbar" style="transition-duration:${durMs / 1000}s"></i></div>` : '') +
+    setRound(); ask(spec.t === 'svg' ? '자세히 보고 다른 그림 하나를 찾아요!' : '비슷한 그림 중 다른 하나를 찾아 눌러요!'); say('');
+    const fs = `calc(min(440px, 100vw - 72px) / ${g} * 0.62)`;
+    const timerHtml = timed
+      ? `<div class="otimer-row"><div class="timer"><i id="tbar" style="transition-duration:${durMs / 1000}s"></i></div><span class="otimer-txt" id="otxt">⏰ ${durMs / 1000}초</span></div>`
+      : '';
+    $('area').innerHTML = timerHtml +
       `<div class="ogrid" style="grid-template-columns:repeat(${g},1fr)">${Array.from({length: g * g}, (_, i) =>
-        `<button class="ocell" id="oc-${i}" data-i="${i}" style="font-size:${fs}">${i === oddIdx ? odd : base}</button>`).join('')}</div>`;
+        `<button class="ocell" id="oc-${i}" data-i="${i}" style="font-size:${fs}">${i === oddIdx ? oddHtml : baseHtml}</button>`).join('')}</div>`;
     state.locked = false;
     if (timed) {
       const bar = $('tbar');
       requestAnimationFrame(() => requestAnimationFrame(() => { if (bar) bar.style.width = '0%'; }));
+      state.o.tick = every(() => {
+        if (!state.o || state.o.done) return;
+        const left = Math.max(0, Math.ceil((state.o.durMs - (Date.now() - state.o.t0)) / 1000));
+        const tx = $('otxt'); if (tx) tx.textContent = `⏰ ${left}초`;
+      }, 250);
       state.o.timer = later(() => {
         if (state.o.done) return;
         state.o.done = true; state.locked = true;
-        $('oc-' + oddIdx).classList.add('reveal');
+        if (state.o.tick) clearInterval(state.o.tick);
+        const oc = $('oc-' + oddIdx); if (oc) oc.classList.add('reveal');
         onMiss(); say('시간이 다 됐어요 ⏰'); sndBad();
         advance(nextOdd, 1300);
       }, durMs);
@@ -497,6 +841,7 @@
     if (i === state.o.oddIdx) {
       state.o.done = true; state.locked = true;
       if (state.o.timer) clearTimeout(state.o.timer);
+      if (state.o.tick) clearInterval(state.o.tick);
       btn.classList.add('yes');
       if (!state.o.tried) { state.score++; praise(); } else { say('찾았다! 🌟', true); sndGood(); }
       renderStars(); advance(nextOdd, 1000);
@@ -507,18 +852,17 @@
     }
   }
 
-  /* ── 5. 순서대로 누르기 (난이도별 범위·거꾸로·힌트) ── */
+  /* ── 5. 순서대로 누르기 (1~10 / 1~15 / 1~20 또는 거꾸로 15→1) ── */
   function setupTap() {
-    const rev = EFF() >= 3;
-    const n = EFF() <= -2 ? 8 : EFF() <= 0 ? 10 : EFF() === 1 ? 15 : 20;
-    const par = Math.round((n * 2) * TS());
+    const rev = DIFF === 1 && rnd(2) === 1;
+    const n = DIFF === -1 ? 10 : DIFF === 0 ? 15 : (rev ? 15 : 20);
+    const par = Math.round(n * (DIFF === -1 ? 2.4 : DIFF === 0 ? 2.0 : 1.7));
     const nums = Array.from({ length: n }, (_, i) => rev ? n - i : i + 1);
     const order = shuffle(nums);
     state.t = { nums, next: 0, wrong: 0, streakWrong: 0, t0: Date.now(), par };
     setRound('한 판');
     ask(rev ? `${n}부터 1까지 거꾸로 눌러요!` : `1부터 ${n}까지 순서대로 눌러요`);
-    const cols = n <= 8 ? 4 : 5;
-    $('area').innerHTML = `<p class="info" id="tinfo">⏱ 0초 · 다음 수: ${nums[0]}</p><div class="tgrid" style="grid-template-columns:repeat(${cols},1fr)">${order.map(v => `<button class="tcell" data-v="${v}">${v}</button>`).join('')}</div>`;
+    $('area').innerHTML = `<p class="info" id="tinfo">⏱ 0초 · 다음 수: ${nums[0]}</p><div class="tgrid" style="grid-template-columns:repeat(5,1fr)">${order.map(v => `<button class="tcell" data-v="${v}">${v}</button>`).join('')}</div>`;
     state.locked = false;
     every(() => {
       const el = $('tinfo');
@@ -552,18 +896,30 @@
     }
   }
 
-  /* ── 6. 신규: 그림자 찾기 ── */
+  /* ── 6. 그림자 찾기 (4개 무리 내 같은 모양 오답 + 회전·거울 뒤집기) ── */
   function nextShadow() {
-    if (!state.deck.length) state.deck = shuffle(SHADOWS.map((_, i) => i));
+    if (!state.deck.length) state.deck = shuffle(SHADOW_ALL.map((_, i) => i));
     const idx = state.deck.pop();
-    const [name, emo] = SHADOWS[idx];
-    const nC = EFF() >= 1 ? 4 : 3;
-    const others = shuffle(SHADOWS.filter((_, i) => i !== idx)).slice(0, nC - 1);
-    const choices = shuffle([[name, emo], ...others]);
-    const rot = EFF() >= 2 ? pick([-35, 35, -25, 25, 45, -45]) : 0;
-    state.q = { name, emo, tried: false };
-    setRound(); ask('이 그림자는 누구일까요? 👀'); say('');
-    $('area').innerHTML = `<div class="shadow-stage" id="sh-stage"><span style="transform:rotate(${rot}deg)">${emo}</span></div>
+    const item = SHADOW_ALL[idx];
+    const nC = DIFF === -1 ? 3 : 4;
+    const sameCohort = SHADOW_GROUPS[item.g].filter(([n]) => n !== item.n);
+    const others = shuffle(sameCohort).slice(0, nC - 1);
+    const choices = shuffle([[item.n, item.e], ...others]);
+    let tf = 'rotate(0deg)';
+    if (DIFF === 0) {
+      tf = `rotate(${pick([-20, 20])}deg)`;
+    } else if (DIFF === 1) {
+      if (rnd(2) === 0) {
+        const deg = pick([-135, -110, -90, -70, -45, 45, 70, 90, 110, 135]);
+        tf = `rotate(${deg}deg)`;
+      } else {
+        const deg = pick([0, -25, 25, -45, 45]);
+        tf = `scaleX(-1) rotate(${deg}deg)`;
+      }
+    }
+    state.q = { name: item.n, emo: item.e, group: item.g, tried: false };
+    setRound(); ask(`[${item.g}] 이 그림자는 누구일까요? 👀`); say('');
+    $('area').innerHTML = `<div class="shadow-stage" id="sh-stage"><span style="transform:${tf}">${item.e}</span></div>
       <div class="choices${nC === 4 ? ' four' : ''}">${choices.map(([n, e]) => `<button class="btn choice pc" data-v="${n}"><span>${e}</span><small>${n}</small></button>`).join('')}</div>`;
     state.locked = false;
   }
@@ -583,14 +939,29 @@
     }
   }
 
-  /* ── 7. 신규: 다른 종류 찾기 (분류) ── */
+  /* ── 7. 다른 종류 찾기 (4개 / 6개 + 6살 추론 카테고리 & 이유 설명) ── */
+  function pickGroupPair() {
+    const mainPool = DIFF === -1 ? GROUP_CLASSIC : (DIFF === 0 ? [...GROUP_CLASSIC, ...GROUP_REASON] : [...GROUP_REASON, ...GROUP_REASON, ...GROUP_CLASSIC]);
+    const oddPool = DIFF === -1 ? GROUP_CLASSIC : Object.keys(GROUP_CATS);
+    for (let t = 0; t < 40; t++) {
+      const mainCat = pick(mainPool);
+      const M = GROUP_CATS[mainCat];
+      const candidates = oddPool.filter(k => k !== mainCat && !M.avoid.includes(k) && !GROUP_CATS[k].avoid.includes(mainCat));
+      if (!candidates.length) continue;
+      const oddCat = pick(candidates);
+      const mainEmoSet = new Set(M.items.map(x => x[1]));
+      const oddItems = GROUP_CATS[oddCat].items.filter(x => !mainEmoSet.has(x[1]));
+      if (oddItems.length) return { mainCat, oddCat, oddPick: pick(oddItems) };
+    }
+    return { mainCat: '과일', oddCat: '악기', oddPick: pick(GROUP_CATS['악기'].items) };
+  }
   function nextGroup() {
-    const [mainCat, oddCat] = shuffle(CAT_NAMES).slice(0, 2);
-    const nSame = EFF() >= 2 ? 5 : 3;
-    const sameItems = shuffle(CATS[mainCat]).slice(0, nSame).map(([n, e]) => ({ n, e, isOdd: false }));
-    const [on, oe] = pick(CATS[oddCat]);
+    const { mainCat, oddCat, oddPick } = pickGroupPair();
+    const nSame = DIFF === -1 ? 3 : 5;
+    const sameItems = shuffle(GROUP_CATS[mainCat].items).slice(0, nSame).map(([n, e]) => ({ n, e, isOdd: false }));
+    const [on, oe] = oddPick;
     const items = shuffle([...sameItems, { n: on, e: oe, isOdd: true }]);
-    state.q = { mainCat, oddCat, oddName: on, tried: false };
+    state.q = { mainCat, oddCat, mainReason: GROUP_CATS[mainCat].reason, oddReason: GROUP_CATS[oddCat].reason, oddName: on, tried: false };
     setRound(); ask('종류가 다른 친구 하나를 찾아요!'); say('');
     $('area').innerHTML = `<div class="ggrid${items.length === 6 ? ' six' : ''}">${items.map(it =>
       `<button class="gcell" data-odd="${it.isOdd ? 1 : 0}"><span>${it.e}</span><small>${it.n}</small></button>`).join('')}</div>`;
@@ -602,16 +973,63 @@
     if (btn.dataset.odd === '1') {
       state.locked = true; btn.classList.add('yes');
       if (!q.tried) { state.score++; praise(); } else { sndGood(); }
-      say(`정답! 나머지는 모두 ${q.mainCat}이에요 🌟`, true);
+      const j = RP.josa ? RP.josa(q.oddName, '은', '는') : q.oddName + '는';
+      say(`정답! ${j} ${q.oddReason}, 나머지는 모두 ${q.mainReason}! 🌟`, true);
       renderStars();
-      advance(nextGroup, 1450);
+      advance(nextGroup, 1650);
     } else {
       q.tried = true; onMiss(); btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no');
       say('이 친구는 같은 무리예요! 다시 찾아봐요 🍀'); sndBad();
     }
   }
 
-  /* ── 8. 신규: 내 친구 미로 탈출 (DFS 백트래킹) ── */
+  /* ── 8. 미로 탈출 (Canvas 풀 리메이크: 5가지 테마 · 열쇠·문 · 별 · 힌트 · 드래그) ── */
+  const MAZE_THEMES = [
+    {
+      name: '🌲 숲속 모험', frame: '#4A7C3A', frameInner: '#71A856',
+      wallTop: '#569447', wallSide: '#35662B', wallDot: '#88C46D',
+      pathA: '#FAF1DA', pathB: '#F2E5C4', trail: '#7ED957', trailGlow: 'rgba(126,217,87,.55)',
+      back: 'rgba(130,115,82,.3)', accent: '#FFE66D', pill: '#2E6B25', goalIco: '🏡',
+    },
+    {
+      name: '🏰 마법 성', frame: '#5B4578', frameInner: '#8E72B3',
+      wallTop: '#7B6699', wallSide: '#4E3B68', wallDot: '#A592C4',
+      pathA: '#FFF5FC', pathB: '#F3E6F6', trail: '#B57EDC', trailGlow: 'rgba(181,126,220,.55)',
+      back: 'rgba(120,90,145,.28)', accent: '#FFD54F', pill: '#5B4578', goalIco: '👑',
+    },
+    {
+      name: '🚀 우주 기지', frame: '#1A264A', frameInner: '#36B8FF',
+      wallTop: '#2E4378', wallSide: '#182445', wallDot: '#5CE1E6',
+      pathA: '#EEF5FF', pathB: '#E1ECFC', trail: '#36B8FF', trailGlow: 'rgba(54,184,255,.55)',
+      back: 'rgba(62,92,150,.28)', accent: '#FFE66D', pill: '#1F4F8A', goalIco: '🪐',
+    },
+    {
+      name: '🌊 바닷속 산호', frame: '#1C6E8C', frameInner: '#48C4D3',
+      wallTop: '#FF7D8A', wallSide: '#D45463', wallDot: '#FFC1C8',
+      pathA: '#E7F9FB', pathB: '#D7F1F5', trail: '#2BBAC9', trailGlow: 'rgba(43,186,201,.55)',
+      back: 'rgba(40,120,140,.28)', accent: '#FFE066', pill: '#1C6E8C', goalIco: '🐚',
+    },
+    {
+      name: '🍭 과자 나라', frame: '#C95A87', frameInner: '#FFA8C9',
+      wallTop: '#FF8FB8', wallSide: '#D6648F', wallDot: '#FFE0EC',
+      pathA: '#FFF9EC', pathB: '#FCEFD6', trail: '#FF85B3', trailGlow: 'rgba(255,133,179,.55)',
+      back: 'rgba(195,120,130,.28)', accent: '#FFE066', pill: '#B03D6E', goalIco: '🎂',
+    },
+  ];
+  const mazeImgCache = {};
+  function getMazeAvatarInfo() {
+    const av = getAvatar();
+    const info = av && window.rpCharInfo ? window.rpCharInfo[av] : null;
+    if (info && info.img) {
+      if (!mazeImgCache[info.img]) {
+        const im = new Image();
+        im.src = info.img;
+        mazeImgCache[info.img] = im;
+      }
+      return { emoji: av || '🐰', img: mazeImgCache[info.img] };
+    }
+    return { emoji: av || '🐰', img: null };
+  }
   function genMaze(sz) {
     const g = Array.from({ length: sz }, () => Array(sz).fill(1));
     const dirs = [[0, -2], [2, 0], [0, 2], [-2, 0]];
@@ -626,72 +1044,606 @@
       }
     }
     carve(0, 0);
-    g[sz - 1][sz - 1] = 0;
-    if (g[sz - 2][sz - 1] === 1 && g[sz - 1][sz - 2] === 1) g[sz - 2][sz - 1] = 0;
     return g;
+  }
+  function bfsDist(grid, sx, sy) {
+    const sz = grid.length;
+    const dist = Array.from({ length: sz }, () => Array(sz).fill(-1));
+    const q = [[sx, sy]];
+    dist[sy][sx] = 0;
+    const ds = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    let head = 0;
+    while (head < q.length) {
+      const [x, y] = q[head++];
+      for (const [dx, dy] of ds) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && nx < sz && ny >= 0 && ny < sz && grid[ny][nx] === 0 && dist[ny][nx] === -1) {
+          dist[ny][nx] = dist[y][x] + 1;
+          q.push([nx, ny]);
+        }
+      }
+    }
+    return dist;
+  }
+  function bfsPath(grid, sx, sy, tx, ty) {
+    const sz = grid.length;
+    if (sx < 0 || sy < 0 || tx < 0 || ty < 0 || sx >= sz || sy >= sz || tx >= sz || ty >= sz) return null;
+    if (grid[sy][sx] !== 0 || grid[ty][tx] !== 0) return null;
+    if (sx === tx && sy === ty) return [{ x: sx, y: sy }];
+    const seen = Array.from({ length: sz }, () => Array(sz).fill(false));
+    const parent = Array.from({ length: sz }, () => Array(sz).fill(null));
+    const q = [[sx, sy]];
+    seen[sy][sx] = true;
+    const ds = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    let head = 0;
+    while (head < q.length) {
+      const [x, y] = q[head++];
+      for (const [dx, dy] of ds) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && nx < sz && ny >= 0 && ny < sz && grid[ny][nx] === 0 && !seen[ny][nx]) {
+          seen[ny][nx] = true;
+          parent[ny][nx] = [x, y];
+          if (nx === tx && ny === ty) {
+            const path = [];
+            let cx = nx, cy = ny;
+            while (cx !== null) {
+              path.push({ x: cx, y: cy });
+              const p = parent[cy][cx];
+              if (!p) break;
+              cx = p[0]; cy = p[1];
+            }
+            path.reverse();
+            return path;
+          }
+          q.push([nx, ny]);
+        }
+      }
+    }
+    return null;
+  }
+  function buildMazeLevel(sz, needKey, nStars) {
+    const grid = genMaze(sz);
+    const dist = bfsDist(grid, 0, 0);
+    // goal = farthest BFS cell from (0,0)
+    let gx = 0, gy = 0, bestD = -1, bestM = -1;
+    for (let y = 0; y < sz; y++) {
+      for (let x = 0; x < sz; x++) {
+        if (grid[y][x] !== 0 || (x === 0 && y === 0)) continue;
+        const d = dist[y][x];
+        const m = x + y;
+        if (d > bestD || (d === bestD && m > bestM)) { bestD = d; bestM = m; gx = x; gy = y; }
+      }
+    }
+    const mainPath = bfsPath(grid, 0, 0, gx, gy) || [];
+    const mainSet = new Set(mainPath.map(p => p.x + ',' + p.y));
+    const ds = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const degOf = (x, y) => ds.reduce((acc, [dx, dy]) => {
+      const nx = x + dx, ny = y + dy;
+      return acc + (nx >= 0 && nx < sz && ny >= 0 && ny < sz && grid[ny][nx] === 0 ? 1 : 0);
+    }, 0);
+
+    let keyPos = null;
+    if (needKey) {
+      const offCands = [];
+      const fallbackCands = [];
+      for (let y = 0; y < sz; y++) {
+        for (let x = 0; x < sz; x++) {
+          if (grid[y][x] !== 0 || (x === 0 && y === 0) || (x === gx && y === gy) || dist[y][x] < 0) continue;
+          const deg = degOf(x, y);
+          const item = { x, y, deg, d: dist[y][x] };
+          if (!mainSet.has(x + ',' + y)) offCands.push(item);
+          else fallbackCands.push(item);
+        }
+      }
+      const pool = offCands.length ? offCands : fallbackCands;
+      pool.sort((a, b) => {
+        const da = a.deg === 1 ? 1 : 0, db = b.deg === 1 ? 1 : 0;
+        if (db !== da) return db - da;
+        return b.d - a.d;
+      });
+      if (pool.length) keyPos = { x: pool[0].x, y: pool[0].y };
+    }
+
+    const stars = [];
+    if (nStars > 0) {
+      const forbidden = new Set(['0,0', `${gx},${gy}`]);
+      if (keyPos) forbidden.add(`${keyPos.x},${keyPos.y}`);
+      const offPool = [];
+      const onPool = [];
+      for (let y = 0; y < sz; y++) {
+        for (let x = 0; x < sz; x++) {
+          const k = `${x},${y}`;
+          if (grid[y][x] !== 0 || dist[y][x] < 0 || forbidden.has(k)) continue;
+          if (!mainSet.has(k)) offPool.push({ x, y, deg: degOf(x, y) });
+          else onPool.push({ x, y, deg: degOf(x, y) });
+        }
+      }
+      const chosen = [];
+      const pickSpread = (arr) => {
+        const sh = shuffle(arr).sort((a, b) => (b.deg === 1 ? 1 : 0) - (a.deg === 1 ? 1 : 0));
+        while (chosen.length < nStars && sh.length) {
+          let bestIdx = 0, bestScore = -1;
+          for (let i = 0; i < sh.length; i++) {
+            const c = sh[i];
+            let minD = Math.abs(c.x) + Math.abs(c.y);
+            minD = Math.min(minD, Math.abs(c.x - gx) + Math.abs(c.y - gy));
+            if (keyPos) minD = Math.min(minD, Math.abs(c.x - keyPos.x) + Math.abs(c.y - keyPos.y));
+            for (const s of chosen) minD = Math.min(minD, Math.abs(c.x - s.x) + Math.abs(c.y - s.y));
+            const sc = minD + (c.deg === 1 ? 1.5 : 0);
+            if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+          }
+          chosen.push(sh.splice(bestIdx, 1)[0]);
+        }
+      };
+      pickSpread(offPool);
+      if (chosen.length < nStars) pickSpread(onPool);
+      for (const s of chosen) stars.push({ x: s.x, y: s.y, got: false });
+    }
+    return { sz, grid, gx, gy, keyPos, stars };
   }
   function setupMaze() {
     state.mazeRounds = TOTAL === 5 ? 3 : 5;
     state.mazeDone = 0;
+    state.mazeStarsTotal = 0;
+    state.mazeStarsGot = 0;
     nextMaze();
   }
+  function mazeSizesForDiff() {
+    if (DIFF === -1) return state.mazeRounds === 3 ? [9, 9, 11] : [9, 9, 11, 11, 13];
+    if (DIFF === 0) return state.mazeRounds === 3 ? [11, 13, 15] : [11, 11, 13, 13, 15];
+    return state.mazeRounds === 3 ? [13, 15, 17] : [13, 15, 15, 17, 17];
+  }
   function nextMaze() {
+    stopMazeRaf();
     const r = state.mazeDone;
-    const sz = EFF() <= -2 ? 5 : EFF() >= 2 ? (r < 2 ? 7 : 9) : (r < 2 ? 5 : 7);
-    const grid = genMaze(sz);
-    const goalIco = pick(['🎂','🍓','⭐','🎁','🍦']);
-    const av = getAvatar();
-    const meHtml = av ? (window.rpGlyph ? rpGlyph(av) : av) : '🐰';
-    state.mz = { sz, grid, x: 0, y: 0, gx: sz - 1, gy: sz - 1, goalIco, meHtml };
+    const sizes = mazeSizesForDiff();
+    const sz = sizes[Math.min(r, sizes.length - 1)];
+    const needKey = DIFF >= 0;
+    const nStars = DIFF === -1 ? 0 : DIFF === 0 ? (r === 0 ? 2 : 3) : 3;
+    const theme = MAZE_THEMES[r % MAZE_THEMES.length];
+    const lvl = buildMazeLevel(sz, needKey, nStars);
+    const av = getMazeAvatarInfo();
+    state.mz = {
+      ...lvl, theme, av,
+      x: 0, y: 0, animX: 0, animY: 0,
+      needKey, hasKey: !needKey,
+      gotStars: 0, totalStars: lvl.stars.length,
+      pathStack: [{ x: 0, y: 0 }],
+      backtracked: new Set(),
+      hintPath: [], hintUntil: 0,
+      lockShakeUntil: 0, lastMoveSnd: 0,
+      stepQueue: [], stepTimer: 0,
+      won: false, lastFrame: 0,
+    };
+    state.mazeStarsTotal += lvl.stars.length;
     setRound(`${r + 1} / ${state.mazeRounds}`);
-    ask(`내 친구를 ${goalIco}까지 데려가요!`); say('');
-    renderMaze();
+    ask(needKey ? `열쇠🔑를 찾아 문${theme.goalIco}을 열어요!` : `내 친구를 ${theme.goalIco}까지 데려가요!`);
+    say('');
+    $('area').innerHTML = `<div class="maze-wrap"><canvas id="maze-cv" width="500" height="500" aria-label="미로 게임판"></canvas></div>`;
     $('brain-ctrl').hidden = false;
-    $('brain-ctrl').innerHTML = `<div class="dpad">
-      <button type="button" class="up" data-dx="0" data-dy="-1" aria-label="위">⬆️</button>
-      <button type="button" class="lt" data-dx="-1" data-dy="0" aria-label="왼쪽">⬅️</button>
-      <button type="button" class="dn" data-dx="0" data-dy="1" aria-label="아래">⬇️</button>
-      <button type="button" class="rt" data-dx="1" data-dy="0" aria-label="오른쪽">➡️</button>
-    </div>`;
+    $('brain-ctrl').innerHTML = `
+      <div class="mz-bar">
+        <span class="mz-pill theme">${theme.name}</span>
+        <span class="mz-pill" id="mz-status"></span>
+        ${lvl.stars.length ? `<span class="mz-pill star" id="mz-stars">⭐ 0 / ${lvl.stars.length}</span>` : ''}
+      </div>
+      <div class="mz-ctrl-row">
+        <div class="dpad">
+          <button type="button" class="up" data-dx="0" data-dy="-1" aria-label="위">⬆️</button>
+          <button type="button" class="lt" data-dx="-1" data-dy="0" aria-label="왼쪽">⬅️</button>
+          <button type="button" class="dn" data-dx="0" data-dy="1" aria-label="아래">⬇️</button>
+          <button type="button" class="rt" data-dx="1" data-dy="0" aria-label="오른쪽">➡️</button>
+        </div>
+        <button type="button" class="mz-hint" id="mz-hint-btn">💡 길 힌트</button>
+      </div>`;
+    updateMazeStatus();
+    bindMazeCanvas();
     state.locked = false;
+    startMazeRaf();
   }
-  function renderMaze() {
+  function updateMazeStatus() {
+    const M = state.mz; if (!M) return;
+    const st = $('mz-status');
+    if (st) {
+      if (M.needKey && !M.hasKey) { st.textContent = '🔑 열쇠를 찾아 문을 열어요!'; st.className = 'mz-pill'; }
+      else if (M.needKey && M.hasKey) { st.textContent = '🔓 문이 열렸어요! 골인!'; st.className = 'mz-pill open'; }
+      else { st.textContent = `🚪 ${M.theme.goalIco}까지 쭉 가 봐요!`; st.className = 'mz-pill open'; }
+    }
+    const sb = $('mz-stars');
+    if (sb) sb.textContent = `⭐ ${M.gotStars} / ${M.totalStars}`;
+  }
+  function mazeGeom(cvW, sz) {
+    const pad = Math.max(12, Math.round(cvW * 0.032));
+    const inner = cvW - pad * 2;
+    const cell = inner / sz;
+    return { pad, inner, cell };
+  }
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+  function drawMazeFrame(now) {
+    const M = state.mz, cv = $('maze-cv');
+    if (!M || !cv) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const logical = 500;
+    if (cv.width !== logical * dpr || cv.height !== logical * dpr) {
+      cv.width = logical * dpr;
+      cv.height = logical * dpr;
+    }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const T = M.theme;
+    const dt = M.lastFrame ? Math.min(0.05, (now - M.lastFrame) / 1000) : 0.016;
+    M.lastFrame = now;
+
+    // Smooth player animation interpolation
+    const speed = 1 - Math.exp(-18 * dt);
+    M.animX += (M.x - M.animX) * speed;
+    M.animY += (M.y - M.animY) * speed;
+    if (Math.abs(M.x - M.animX) < 0.005) M.animX = M.x;
+    if (Math.abs(M.y - M.animY) < 0.005) M.animY = M.y;
+
+    const { pad, inner, cell } = mazeGeom(logical, M.sz);
+
+    // Outer themed frame
+    ctx.fillStyle = T.frame;
+    ctx.fillRect(0, 0, logical, logical);
+    drawRoundRect(ctx, pad - 5, pad - 5, inner + 10, inner + 10, 12);
+    ctx.fillStyle = T.frameInner;
+    ctx.fill();
+    drawRoundRect(ctx, pad - 2, pad - 2, inner + 4, inner + 4, 10);
+    ctx.fillStyle = T.pathA;
+    ctx.fill();
+
+    // Subtle path tiles & rounded 3D-shaded walls
+    const wallR = Math.max(3, cell * 0.22);
+    const bevel = Math.max(2, cell * 0.12);
+    for (let y = 0; y < M.sz; y++) {
+      for (let x = 0; x < M.sz; x++) {
+        const px = pad + x * cell, py = pad + y * cell;
+        if (M.grid[y][x] === 0) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? T.pathA : T.pathB;
+          ctx.fillRect(px, py, cell + 0.5, cell + 0.5);
+          // gentle texture speck
+          ctx.fillStyle = 'rgba(0,0,0,0.035)';
+          ctx.beginPath();
+          ctx.arc(px + cell * 0.25, py + cell * 0.3, Math.max(1, cell * 0.04), 0, Math.PI * 2);
+          ctx.arc(px + cell * 0.72, py + cell * 0.74, Math.max(0.8, cell * 0.032), 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // shadow side (3D base)
+          drawRoundRect(ctx, px + 1, py + 1, cell - 2, cell - 2, wallR);
+          ctx.fillStyle = T.wallSide;
+          ctx.fill();
+          // top face
+          drawRoundRect(ctx, px + 1, py + 1, cell - 2, Math.max(4, cell - 2 - bevel), wallR);
+          ctx.fillStyle = T.wallTop;
+          ctx.fill();
+          // themed micro-detail
+          ctx.fillStyle = T.wallDot;
+          ctx.globalAlpha = 0.55;
+          if ((x + y) % 2 === 0) {
+            ctx.beginPath();
+            ctx.arc(px + cell * 0.32, py + cell * 0.32, Math.max(1.2, cell * 0.09), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(px + cell * 0.68, py + cell * 0.44, Math.max(1, cell * 0.065), 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            drawRoundRect(ctx, px + cell * 0.22, py + cell * 0.24, cell * 0.56, Math.max(2, cell * 0.14), 3);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+
+    // Backtracked dimmed footprints
+    ctx.fillStyle = T.back;
+    M.backtracked.forEach(k => {
+      const [bx, by] = k.split(',').map(Number);
+      const cx = pad + (bx + 0.5) * cell, cy = pad + (by + 0.5) * cell;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cell * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Active glowing breadcrumb trail
+    if (M.pathStack.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = T.trailGlow;
+      ctx.lineWidth = Math.max(4, cell * 0.22);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      M.pathStack.forEach((p, idx) => {
+        const cx = pad + (p.x + 0.5) * cell, cy = pad + (p.y + 0.5) * cell;
+        if (idx === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+      });
+      ctx.stroke();
+      ctx.fillStyle = T.trail;
+      for (let i = 0; i < M.pathStack.length - 1; i++) {
+        const p = M.pathStack[i];
+        ctx.beginPath();
+        ctx.arc(pad + (p.x + 0.5) * cell, pad + (p.y + 0.5) * cell, Math.max(2, cell * 0.12), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Hint guide dots (up to 5 golden BFS steps)
+    if (M.hintPath.length && now < M.hintUntil) {
+      const pulse = 0.65 + 0.35 * Math.sin(now / 130);
+      ctx.save();
+      M.hintPath.forEach((p, i) => {
+        const cx = pad + (p.x + 0.5) * cell, cy = pad + (p.y + 0.5) * cell;
+        const r = cell * (0.24 - i * 0.015) * (0.9 + 0.18 * pulse);
+        ctx.globalAlpha = Math.max(0.45, pulse - i * 0.08);
+        ctx.fillStyle = '#FFD54F';
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(4, r * 1.45), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFDE7';
+        ctx.strokeStyle = '#E6A000';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(3, r * 0.85), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // Bonus stars
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    M.stars.forEach((s, idx) => {
+      if (s.got) return;
+      const cx = pad + (s.x + 0.5) * cell;
+      const bob = Math.sin(now / 320 + idx * 1.7) * (cell * 0.06);
+      const cy = pad + (s.y + 0.5) * cell + bob;
+      const glow = 0.5 + 0.35 * Math.sin(now / 260 + idx);
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 224, 102, ${glow})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cell * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = `${Math.round(cell * 0.62)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+      ctx.fillText('⭐', cx, cy + cell * 0.04);
+      ctx.restore();
+    });
+
+    // Key (pulsing animated golden key)
+    if (M.needKey && !M.hasKey && M.keyPos) {
+      const cx = pad + (M.keyPos.x + 0.5) * cell;
+      const cy = pad + (M.keyPos.y + 0.5) * cell;
+      const p = 0.5 + 0.5 * Math.sin(now / 220);
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 213, 79, ${0.35 + 0.35 * p})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cell * (0.38 + 0.08 * p), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.sin(now / 300) * 0.16);
+      ctx.font = `${Math.round(cell * 0.68)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+      ctx.fillText('🔑', 0, cell * 0.04);
+      ctx.restore();
+    }
+
+    // Goal gate (locked with golden padlock vs open glowing door)
+    {
+      const locked = M.needKey && !M.hasKey;
+      const shake = now < M.lockShakeUntil ? Math.sin(now / 25) * 4 : 0;
+      const cx = pad + (M.gx + 0.5) * cell + shake;
+      const cy = pad + (M.gy + 0.5) * cell;
+      ctx.save();
+      if (!locked) {
+        const gPulse = 0.55 + 0.45 * Math.sin(now / 240);
+        const rad = ctx.createRadialGradient(cx, cy, cell * 0.05, cx, cy, cell * 0.56);
+        rad.addColorStop(0, `rgba(255, 240, 140, ${0.85 * gPulse + 0.15})`);
+        rad.addColorStop(1, 'rgba(255, 224, 102, 0)');
+        ctx.fillStyle = rad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cell * 0.56, 0, Math.PI * 2);
+        ctx.fill();
+        drawRoundRect(ctx, cx - cell * 0.42, cy - cell * 0.42, cell * 0.84, cell * 0.84, cell * 0.22);
+        ctx.fillStyle = '#FFF5C2';
+        ctx.strokeStyle = '#5FC97A';
+        ctx.lineWidth = Math.max(2.5, cell * 0.08);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = `${Math.round(cell * 0.64)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+        ctx.fillText(M.theme.goalIco, cx, cy + cell * 0.04);
+      } else {
+        drawRoundRect(ctx, cx - cell * 0.42, cy - cell * 0.42, cell * 0.84, cell * 0.84, cell * 0.22);
+        ctx.fillStyle = '#D9C8B8';
+        ctx.strokeStyle = '#8E6E53';
+        ctx.lineWidth = Math.max(2.5, cell * 0.08);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = `${Math.round(cell * 0.58)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+        ctx.fillText('🚪', cx, cy + cell * 0.04);
+        // golden lock badge
+        ctx.fillStyle = '#FFE066';
+        ctx.strokeStyle = '#B87B00';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx + cell * 0.25, cy + cell * 0.24, Math.max(7, cell * 0.2), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = `${Math.round(Math.max(10, cell * 0.26))}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+        ctx.fillText('🔒', cx + cell * 0.25, cy + cell * 0.26);
+      }
+      ctx.restore();
+    }
+
+    // Player avatar (chibi PNG if loaded, else crisp emoji)
+    {
+      const cx = pad + (M.animX + 0.5) * cell;
+      const cy = pad + (M.animY + 0.5) * cell;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.strokeStyle = '#5FC97A';
+      ctx.lineWidth = Math.max(2.5, cell * 0.08);
+      ctx.beginPath();
+      ctx.arc(cx, cy, cell * 0.43, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      const im = M.av.img;
+      if (im && im.complete && im.naturalWidth > 0) {
+        const s = cell * 0.86;
+        ctx.drawImage(im, cx - s / 2, cy - s / 2, s, s);
+      } else {
+        ctx.font = `${Math.round(cell * 0.62)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+        ctx.fillText(M.av.emoji, cx, cy + cell * 0.04);
+      }
+      ctx.restore();
+    }
+  }
+  function startMazeRaf() {
+    stopMazeRaf();
+    const tick = (now) => {
+      if (!state || state.mode !== 'maze' || !state.mz || !$('maze-cv')) { mazeRaf = null; return; }
+      drawMazeFrame(now);
+      mazeRaf = requestAnimationFrame(tick);
+    };
+    mazeRaf = requestAnimationFrame(tick);
+  }
+  function stepToMazeCell(nx, ny) {
     const M = state.mz;
-    $('area').innerHTML = `<div class="maze-grid" style="grid-template-columns:repeat(${M.sz},1fr);grid-template-rows:repeat(${M.sz},1fr)">` +
-      M.grid.map((row, y) => row.map((v, x) => {
-        const isMe = x === M.x && y === M.y, isG = x === M.gx && y === M.gy;
-        return `<div class="mcell ${v ? 'wall' : ''} ${isMe ? 'me' : ''} ${isG ? 'goal' : ''}" data-x="${x}" data-y="${y}">${isMe ? M.meHtml : isG ? M.goalIco : ''}</div>`;
-      }).join('')).join('') + `</div>`;
-  }
-  function moveMaze(dx, dy) {
-    if (state.locked || state.mode !== 'maze' || !state.mz) return;
-    const M = state.mz, nx = M.x + dx, ny = M.y + dy;
-    if (nx < 0 || ny < 0 || nx >= M.sz || ny >= M.sz || M.grid[ny][nx] === 1) { sndBad(); return; }
-    M.x = nx; M.y = ny; sndTap();
-    renderMaze();
-    if (nx === M.gx && ny === M.gy) {
+    if (!M || state.locked || M.won) return false;
+    if (nx < 0 || ny < 0 || nx >= M.sz || ny >= M.sz || M.grid[ny][nx] === 1) return false;
+    // Locked door guard
+    if (nx === M.gx && ny === M.gy && M.needKey && !M.hasKey) {
+      M.lockShakeUntil = performance.now() + 450;
+      sndBad();
+      say('열쇠를 먼저 찾아 문을 열어요! 🔑');
+      return false;
+    }
+    const prevKey = `${M.x},${M.y}`;
+    const nextKey = `${nx},${ny}`;
+    // Update glowing breadcrumb trail vs dimmed backtracked cells
+    if (M.pathStack.length >= 2) {
+      const prev = M.pathStack[M.pathStack.length - 2];
+      if (prev.x === nx && prev.y === ny) {
+        M.pathStack.pop();
+        M.backtracked.add(prevKey);
+      } else {
+        M.pathStack.push({ x: nx, y: ny });
+        M.backtracked.delete(nextKey);
+      }
+    } else {
+      M.pathStack.push({ x: nx, y: ny });
+      M.backtracked.delete(nextKey);
+    }
+    M.x = nx; M.y = ny;
+    const now = performance.now();
+    if (now - M.lastMoveSnd > 70) { sndTap(); M.lastMoveSnd = now; }
+
+    // Collect key
+    if (M.needKey && !M.hasKey && M.keyPos && nx === M.keyPos.x && ny === M.keyPos.y) {
+      M.hasKey = true;
+      M.hintPath = [];
+      tone(659, 0, .14); tone(880, .09, .18); tone(1047, .18, .25);
+      confetti(22);
+      say('열쇠를 찾았어요! 이제 문으로 가요 🔓', true);
+      updateMazeStatus();
+    }
+    // Collect bonus stars
+    for (const s of M.stars) {
+      if (!s.got && s.x === nx && s.y === ny) {
+        s.got = true;
+        M.gotStars++;
+        state.mazeStarsGot++;
+        tone(784, 0, .12); tone(1047, .08, .2);
+        confetti(16);
+        say(`반짝 별 수집! (${M.gotStars}/${M.totalStars}) ⭐`, true);
+        updateMazeStatus();
+      }
+    }
+    // Reach goal
+    if (nx === M.gx && ny === M.gy && (!M.needKey || M.hasKey)) {
+      M.won = true;
       state.locked = true;
       state.mazeDone++;
       state.score = Math.round(state.mazeDone / state.mazeRounds * TOTAL);
       renderStars(); praise();
       if (state.mazeDone >= state.mazeRounds) later(finish, 1100);
       else later(nextMaze, 1100);
+      return true;
+    }
+    return true;
+  }
+  function moveMaze(dx, dy) {
+    if (state.locked || state.mode !== 'maze' || !state.mz) return;
+    const M = state.mz;
+    const nx = M.x + dx, ny = M.y + dy;
+    if (nx < 0 || ny < 0 || nx >= M.sz || ny >= M.sz || M.grid[ny][nx] === 1) { sndBad(); return; }
+    stepToMazeCell(nx, ny);
+  }
+  function showMazeHint() {
+    const M = state.mz;
+    if (!M || state.locked || M.won) return;
+    const tx = (M.needKey && !M.hasKey && M.keyPos) ? M.keyPos.x : M.gx;
+    const ty = (M.needKey && !M.hasKey && M.keyPos) ? M.keyPos.y : M.gy;
+    const path = bfsPath(M.grid, M.x, M.y, tx, ty);
+    if (!path || path.length < 2) return;
+    M.hintPath = path.slice(1, 6);
+    M.hintUntil = performance.now() + 2200;
+    sndTap();
+    say(M.needKey && !M.hasKey ? '반짝이는 길을 따라 열쇠🔑로 가요!' : '반짝이는 길을 따라 문으로 가요! 🚪');
+  }
+  function pointerToMazeCell(cv, e) {
+    const M = state.mz; if (!M) return null;
+    const rect = cv.getBoundingClientRect();
+    const scaleX = 500 / rect.width, scaleY = 500 / rect.height;
+    const px = (e.clientX - rect.left) * scaleX;
+    const py = (e.clientY - rect.top) * scaleY;
+    const { pad, cell } = mazeGeom(500, M.sz);
+    const cx = Math.floor((px - pad) / cell);
+    const cy = Math.floor((py - pad) / cell);
+    if (cx < 0 || cy < 0 || cx >= M.sz || cy >= M.sz) return null;
+    return { cx, cy };
+  }
+  function handleMazePointer(cv, e) {
+    const M = state.mz;
+    if (!M || state.locked || M.won) return;
+    const hit = pointerToMazeCell(cv, e);
+    if (!hit) return;
+    const { cx, cy } = hit;
+    if (cx === M.x && cy === M.y) return;
+    if (M.grid[cy][cx] !== 0) return;
+    const path = bfsPath(M.grid, M.x, M.y, cx, cy);
+    if (!path || path.length - 1 > 6) return;
+    for (let i = 1; i < path.length; i++) {
+      if (!stepToMazeCell(path[i].x, path[i].y)) break;
     }
   }
-  function tapMazeCell(cell) {
-    if (state.locked || !state.mz) return;
-    const tx = +cell.dataset.x, ty = +cell.dataset.y, M = state.mz;
-    if (M.grid[ty][tx] === 1) return;
-    const dx = Math.sign(tx - M.x), dy = Math.sign(ty - M.y);
-    if (tx === M.x && ty !== M.y) {
-      let step = 0;
-      while (M.y !== ty && M.grid[M.y + dy][M.x] === 0 && !state.locked) { moveMaze(0, dy); step++; }
-      if (!step) sndBad();
-    } else if (ty === M.y && tx !== M.x) {
-      let step = 0;
-      while (M.x !== tx && M.grid[M.y][M.x + dx] === 0 && !state.locked) { moveMaze(dx, 0); step++; }
-      if (!step) sndBad();
-    }
+  function bindMazeCanvas() {
+    const cv = $('maze-cv');
+    if (!cv) return;
+    let dragging = false;
+    cv.addEventListener('pointerdown', e => {
+      if (!state || state.mode !== 'maze' || state.locked) return;
+      dragging = true;
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      handleMazePointer(cv, e);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging || !state || state.mode !== 'maze' || state.locked) return;
+      handleMazePointer(cv, e);
+    });
+    const endDrag = () => { dragging = false; };
+    cv.addEventListener('pointerup', endDrag);
+    cv.addEventListener('pointercancel', endDrag);
   }
 
   /* 결과 */
@@ -703,7 +1655,9 @@
     let extra = '';
     if (m === 'memory') extra = `뒤집은 횟수 ${state.m.moves}번으로 ${state.m.pairs}쌍을 모두 찾았어요.`;
     if (m === 'simon') extra = `순서 ${state.s.maxCleared}개까지 기억했어요.`;
-    if (m === 'maze') extra = `미로 ${state.mazeDone}판을 모두 탈출했어요!`;
+    if (m === 'maze') extra = state.mazeStarsTotal
+      ? `미로 ${state.mazeDone}판 탈출! 보너스 별 ${state.mazeStarsGot}/${state.mazeStarsTotal}개도 모았어요!`
+      : `미로 ${state.mazeDone}판을 모두 탈출했어요!`;
     const g = gradeResult(s, TOTAL);
     if (g === 'perfect') { $('result-emoji').textContent = '🦄'; $('result-title').textContent = '완벽해요! 두뇌 박사님!'; $('result-msg').textContent = extra || `별 ${TOTAL}개를 모두 모았어요!`; }
     else if (g === 'great') { $('result-emoji').textContent = '🌈'; $('result-title').textContent = '정말 잘했어요!'; $('result-msg').textContent = extra || '조금만 더 하면 별을 다 모을 수 있어요.'; }
@@ -712,6 +1666,7 @@
   }
 
   function show(id) {
+    if (id !== 'game') stopMazeRaf();
     ['home','game','result','prestart'].forEach(x => $(x).hidden = x !== id);
     if (window.rpFit) window.rpFit();
     if (id === 'home') loadBest();
@@ -730,6 +1685,7 @@
   }
   function renderDiff() {
     document.querySelectorAll('#diffrow button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.diff === DIFF ? 'true' : 'false'));
+    updatePsNote();
   }
 
   /* 이벤트 */
@@ -745,25 +1701,11 @@
     const cell = t.closest('.ocell'); if (cell && state.mode === 'odd') return tapCell(cell);
     const tc = t.closest('.tcell'); if (tc && state.mode === 'tap') return tapNum(tc);
     const gc = t.closest('.gcell'); if (gc && state.mode === 'group') return tapGroup(gc);
-    const mc = t.closest('.mcell'); if (mc && state.mode === 'maze') return tapMazeCell(mc);
-  });
-  let mzSwipe = null;
-  $('area').addEventListener('pointerdown', e => {
-    if (!state || state.mode !== 'maze' || state.locked) return;
-    mzSwipe = { x: e.clientX, y: e.clientY };
-  });
-  $('area').addEventListener('pointerup', e => {
-    if (!mzSwipe || !state || state.mode !== 'maze' || state.locked) { mzSwipe = null; return; }
-    const dx = e.clientX - mzSwipe.x, dy = e.clientY - mzSwipe.y;
-    mzSwipe = null;
-    if (Math.hypot(dx, dy) >= 24) {
-      if (Math.abs(dx) >= Math.abs(dy)) moveMaze(Math.sign(dx), 0);
-      else moveMaze(0, Math.sign(dy));
-    }
   });
   $('brain-ctrl').addEventListener('click', e => {
     const b = e.target.closest('button[data-dx]');
-    if (b) moveMaze(+b.dataset.dx, +b.dataset.dy);
+    if (b) return moveMaze(+b.dataset.dx, +b.dataset.dy);
+    if (e.target.closest('#mz-hint-btn')) return showMazeHint();
   });
   addEventListener('keydown', e => {
     if (!state || state.mode !== 'maze' || $('game').hidden) return;

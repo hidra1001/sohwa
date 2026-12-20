@@ -25,16 +25,51 @@
 
   .story { font-family: var(--body); font-size: 19px; line-height: 1.6; background: var(--ground-2); border: 3px solid #FFD6E7; border-radius: 20px; padding: 14px 18px; text-align: left; max-width: 34em; word-break: keep-all; }
   .stage-hint { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; }
+  .hint-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+  .hint-btn {
+    font-family: var(--display); font-size: 15px; padding: 7px 16px; border-radius: 20px;
+    border: 2.5px solid #FFD17A; background: #FFF8E1; color: #9A6700; cursor: pointer;
+    box-shadow: 0 3px 0 #F2C94C; transition: transform .08s, box-shadow .08s;
+  }
+  .hint-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #F2C94C; }
+  .hint-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
   .story-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
-  .money { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 420px; }
-  .coin { display: inline-grid; place-items: center; border-radius: 50%; font-family: var(--display); color: #6B4A00; border: 3px solid; }
-  .coin.c10 { width: 42px; height: 42px; font-size: 14px; background: #E9A86B; border-color: #C9853F; }
-  .coin.c50 { width: 48px; height: 48px; font-size: 15px; background: #E8E8E8; border-color: #B8B8B8; color: #444; }
-  .coin.c100 { width: 56px; height: 56px; font-size: 17px; background: #EDEDED; border-color: #B0B0B0; color: #333; }
+  .money { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; max-width: 440px; }
+  .coin {
+    position: relative; display: inline-grid; place-items: center; border-radius: 50%;
+    font-family: var(--display); font-weight: 700; letter-spacing: -0.5px;
+    border: 3px solid; box-shadow: 0 4px 0 rgba(0,0,0,.18), inset 0 2px 3px rgba(255,255,255,.75), inset 0 -2px 4px rgba(0,0,0,.16);
+    text-shadow: 0 1px 0 rgba(255,255,255,.55);
+  }
+  .coin::before {
+    content: ""; position: absolute; inset: 4px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,.5); box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); pointer-events: none;
+  }
+  .coin.c10 {
+    width: 42px; height: 42px; font-size: 13px; color: #5C310C; border-color: #9E5E24;
+    background: radial-gradient(circle at 32% 28%, #F8CFA0 0%, #DF9452 52%, #B96F31 100%);
+  }
+  .coin.c50 {
+    width: 48px; height: 48px; font-size: 14px; color: #3D434A; border-color: #858D96;
+    background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #D9DFE6 55%, #AEB7C1 100%);
+  }
+  .coin.c100 {
+    width: 56px; height: 56px; font-size: 16px; color: #2F353B; border-color: #79828C;
+    background: radial-gradient(circle at 30% 26%, #FFFFFF 0%, #E7ECF0 48%, #B4BCC6 100%);
+  }
+  .coin.c500 {
+    width: 66px; height: 66px; font-size: 18px; color: #23282E; border-color: #67707B;
+    background: radial-gradient(circle at 28% 24%, #FFFFFF 0%, #EEF1F5 45%, #B9C2CC 82%, #9EA7B2 100%);
+    box-shadow: 0 5px 0 rgba(0,0,0,.2), inset 0 2px 4px rgba(255,255,255,.85), inset 0 -3px 5px rgba(0,0,0,.18);
+  }
+  .coin.c500::before { inset: 5px; border-width: 2px; }
 
   /* 손가락 짚어 세기 */
   .stage { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 60px; margin-bottom: 10px; }
+  .ten-bundles { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
   .group { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 8px 10px; border-radius: 18px; background: var(--ground-2); border: 3px solid #FFD6E7; }
+  .group.compact { gap: 4px; padding: 6px 8px; }
+  .group.compact i { font-size: 23px; }
   .group i { font-style: normal; font-size: 28px; line-height: 1; text-align: center; animation: pop .4s backwards; position: relative; cursor: pointer; padding: 2px; border-radius: 10px; transition: transform .1s, background .15s; }
   .group i.gone { opacity: .25; filter: grayscale(1); cursor: default; }
   .group i.counted { background: #FFF3C4; transform: scale(1.08); box-shadow: 0 0 0 2px #FFB300; }
@@ -43,22 +78,33 @@
     min-width: 18px; height: 18px; border-radius: 50%; background: var(--pink-deep); color: #fff;
     font-family: var(--display); font-size: 11px; display: grid; place-items: center; line-height: 1;
   }
-  .group.wide { grid-template-columns: repeat(10, 1fr); }
+  .group.wide { grid-template-columns: repeat(10, 1fr); gap: 4px; padding: 6px 8px; }
+  .group.wide i { font-size: 24px; }
   .opsign { font-family: var(--display); font-size: 40px; color: var(--pink); }
+  .frames-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .tenframe { display: grid; grid-template-columns: repeat(5, 40px); gap: 5px; padding: 8px; border-radius: 16px; background: var(--ground-2); border: 3px solid #FFD6E7; }
   .tenframe i { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #FFB3D1; background: #fff; }
   .tenframe i.on { background: var(--pink); border-color: var(--pink-deep); }
   .tenframe i.q { background: repeating-linear-gradient(45deg, #FFE4F0 0 4px, #fff 4px 8px); border-style: dashed; }
 
   /* 시계 보기 */
-  .clock-svg { width: 220px; height: 220px; display: block; margin: 0 auto; filter: drop-shadow(0 6px 0 #FFD6E7); }
+  .clock-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .clock-svg { width: 224px; height: 224px; display: block; margin: 0 auto; filter: drop-shadow(0 6px 0 #FFD6E7); }
+  .clock-legend {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px;
+    background: var(--ground-2); border: 2px solid #FFD6E7; font-family: var(--body); font-size: 13px; color: var(--plum);
+  }
+  .clock-legend .dot-h { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #E8408A; vertical-align: -1px; margin-right: 3px; }
+  .clock-legend .dot-m { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #3B9EDB; vertical-align: -1px; margin-right: 3px; }
 
   /* 악어 크기 비교 */
   .cmp-row { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
   .cmp-box { flex: 1; min-width: 105px; max-width: 210px; min-height: 110px; background: var(--ground-2); border: 4px solid #FFD6E7; border-radius: 24px; padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-  .cmp-box .num { font-family: var(--display); font-size: clamp(32px, 8vw, 52px); color: var(--plum); line-height: 1; }
+  .cmp-box .num { font-family: var(--display); font-size: clamp(32px, 8vw, 52px); color: var(--plum); line-height: 1; font-variant-numeric: tabular-nums; }
+  .cmp-box .num.expr { font-size: clamp(24px, 6vw, 36px); white-space: nowrap; }
   .cmp-box .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; font-size: 24px; }
   .cmp-gator { font-size: 44px; flex: none; }
+  .cmp-tip { font-size: 13px; color: var(--pink-deep); background: var(--ground-2); border: 2px solid #FFD6E7; border-radius: 999px; padding: 3px 12px; }
 
   /* 가르기 모으기 */
   .bond { position: relative; width: 260px; height: 196px; margin: 0 auto; }
@@ -117,6 +163,8 @@
   @media (max-width: 400px) {
     .choice { font-size: 30px; } .choice.long { font-size: 20px; }
     .group i { font-size: 22px; }
+    .group.wide i { font-size: 19px; }
+    .group.wide { gap: 2px; padding: 5px 6px; }
     .tenframe { grid-template-columns: repeat(5, 34px); } .tenframe i { width: 34px; height: 34px; }
     .card { padding: 20px 16px 22px; }
   }
@@ -180,8 +228,8 @@
       <h2 class="ps-title" id="ps-title"></h2>
       <p class="ps-desc" id="ps-desc"></p>
       <p class="ps-level" id="ps-level"></p>
-      <div class="diffrow" id="diffrow"><span>난이도</span><button type="button" data-diff="-3">−3</button><button type="button" data-diff="-2">−2</button><button type="button" data-diff="-1">−1</button><button type="button" data-diff="0">기본</button><button type="button" data-diff="1">+1</button><button type="button" data-diff="2">+2</button><button type="button" data-diff="3">+3</button></div>
-      <p class="ps-note">쉬우면 보기가 적고 힌트가 많아요. 어려우면 범위가 커지고 비슷한 보기가 늘어요.</p>
+      <div class="diffrow" id="diffrow"><span>난이도</span><button type="button" data-diff="-1">🌱 쉬움</button><button type="button" data-diff="0">⭐ 보통</button><button type="button" data-diff="1">🔥 도전</button></div>
+      <p class="ps-note" id="ps-note"></p>
       <button class="btn ps-start" id="ps-start">시작! ▶</button>
     </div>
   </section>
@@ -232,34 +280,86 @@
   const ALL_MODES = ['a', 'b', 'c', 'd', 'e', 'f', 'clock', 'cmp', 'split'];
   const FRUITS = ['🍓','🍎','🍊','🍇','🌸','⭐','🍬','🍪','🧁','🎈','🐣','🦋'];
   const LEVEL_NAME = { easy: '6살' };
-  const LEVEL_NOTE = { easy: '더하기·빼기 · 세기 · 10 만들기 · 문장제 · 돈 세기 · 시계 · 크기 비교 · 가르기 모으기' };
+  const LEVEL_NOTE = { easy: '더하기·빼기 · 묶음 세기 · 10·20 만들기 · 문장제 · 돈 세기 · 시계 · 크기 비교 · 가르기 모으기' };
   const MODE_LABEL = {
     easy: {
-      a: ['🍓','더하기 빼기','그림을 세어 10까지 더하고 빼요'],
-      b: ['🔢','몇 개일까?','그림을 세어 20까지 수를 찾아요'],
-      c: ['🔟','10 만들기','몇을 더해야 10이 될까요?'],
-      d: ['🚂','빠진 수 찾기','1부터 30까지 수의 순서를 채워요'],
-      e: ['📖','문장제','이야기를 듣고 몇 개인지 구해요'],
-      f: ['🪙','돈 세기','100원, 10원 동전을 세어요'],
-      clock: ['🕐','시계 보기','긴바늘과 짧은바늘을 읽어 봐요'],
-      cmp: ['🐊','크기 비교','어느 쪽이 더 큰지 악어 입을 골라요'],
-      split: ['🧺','가르기 모으기','수를 두 부분으로 나누고 모아요'],
+      a: ['🍓','더하기 빼기','15까지 더하고 빼요 (그림 힌트 포함)'],
+      b: ['🔢','몇 개일까?','그림을 5개·10개 묶음으로 세어 봐요'],
+      c: ['🔟','10·20 만들기','몇을 더해야 10과 20이 될까요?'],
+      d: ['🚂','빠진 수 찾기','앞으로·거꾸로·2씩 뛰어 세어요'],
+      e: ['📖','문장제','이야기를 듣고 알맞은 답을 구해요'],
+      f: ['🪙','돈 세기','100원·50원·10원 동전을 세어요'],
+      clock: ['🕐','시계 보기','정각과 30분을 시계로 읽어 봐요'],
+      cmp: ['🐊','크기 비교','수와 간단한 식의 크기를 비교해요'],
+      split: ['🧺','가르기 모으기','15까지 수를 나누고 모아요'],
+    },
+  };
+  const DIFF_DESC = {
+    a: {
+      '-1': '10 이하 주로 더하기 · 그림이 항상 보여요 · 보기 3개',
+      '0': '15 이하 더하기·빼기 섞기 · 4번부터 그림 힌트 버튼 · 보기 4개',
+      '1': '20 이하 받아올림·내림 + 빈칸(a+?=c) · 그림 없음 · 보기 5개',
+    },
+    b: {
+      '-1': '3~12개 세기 · 보기 3개',
+      '0': '8~25개 세기(5개·10개 묶음) · 보기 4개',
+      '1': '15~40개 세기(10개 묶음) · 보기 5개',
+    },
+    c: {
+      '-1': '5·10 만들기 · 수판이 항상 보여요 · 보기 3개',
+      '0': '10 만들기(후반 5문제 힌트 숨김) + 20 만들기 · 보기 4개',
+      '1': '20 만들기 + ?+b=20 · 수판 없음 · 보기 5개',
+    },
+    d: {
+      '-1': '20 이하 1씩 순서대로 세기 · 보기 3개',
+      '0': '40 이하 1씩 · 거꾸로 · 2씩 뛰어 세기 · 보기 4개',
+      '1': '100 이하 2·5·10씩 뛰어 세기·거꾸로 · 보기 5개',
+    },
+    e: {
+      '-1': '10 이하 이야기 · 그림 힌트가 보여요 · 보기 3개',
+      '0': '18 이하 다양한 이야기 · 그림 힌트 버튼 · 보기 4개',
+      '1': '30 이하 두 단계 이야기(a+b−c) · 그림 없음 · 보기 5개',
+    },
+    f: {
+      '-1': '100원·10원 동전 세기 · 보기 3개',
+      '0': '100원·50원·10원 동전 세기(최대 650원) · 보기 4개',
+      '1': '500원·100원·50원·10원 동전 세기(최대 1,000원) · 보기 5개',
+    },
+    clock: {
+      '-1': '정각 읽기 · 바늘 설명 표시 · 보기 3개',
+      '0': '정각 + 30분 읽기 · 바늘 설명 표시 · 보기 4개',
+      '1': '5분·15분 단위 시계 읽기 · 보기 5개',
+    },
+    cmp: {
+      '-1': '그림·숫자 15까지 비교 · 기회 2번',
+      '0': '숫자 50까지 + 간단한 식(7+4 vs 10) 비교 · 기회 1번',
+      '1': '양쪽 식(8+5 vs 15−3) 비교 · 기회 1번',
+    },
+    split: {
+      '-1': '10 이하 가르기·모으기 · 점 힌트 표시 · 보기 3개',
+      '0': '15 이하 가르기·모으기(10 이하만 점 힌트) · 보기 4개',
+      '1': '20 이하 가르기·모으기 · 점 없음 · 보기 5개',
     },
   };
   const modeName = (m, l) => MODE_LABEL[l][m][1];
 
   let TOTAL = getParamN();
   let DIFF = 0;
-  const EFF = () => DIFF;
-  const DIFF_TXT = () => DIFF ? (DIFF > 0 ? ' +' + DIFF : ' ' + DIFF) : '';
+  const DIFF_TXT = () => ' ' + RP.diffLabel(DIFF);
   let level = 'easy', pendingMode = null;
   let state = { mode: 'a', level, round: 0, score: 0, q: null, locked: false, tries: 0, startedAt: 0, review: [], reviewLabels: [], countedEls: [] };
 
+  function updateDiffNote() {
+    const m = pendingMode || state.mode || 'a';
+    const note = $('ps-note');
+    if (note) note.textContent = (DIFF_DESC[m] && DIFF_DESC[m][String(DIFF)]) || '';
+  }
   function openPrestart(m) {
     pendingMode = m; DIFF = loadDiff(GAME_KEY, m); renderDiff();
     const [ico, title, small] = MODE_LABEL[level][m];
     $('ps-ico').textContent = ico; $('ps-title').textContent = title; $('ps-desc').textContent = small;
     $('ps-level').textContent = LEVEL_NAME[level] + ' 놀이';
+    updateDiffNote();
     show('prestart');
   }
 
@@ -298,10 +398,33 @@
     return shuffle([...set]);
   }
 
+  /* 그림 힌트 토글 박스 */
+  const hintWrap = html => `<div class="hint-wrap"><button type="button" class="hint-btn" aria-expanded="false">💡 그림 힌트</button><div class="hint-panel" hidden>${html}</div></div>`;
+  const tenFramesHtml = (a, T) => {
+    const frame = (start) => `<div class="tenframe">${Array.from({length: 10}, (_, i) => {
+      const idx = start + i;
+      return `<i class="${idx < a ? 'on' : 'q'}"></i>`;
+    }).join('')}</div>`;
+    if (T <= 5) return `<div class="tenframe">${Array.from({length: T}, (_, i) => `<i class="${i < a ? 'on' : 'q'}"></i>`).join('')}</div>`;
+    if (T === 10) return frame(0);
+    return `<div class="frames-wrap">${frame(0)}${frame(10)}</div>`;
+  };
+  const fruitBundles = (n, f) => {
+    if (n <= 10) {
+      return `<div class="group">${Array.from({length: n}, (_, i) => `<i style="animation-delay:${i * 22}ms">${f}</i>`).join('')}</div>`;
+    }
+    const rows = [];
+    for (let s = 0; s < n; s += 10) {
+      const len = Math.min(10, n - s);
+      rows.push(`<div class="group wide">${Array.from({length: len}, (_, i) => `<i style="animation-delay:${(s + i) * 18}ms">${f}</i>`).join('')}</div>`);
+    }
+    return `<div class="ten-bundles">${rows.join('')}</div>`;
+  };
+
   /* 문제 만들기 */
   function makeQ() {
     const m = state.mode, r = state.round;
-    const nC = Math.max(3, Math.min(5, 3 + (EFF() >= 2 ? 1 : EFF() <= -2 ? -1 : 0)));
+    const nC = DIFF <= -1 ? 3 : DIFF >= 1 ? 5 : 4;
     if (m === 'e') return wordProblem(nC);
     if (m === 'f') return moneyQ(nC);
     if (m === 'clock') return clockQ(nC);
@@ -310,178 +433,446 @@
     const q = { kind: 'expr', ans: 0, choices: null, stage: '', eq: '', ask: '', label: '' };
 
     if (m === 'a') {
-      const op = EFF() <= -2 ? '+' : (r < 3 && EFF() < 2) ? '+' : pick(['+', '-']);
-      const cap = Math.max(4, Math.min(20, (r < 3 ? 6 : 10) + EFF() * 2));
-      let a, b;
-      if (op === '+') { a = rng(1, cap - 1); b = rng(1, cap - a); q.ans = a + b; }
-      else { a = rng(2, cap); b = rng(1, a - 1); q.ans = a - b; }
       const f = pick(FRUITS);
-      const grp = (n, gone = 0) => `<div class="group">${Array.from({length: n}, (_, i) => `<i class="${i >= n - gone ? 'gone' : ''}" style="animation-delay:${i * 35}ms">${f}</i>`).join('')}</div>`;
-      q.stage = (op === '+' ? grp(a) + `<span class="opsign">+</span>` + grp(b) : grp(a, b)) + `<span class="count-tip">그림을 눌러 하나씩 세어 볼 수 있어요 👆</span>`;
-      q.ask = op === '+' ? '모두 몇 개일까요?' : b + '개를 뺐어요. 몇 개 남았을까요?';
-      q.eq = `<span>${a}</span><span class="sign">${op === '+' ? '+' : '−'}</span><span>${b}</span><span class="sign">=</span><span class="box" id="ansbox">?</span>`;
-      q.label = `${a} ${op === '+' ? '+' : '−'} ${b}`;
-      q.choices = numChoices(q.ans, nC, { min: 0, max: 20 });
+      const grp = (n, gone = 0) => {
+        if (n <= 10) return `<div class="group">${Array.from({length: n}, (_, i) => `<i class="${i >= n - gone ? 'gone' : ''}" style="animation-delay:${i * 30}ms">${f}</i>`).join('')}</div>`;
+        return `<div class="group compact">${Array.from({length: n}, (_, i) => `<i class="${i >= n - gone ? 'gone' : ''}" style="animation-delay:${i * 22}ms">${f}</i>`).join('')}</div>`;
+      };
+      if (DIFF <= -1) {
+        // 쉬움: 10 이하, 주로 더하기, 그림 항상 표시
+        const op = (r < 2 || rnd(4) > 0) ? '+' : '-';
+        const cap = r < 3 ? 7 : 10;
+        let a, b;
+        if (op === '+') { a = rng(1, cap - 1); b = rng(1, cap - a); q.ans = a + b; }
+        else { a = rng(3, cap); b = rng(1, a - 1); q.ans = a - b; }
+        q.stage = (op === '+' ? grp(a) + `<span class="opsign">+</span>` + grp(b) : grp(a, b)) + `<span class="count-tip">그림을 눌러 하나씩 세어 볼 수 있어요 👆</span>`;
+        q.ask = op === '+' ? '모두 몇 개일까요?' : b + '개를 뺐어요. 몇 개 남았을까요?';
+        q.eq = `<span>${a}</span><span class="sign">${op === '+' ? '+' : '−'}</span><span>${b}</span><span class="sign">=</span><span class="box" id="ansbox">?</span>`;
+        q.label = `${a} ${op === '+' ? '+' : '−'} ${b}`;
+        q.choices = numChoices(q.ans, nC, { min: 0, max: 12 });
+      } else if (DIFF === 0) {
+        // 보통: 15 이하, Q1부터 +/- 섞음, 첫 3문제 그림 표시 / 이후 토글 힌트
+        const op = pick(['+', '-']);
+        const cap = r < 3 ? 10 : 15;
+        let a, b;
+        if (op === '+') { a = rng(2, cap - 2); b = rng(1, cap - a); q.ans = a + b; }
+        else { a = rng(4, cap); b = rng(1, a - 1); q.ans = a - b; }
+        const visual = (op === '+' ? grp(a) + `<span class="opsign">+</span>` + grp(b) : grp(a, b)) + `<span class="count-tip">그림을 눌러 하나씩 세어 볼 수 있어요 👆</span>`;
+        q.stage = r < 3 ? visual : hintWrap(visual);
+        q.ask = op === '+' ? '모두 몇 개일까요?' : b + '개를 뺐어요. 몇 개 남았을까요?';
+        q.eq = `<span>${a}</span><span class="sign">${op === '+' ? '+' : '−'}</span><span>${b}</span><span class="sign">=</span><span class="box" id="ansbox">?</span>`;
+        q.label = `${a} ${op === '+' ? '+' : '−'} ${b}`;
+        q.choices = numChoices(q.ans, nC, { min: 0, max: 20 });
+      } else {
+        // 도전: 20 이하 받아올림/받아내림 + 가끔 빈칸 (a + ? = c), 그림 힌트 없음
+        if (r % 3 === 2) {
+          const c = rng(11, 20);
+          const a = rng(Math.max(2, c - 9), Math.min(9, c - 2));
+          q.ans = c - a;
+          q.ask = '빈칸에 들어갈 수는 얼마일까요?';
+          q.eq = `<span>${a}</span><span class="sign">+</span><span class="box" id="ansbox">?</span><span class="sign">=</span><span>${c}</span>`;
+          q.label = `${a} + ? = ${c}`;
+          q.choices = numChoices(q.ans, nC, { min: 1, max: 18 });
+        } else {
+          const op = pick(['+', '-']);
+          let a, b;
+          if (op === '+') {
+            a = rng(4, 9);
+            b = rng(Math.max(2, 11 - a), Math.min(9, 20 - a));
+            q.ans = a + b;
+          } else {
+            a = rng(11, 19);
+            b = rng(a - 9, Math.min(9, a - 2));
+            q.ans = a - b;
+          }
+          q.ask = op === '+' ? '10을 넘어 더하면 얼마일까요?' : '빼면 몇 개 남을까요?';
+          q.eq = `<span>${a}</span><span class="sign">${op === '+' ? '+' : '−'}</span><span>${b}</span><span class="sign">=</span><span class="box" id="ansbox">?</span>`;
+          q.label = `${a} ${op === '+' ? '+' : '−'} ${b}`;
+          q.choices = numChoices(q.ans, nC, { min: 0, max: 20 });
+        }
+        q.stage = '';
+      }
     } else if (m === 'b') {
-      const hi = Math.max(5, Math.min(30, 20 + EFF() * 3));
-      const n = r < 3 ? rng(3, Math.min(9, hi)) : rng(Math.min(10, hi - 2), hi);
+      const n = DIFF <= -1
+        ? (r < 3 ? rng(3, 8) : rng(5, 12))
+        : DIFF >= 1
+          ? rng(15, 40)
+          : (r < 3 ? rng(8, 15) : rng(12, 25));
       const f = pick(FRUITS);
       q.ans = n;
-      q.stage = `<div class="group ${n > 10 ? 'wide' : ''}">${Array.from({length: n}, (_, i) => `<i style="animation-delay:${i * 25}ms">${f}</i>`).join('')}</div><span class="count-tip">그림을 눌러 1, 2, 3… 세어 봐요 👆</span>`;
+      q.stage = fruitBundles(n, f) + `<span class="count-tip">${n > 10 ? '한 줄에 10개씩! 그림을 눌러 세어 봐요 👆' : '그림을 눌러 1, 2, 3… 세어 봐요 👆'}</span>`;
       q.ask = '모두 몇 개인지 세어 보세요';
       q.eq = `<span class="box" id="ansbox">?</span><span style="font-size:.6em">개</span>`;
       q.label = f + ' ' + n + '개';
-      q.choices = numChoices(n, nC, { min: 1, max: 30 });
+      q.choices = numChoices(n, nC, { min: 1, max: 45 });
     } else if (m === 'c') {
-      const T = EFF() <= -2 ? 5 : EFF() >= 2 ? 20 : 10;
-      const a = rng(1, T - 1); q.ans = T - a;
-      q.stage = `<div class="tenframe">${Array.from({length: T}, (_, i) => `<i class="${i < a ? 'on' : 'q'}"></i>`).join('')}</div>`;
-      q.ask = T + '을 만들려면 몇 개가 더 있어야 할까요?';
-      q.eq = `<span>${a}</span><span class="sign">+</span><span class="box" id="ansbox">?</span><span class="sign">=</span><span>${T}</span>`;
-      q.label = `${a} + ? = ${T}`;
-      q.choices = numChoices(q.ans, nC, { min: 1, max: T - 1 });
+      if (DIFF <= -1) {
+        const T = r < 4 ? 5 : 10;
+        const a = rng(1, T - 1); q.ans = T - a;
+        q.stage = tenFramesHtml(a, T);
+        q.ask = T + '을 만들려면 몇 개가 더 있어야 할까요?';
+        q.eq = `<span>${a}</span><span class="sign">+</span><span class="box" id="ansbox">?</span><span class="sign">=</span><span>${T}</span>`;
+        q.label = `${a} + ? = ${T}`;
+        q.choices = numChoices(q.ans, nC, { min: 1, max: T - 1 });
+      } else if (DIFF === 0) {
+        const hideStart = TOTAL >= 6 ? TOTAL - 5 : Math.ceil(TOTAL / 2);
+        const isLate = r >= hideStart;
+        const T = isLate ? ((r - hideStart) % 2 === 0 ? 20 : 10) : 10;
+        const a = T === 20 ? rng(3, 17) : rng(1, 9);
+        q.ans = T - a;
+        const frames = tenFramesHtml(a, T);
+        q.stage = isLate ? hintWrap(frames) : frames;
+        q.ask = T + '을 만들려면 몇 개가 더 있어야 할까요?';
+        q.eq = `<span>${a}</span><span class="sign">+</span><span class="box" id="ansbox">?</span><span class="sign">=</span><span>${T}</span>`;
+        q.label = `${a} + ? = ${T}`;
+        q.choices = numChoices(q.ans, nC, { min: 1, max: T - 1 });
+      } else {
+        const T = 20;
+        const b = rng(2, 18); q.ans = T - b;
+        const missFirst = r % 2 === 1;
+        q.stage = '';
+        q.ask = '20을 만들려면 빈칸에 어떤 수가 들어갈까요?';
+        if (missFirst) {
+          q.eq = `<span class="box" id="ansbox">?</span><span class="sign">+</span><span>${b}</span><span class="sign">=</span><span>20</span>`;
+          q.label = `? + ${b} = 20`;
+        } else {
+          q.eq = `<span>${b}</span><span class="sign">+</span><span class="box" id="ansbox">?</span><span class="sign">=</span><span>20</span>`;
+          q.label = `${b} + ? = 20`;
+        }
+        q.choices = numChoices(q.ans, nC, { min: 1, max: 19 });
+      }
     } else {
-      let seq;
-      if (EFF() >= 2 && r % 2) { const s = rng(5, 30); seq = [0,1,2,3,4].map(i => s - i); }
-      else if (EFF() >= 3 && r % 3 === 0) { const s = 2 * rng(1, 8); seq = [0,1,2,3,4].map(i => s + 2 * i); }
-      else { const start = r < 4 ? rng(1, Math.max(2, 6 + EFF() * 2)) : rng(1, Math.max(6, 26 + EFF() * 4)); seq = [0,1,2,3,4].map(i => start + i); }
+      // d: 빠진 수 찾기
+      let seq, step = 1;
+      if (DIFF <= -1) {
+        step = 1;
+        const start = rng(1, 15);
+        seq = [0, 1, 2, 3, 4].map(i => start + i);
+      } else if (DIFF === 0) {
+        const pat = r % 3;
+        if (pat === 0) { step = 1; const s = rng(1, 35); seq = [0, 1, 2, 3, 4].map(i => s + i); }
+        else if (pat === 1) { step = -1; const s = rng(6, 40); seq = [0, 1, 2, 3, 4].map(i => s - i); }
+        else { step = 2; const s = rng(2, 31); seq = [0, 1, 2, 3, 4].map(i => s + 2 * i); }
+      } else {
+        const abs = pick([2, 5, 10]);
+        step = abs * pick([1, -1]);
+        if (abs === 2) {
+          const minS = step > 0 ? 2 : 10, maxS = step > 0 ? 90 : 98;
+          const s = rng(minS, maxS);
+          seq = [0, 1, 2, 3, 4].map(i => s + step * i);
+        } else if (abs === 5) {
+          const lo = step > 0 ? 1 : 5, hi = step > 0 ? 15 : 20;
+          const s = rng(lo, hi) * 5;
+          seq = [0, 1, 2, 3, 4].map(i => s + step * i);
+        } else {
+          const lo = step > 0 ? 1 : 5, hi = step > 0 ? 6 : 10;
+          const s = rng(lo, hi) * 10;
+          seq = [0, 1, 2, 3, 4].map(i => s + step * i);
+        }
+      }
       const bi = rng(1, 4); q.ans = seq[bi];
+      const absStep = Math.abs(step);
       q.kind = 'seq';
-      q.ask = seq[1] < seq[0] ? '거꾸로 세어요. 빈칸에 들어갈 수는?' : seq[1] - seq[0] === 2 ? '2씩 뛰어 세어요. 빈칸에 들어갈 수는?' : '순서대로 세어요. 빈칸에 들어갈 수는?';
+      q.ask = step === 1 ? '순서대로 세어요. 빈칸에 들어갈 수는?'
+        : step === -1 ? '거꾸로 세어요. 빈칸에 들어갈 수는?'
+        : step > 0 ? `${absStep}씩 뛰어 세어요. 빈칸에 들어갈 수는?`
+        : `${absStep}씩 거꾸로 세어요. 빈칸에 들어갈 수는?`;
       q.eq = seq.map((v, i) => i === bi ? `<span class="box" id="ansbox">?</span>` : `<span class="cell">${v}</span>`).join('');
       q.label = seq.map((v, i) => i === bi ? '?' : v).join(', ');
-      q.choices = numChoices(q.ans, nC, { min: 1, max: 40 });
+      q.choices = numChoices(q.ans, nC, {
+        min: 1, max: DIFF >= 1 ? 100 : DIFF === 0 ? 40 : 20,
+        extra: [q.ans + absStep, q.ans - absStep, q.ans + 2 * absStep, q.ans - 2 * absStep, q.ans + 1, q.ans - 1],
+      });
     }
     return q;
   }
 
-  /* 문장제 (조사 교정 + 음식/물건 동사 분리 + 음성 듣기) */
+  /* 문장제 (조사 교정 + 음식/물건 동사 분리 + 음성 듣기 + 2단계) */
   const NAMES = ['지우','하늘','민준','서연','도윤','유나','하준','수아'];
   const ITEMS = [
     ['사탕','🍬',true], ['사과','🍎',true], ['딸기','🍓',true], ['쿠키','🍪',true], ['귤','🍊',true],
     ['구슬','🔮',false], ['스티커','⭐',false], ['풍선','🎈',false], ['연필','✏️',false], ['블록','🧱',false], ['조개','🐚',false]
   ];
-  const emojiRow = (e, n, gone = 0) => n > 0 && n <= 12 ? `<div class="group">${Array.from({length: n}, (_, i) => `<i class="${i >= n - gone ? 'gone' : ''}">${e}</i>`).join('')}</div>` : '';
+  const emojiRow = (e, n, gone = 0) => {
+    if (n <= 0 || n > 20) return '';
+    return `<div class="group ${n > 10 ? 'compact' : ''}">${Array.from({length: n}, (_, i) => `<i class="${i >= n - gone ? 'gone' : ''}">${e}</i>`).join('')}</div>`;
+  };
 
   function wordProblem(nC) {
     const q = { kind: 'story', ans: 0, choices: null, stage: '', eq: '', ask: '이야기를 듣고 답을 구해요', label: '', sayText: '' };
-    const nm = pick(NAMES), [it, ie, edible] = pick(ITEMS);
+    const nm = pick(NAMES);
+    const nm2 = pick(NAMES.filter(x => x !== nm));
+    const [it, ie, edible] = pick(ITEMS);
     const N = josa(nm, '이', '가');
+    const N_EUN = josa(nm, '은', '는');
+    const NM2_DO = josa(nm2, '이도', '도');
+    const NM2_TO = josa(nm2, '이에게', '에게');
+    const IT_EUL = josa(it, '을', '를');
     const IT_EUN = josa(it, '은', '는');
-    let text = '', hint = '';
-    const isAdd = rnd(2) === 0 || EFF() <= -2;
-    if (isAdd) {
-      const a = rng(1, 6), b = rng(1, 9 - a); q.ans = a + b;
-      text = `${N} ${it} ${a}개를 가지고 있었어요. ${b}개를 더 받았어요. ${IT_EUN} 모두 몇 개일까요?`;
-      hint = emojiRow(ie, a) + `<span class="opsign">+</span>` + emojiRow(ie, b);
-      q.label = `${a} + ${b}`;
+    const IT_IGA = josa(it, '이', '가');
+    let text = '', hint = '', hintMode = 'show';
+
+    if (DIFF <= -1) {
+      // 쉬움: 10 이하, 그림 힌트 항상 표시
+      const isAdd = rnd(3) !== 0;
+      if (isAdd) {
+        const a = rng(1, 6), b = rng(1, 10 - a); q.ans = a + b;
+        text = `${N} ${it} ${a}개를 가지고 있었어요. ${b}개를 더 받았어요. ${IT_EUN} 모두 몇 개일까요?`;
+        hint = emojiRow(ie, a) + `<span class="opsign">+</span>` + emojiRow(ie, b);
+        q.label = `${a} + ${b}`;
+      } else {
+        const a = rng(3, 10), b = rng(1, a - 1); q.ans = a - b;
+        const verb = edible ? '먹었어요' : `${NM2_TO} 주었어요`;
+        text = `${it} ${a}개 중에서 ${b}개를 ${verb}. 남은 ${IT_EUN} 몇 개일까요?`;
+        hint = emojiRow(ie, a, b);
+        q.label = `${a} − ${b}`;
+      }
+      hintMode = 'show';
+    } else if (DIFF === 0) {
+      // 보통: 18 이하, 자연스러운 다양한 이야기 + 토글 그림 힌트
+      const isAdd = rnd(2) === 0;
+      if (isAdd) {
+        const a = rng(3, 11), b = rng(2, 18 - a); q.ans = a + b;
+        const t = rng(0, 2);
+        if (t === 0) text = `${N} 바구니에 ${it} ${a}개를 담았어요. ${NM2_DO} ${b}개를 더 담았어요. ${IT_EUN} 모두 몇 개일까요?`;
+        else if (t === 1) text = `책상 위에 ${IT_IGA} ${a}개 있었어요. 조금 뒤에 ${b}개를 더 놓았어요. 지금 ${IT_EUN} 모두 몇 개일까요?`;
+        else text = `${N_EUN} ${IT_EUL} ${a}개 모았어요. 생일 선물로 ${b}개를 더 받았어요. ${IT_EUN} 모두 몇 개일까요?`;
+        hint = emojiRow(ie, a) + `<span class="opsign">+</span>` + emojiRow(ie, b);
+        q.label = `${a} + ${b}`;
+      } else {
+        const a = rng(7, 18), b = rng(2, a - 2); q.ans = a - b;
+        const verb = edible ? '맛있게 먹었어요' : `${NM2_TO} 나누어 주었어요`;
+        const t = rng(0, 1);
+        if (t === 0) text = `${N} 가지고 있던 ${it} ${a}개 중에서 ${b}개를 ${verb}. 남은 ${IT_EUN} 몇 개일까요?`;
+        else text = `상자에 ${IT_IGA} ${a}개 있었어요. 그중 ${b}개를 ${edible ? '꺼내 먹었어요' : '꺼내 썼어요'}. 상자 안에 몇 개 남았을까요?`;
+        hint = emojiRow(ie, a, b);
+        q.label = `${a} − ${b}`;
+      }
+      hintMode = 'toggle';
     } else {
-      const a = rng(3, 10), b = rng(1, a - 1); q.ans = a - b;
-      const verb = edible ? '먹었어요' : '친구에게 주었어요';
-      text = `${it} ${a}개 중에서 ${b}개를 ${verb}. 남은 ${IT_EUN} 몇 개일까요?`;
-      hint = emojiRow(ie, a, b);
-      q.label = `${a} − ${b}`;
+      // 도전: 30 이하 2단계 이야기 (a + b − c)
+      const a = rng(5, 16), b = rng(3, Math.min(12, 30 - a));
+      const sum = a + b;
+      const c = rng(2, Math.min(12, sum - 2));
+      q.ans = sum - c;
+      const verb = edible ? '먹었어요' : `${NM2_TO} 주었어요`;
+      const t = rng(0, 1);
+      if (t === 0) {
+        text = `${N} ${IT_EUL} ${a}개 가지고 있었어요. ${b}개를 더 받은 뒤, ${c}개를 ${verb}. 지금 남은 ${IT_EUN} 몇 개일까요?`;
+        q.label = `${a} + ${b} − ${c}`;
+      } else {
+        const x = rng(10, 24), y = rng(2, x - 4), z = rng(2, 30 - (x - y));
+        q.ans = x - y + z;
+        const v2 = edible ? '먹고' : `${NM2_TO} 주고`;
+        text = `${IT_IGA} ${x}개 있었어요. ${y}개를 ${v2}, 다시 ${z}개를 더 받았어요. 이제 ${IT_EUN} 모두 몇 개일까요?`;
+        q.label = `${x} − ${y} + ${z}`;
+      }
+      hintMode = 'none';
     }
     q.sayText = text;
-    q.stage = `<div class="story-wrap"><div class="story">${text}</div><button type="button" class="speak" id="story-speak">🔊 문제 읽어 줘</button>` +
-      (hint && EFF() < 2 ? `<div class="stage-hint">${hint}</div>` : '') + `</div>`;
+    const hintHtml = hint && hintMode === 'show'
+      ? `<div class="stage-hint">${hint}</div>`
+      : hint && hintMode === 'toggle'
+        ? hintWrap(`<div class="stage-hint">${hint}</div>`)
+        : '';
+    q.stage = `<div class="story-wrap"><div class="story">${text}</div><button type="button" class="speak" id="story-speak">🔊 문제 읽어 줘</button>${hintHtml}</div>`;
     q.eq = `<span class="box" id="ansbox">?</span><span style="font-size:.6em">개</span>`;
-    q.choices = numChoices(q.ans, nC, { min: 0, max: 30 });
+    q.choices = numChoices(q.ans, nC, { min: 0, max: DIFF >= 1 ? 35 : 22 });
     return q;
   }
 
-  /* 돈 세기 (10원 단위 오답) */
+  /* 돈 세기 (100/50/10/500원, 10원 단위 오답) */
   const COIN = v => `<span class="coin c${v}">${v}</span>`;
   function moneyQ(nC) {
     const q = { kind: 'money', ans: 0, choices: null, stage: '', eq: '', ask: '모두 얼마일까요?', label: '' };
-    const counts = EFF() <= -2 ? { 100: rng(1, 5) } : EFF() >= 2 ? { 100: rng(0, 5), 50: rng(0, 1), 10: rng(0, 5) } : { 100: rng(1, 5), 10: rng(0, 5) };
-    let total = 0; const parts = [];
-    for (const v of [100, 50, 10]) { const n = counts[v] || 0; total += v * n; for (let i = 0; i < n; i++) parts.push(COIN(v)); }
+    let counts = {};
+    let total = 0;
+    if (DIFF <= -1) {
+      counts = { 100: rng(1, 4), 10: rng(1, 5) };
+    } else if (DIFF === 0) {
+      // 100원 + 50원 + 10원 (최대 650원)
+      let guard = 0;
+      do {
+        counts = { 100: rng(1, 5), 50: rng(0, 2), 10: rng(0, 5) };
+        if (counts[50] === 0 && counts[10] === 0) counts[50] = 1;
+        total = counts[100] * 100 + counts[50] * 50 + counts[10] * 10;
+      } while ((total > 650 || total < 110) && guard++ < 40);
+    } else {
+      // 500원 + 100원 + 50원 + 10원 (최대 1,000원)
+      let guard = 0;
+      do {
+        counts = { 500: rng(0, 1), 100: rng(0, 4), 50: rng(0, 2), 10: rng(0, 5) };
+        if (guard > 15 || counts[500] === 0) counts[500] = rnd(3) === 0 ? 0 : 1;
+        total = counts[500] * 500 + counts[100] * 100 + counts[50] * 50 + counts[10] * 10;
+      } while ((total > 1000 || total < 150) && guard++ < 50);
+    }
+    total = 0;
+    const parts = [];
+    for (const v of [500, 100, 50, 10]) {
+      const n = counts[v] || 0;
+      total += v * n;
+      for (let i = 0; i < n; i++) parts.push(COIN(v));
+    }
     if (total === 0) { counts[100] = 1; total = 100; parts.push(COIN(100)); }
     q.ans = total;
     q.stage = `<div class="money">${parts.join('')}</div>`;
-    q.label = Object.entries(counts).filter(([, n]) => n).map(([v, n]) => v + '원×' + n).join(' ');
+    q.label = [500, 100, 50, 10].filter(v => counts[v]).map(v => v + '원×' + counts[v]).join(' ');
     q.eq = `<span class="box" id="ansbox">?</span><span style="font-size:.6em">원</span>`;
-    q.choices = numChoices(q.ans, nC, { min: 10, max: 1000, step: 10, extra: [q.ans + 10, q.ans - 10, q.ans + 20, q.ans - 20, q.ans + 50, q.ans - 50, q.ans + 100, q.ans - 100] });
+    q.choices = numChoices(q.ans, nC, {
+      min: 10, max: DIFF >= 1 ? 1000 : DIFF === 0 ? 650 : 500, step: 10,
+      extra: [q.ans + 10, q.ans - 10, q.ans + 20, q.ans - 20, q.ans + 50, q.ans - 50, q.ans + 100, q.ans - 100],
+    });
     return q;
   }
 
-  /* 신규 1: 시계 보기 (SVG 아날로그 시계) */
+  /* 시계 보기 (60분 눈금 SVG + 깔끔한 바늘 + 범례) */
   function fmtTime(h, m) { return m === 0 ? `${h}시` : `${h}시 ${m}분`; }
   function clockSVG(h, m) {
     const minAng = m * 6;
     const hrAng = ((h % 12) + m / 60) * 30;
     let ticks = '', nums = '';
+    for (let i = 0; i < 60; i++) {
+      const a = (i * 6 - 90) * Math.PI / 180;
+      if (i % 5 === 0) {
+        const x1 = 100 + Math.cos(a) * 80, y1 = 100 + Math.sin(a) * 80;
+        const x2 = 100 + Math.cos(a) * 88, y2 = 100 + Math.sin(a) * 88;
+        ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#D687A8" stroke-width="3.2" stroke-linecap="round"/>`;
+      } else {
+        const dx = 100 + Math.cos(a) * 85, dy = 100 + Math.sin(a) * 85;
+        ticks += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="1.4" fill="#E3B9CC"/>`;
+      }
+    }
     for (let i = 1; i <= 12; i++) {
       const a = (i * 30 - 90) * Math.PI / 180;
-      const x1 = 100 + Math.cos(a) * 82, y1 = 100 + Math.sin(a) * 82;
-      const x2 = 100 + Math.cos(a) * 88, y2 = 100 + Math.sin(a) * 88;
-      ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#E8B8CE" stroke-width="3" stroke-linecap="round"/>`;
-      const tx = 100 + Math.cos(a) * 69, ty = 100 + Math.sin(a) * 69 + 6;
-      nums += `<text x="${tx}" y="${ty}" text-anchor="middle" font-family="Jua, sans-serif" font-size="18" fill="#5B2A4E">${i}</text>`;
+      const tx = 100 + Math.cos(a) * 67, ty = 100 + Math.sin(a) * 67 + 6;
+      nums += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-family="Jua, sans-serif" font-size="18" fill="#5B2A4E">${i}</text>`;
     }
     return `<svg class="clock-svg" viewBox="0 0 200 200" aria-label="시계">
-      <circle cx="100" cy="100" r="93" fill="#fff" stroke="#FF5FA2" stroke-width="7"/>
-      <circle cx="100" cy="100" r="89" fill="#FFF8FB"/>
+      <circle cx="100" cy="100" r="95" fill="#FF5FA2"/>
+      <circle cx="100" cy="100" r="90" fill="#FFF8FB"/>
+      <circle cx="100" cy="100" r="88" fill="#FFFFFF" stroke="#FFE0EC" stroke-width="1.5"/>
       ${ticks}${nums}
-      <line x1="100" y1="100" x2="100" y2="54" stroke="#E8408A" stroke-width="8" stroke-linecap="round" transform="rotate(${hrAng} 100 100)"/>
-      <line x1="100" y1="100" x2="100" y2="30" stroke="#5DADE2" stroke-width="5.5" stroke-linecap="round" transform="rotate(${minAng} 100 100)"/>
-      <circle cx="100" cy="100" r="7" fill="#5B2A4E"/>
+      <g transform="rotate(${hrAng} 100 100)">
+        <line x1="100" y1="108" x2="100" y2="54" stroke="#E8408A" stroke-width="8.5" stroke-linecap="round"/>
+        <line x1="100" y1="100" x2="100" y2="56" stroke="#FF85B3" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      </g>
+      <g transform="rotate(${minAng} 100 100)">
+        <line x1="100" y1="112" x2="100" y2="27" stroke="#3B9EDB" stroke-width="5.5" stroke-linecap="round"/>
+        <line x1="100" y1="100" x2="100" y2="30" stroke="#A7DCFF" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+      </g>
+      <circle cx="100" cy="100" r="7.5" fill="#5B2A4E"/>
+      <circle cx="100" cy="100" r="3" fill="#FFFFFF"/>
     </svg>`;
   }
   function clockQ(nC) {
     const h = rng(1, 12);
     let m = 0;
-    if (EFF() === 1) m = pick([0, 30]);
-    else if (EFF() >= 2) m = pick([0, 15, 30, 45, ...(EFF() >= 3 ? [5, 10, 20, 25, 40, 50, 55] : [])]);
+    if (DIFF <= -1) m = 0;
+    else if (DIFF === 0) m = pick([0, 30]);
+    else m = pick([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
     const ans = fmtTime(h, m);
     const set = new Set([ans]);
     const nextH = (x, d) => ((x - 1 + d + 12) % 12) + 1;
     const cands = [
-      fmtTime(nextH(h, 1), m), fmtTime(nextH(h, -1), m),
-      fmtTime(nextH(h, 2), m), fmtTime(h, m === 0 ? 30 : 0),
-      fmtTime(nextH(h, 1), m === 0 ? 30 : 0), fmtTime(h, (m + 15) % 60),
+      fmtTime(nextH(h, 1), m),
+      fmtTime(nextH(h, -1), m),
+      fmtTime(nextH(h, 2), m),
+      fmtTime(nextH(h, -2), m),
+      fmtTime(h, m === 0 ? 30 : 0),
+      fmtTime(nextH(h, 1), m === 0 ? 30 : 0),
+      fmtTime(nextH(h, -1), m === 0 ? 30 : 0),
+      fmtTime(h, (m + 15) % 60),
+      fmtTime(h, (m + 45) % 60),
+      fmtTime(h, (m + 5) % 60),
+      fmtTime(h, (m + 55) % 60),
     ];
     for (const c of shuffle(cands)) { if (set.size >= nC) break; set.add(c); }
+    let guard = 0;
+    while (set.size < nC && guard++ < 30) {
+      const rm = DIFF >= 1 ? pick([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]) : DIFF === 0 ? pick([0, 30]) : 0;
+      set.add(fmtTime(rng(1, 12), rm));
+    }
+    const legend = DIFF <= 0
+      ? `<div class="clock-legend"><span><i class="dot-h"></i>짧은바늘=시</span><span>·</span><span><i class="dot-m"></i>긴바늘=분</span></div>`
+      : '';
     return {
       kind: 'clock', ans: 0, ansText: ans,
       ask: '지금 몇 시일까요?',
-      stage: clockSVG(h, m),
+      stage: `<div class="clock-wrap">${clockSVG(h, m)}${legend}</div>`,
       eq: `<span class="box" id="ansbox">?</span>`,
       choices: shuffle([...set]),
       label: ans,
     };
   }
 
-  /* 신규 2: 악어 입 크기 비교 (<, =, >) */
-  function cmpQ() {
-    const mode = EFF() >= 2 ? 'expr' : EFF() <= -1 ? 'dots' : pick(['dots', 'num']);
-    let lVal, rVal, lHtml, rHtml, lbl;
-    if (mode === 'dots') {
-      const cap = EFF() <= -2 ? 7 : 10;
-      lVal = rng(1, cap); rVal = rnd(5) === 0 ? lVal : rng(1, cap);
-      const f = pick(FRUITS);
-      lHtml = `<div class="dots">${f.repeat(lVal)}</div>`;
-      rHtml = `<div class="dots">${f.repeat(rVal)}</div>`;
-      lbl = `${lVal} ? ${rVal}`;
-    } else if (mode === 'num') {
-      const cap = 20 + Math.max(0, EFF()) * 10;
-      lVal = rng(1, cap); rVal = rnd(5) === 0 ? lVal : rng(1, cap);
-      lHtml = `<div class="num">${lVal}</div>`;
-      rHtml = `<div class="num">${rVal}</div>`;
-      lbl = `${lVal} ? ${rVal}`;
+  /* 악어 입 크기 비교 (<, =, >) */
+  function makeSmallExpr() {
+    if (rnd(2) === 0) {
+      const a = rng(2, 9), b = rng(2, 9);
+      return { val: a + b, txt: `${a}+${b}` };
     } else {
-      const a1 = rng(1, 9), b1 = rng(1, 9), a2 = rng(1, 9), b2 = rng(1, 9);
-      lVal = a1 + b1; rVal = a2 + b2;
-      lHtml = `<div class="num" style="font-size:clamp(24px,6vw,36px)">${a1}+${b1}</div>`;
-      rHtml = `<div class="num" style="font-size:clamp(24px,6vw,36px)">${a2}+${b2}</div>`;
-      lbl = `${a1}+${b1} ? ${a2}+${b2}`;
+      const a = rng(7, 18), b = rng(2, Math.min(9, a - 2));
+      return { val: a - b, txt: `${a}−${b}` };
+    }
+  }
+  function cmpQ() {
+    let lVal, rVal, lHtml, rHtml, lbl;
+    if (DIFF <= -1) {
+      const sub = pick(['dots', 'num']);
+      if (sub === 'dots') {
+        const cap = 10;
+        lVal = rng(1, cap); rVal = rnd(5) === 0 ? lVal : rng(1, cap);
+        const f = pick(FRUITS);
+        lHtml = `<div class="dots">${f.repeat(lVal)}</div>`;
+        rHtml = `<div class="dots">${f.repeat(rVal)}</div>`;
+      } else {
+        lVal = rng(1, 15); rVal = rnd(5) === 0 ? lVal : rng(1, 15);
+        lHtml = `<div class="num">${lVal}</div>`;
+        rHtml = `<div class="num">${rVal}</div>`;
+      }
+      lbl = `${lVal} ? ${rVal}`;
+    } else if (DIFF === 0) {
+      // 보통: 50 이하 숫자 + 한쪽 간단한 식 (7+4 vs 10)
+      if (state.round % 2 === 0) {
+        lVal = rng(10, 50); rVal = rnd(5) === 0 ? lVal : rng(10, 50);
+        lHtml = `<div class="num">${lVal}</div>`;
+        rHtml = `<div class="num">${rVal}</div>`;
+        lbl = `${lVal} ? ${rVal}`;
+      } else {
+        const ex = makeSmallExpr();
+        const other = rnd(4) === 0 ? ex.val : Math.max(1, ex.val + pick([-3, -2, -1, 1, 2, 3]));
+        const exprLeft = rnd(2) === 0;
+        if (exprLeft) {
+          lVal = ex.val; rVal = other;
+          lHtml = `<div class="num expr">${ex.txt}</div>`;
+          rHtml = `<div class="num">${other}</div>`;
+          lbl = `${ex.txt} ? ${other}`;
+        } else {
+          lVal = other; rVal = ex.val;
+          lHtml = `<div class="num">${other}</div>`;
+          rHtml = `<div class="num expr">${ex.txt}</div>`;
+          lbl = `${other} ? ${ex.txt}`;
+        }
+      }
+    } else {
+      // 도전: 양쪽 식 (8+5 vs 15−3)
+      const L = makeSmallExpr();
+      let R = makeSmallExpr();
+      let guard = 0;
+      if (rnd(4) === 0) {
+        while (R.val !== L.val && guard++ < 25) R = makeSmallExpr();
+      }
+      lVal = L.val; rVal = R.val;
+      lHtml = `<div class="num expr">${L.txt}</div>`;
+      rHtml = `<div class="num expr">${R.txt}</div>`;
+      lbl = `${L.txt} ? ${R.txt}`;
     }
     const ans = lVal > rVal ? '>' : lVal < rVal ? '<' : '=';
+    const tip = DIFF >= 0 ? `<div class="cmp-tip">${DIFF >= 1 ? '기회는 1번! 양쪽 식을 먼저 계산해요' : '기회는 1번! 천천히 비교해요'}</div>` : '';
     return {
       kind: 'cmp', ans: 0, ansText: ans,
       ask: '악어가 더 큰 쪽을 먹어요! 알맞은 기호를 골라요',
-      stage: `<div class="cmp-row"><div class="cmp-box">${lHtml}</div><div class="cmp-gator">🐊</div><div class="cmp-box">${rHtml}</div></div>`,
+      stage: `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%"><div class="cmp-row"><div class="cmp-box">${lHtml}</div><div class="cmp-gator">🐊</div><div class="cmp-box">${rHtml}</div></div>${tip}</div>`,
       eq: `<span class="box" id="ansbox">?</span>`,
       choices: ['>', '=', '<'],
       choiceSub: { '>': '왼쪽이 커요', '=': '같아요', '<': '오른쪽이 커요' },
@@ -489,16 +880,17 @@
     };
   }
 
-  /* 신규 3: 가르기 모으기 (수 분해 도식) */
+  /* 가르기 모으기 (수 분해 도식) */
   function splitQ(nC) {
-    const hi = EFF() <= -2 ? 5 : EFF() >= 2 ? 20 : 10;
-    const total = rng(Math.min(3, hi), hi);
+    const hi = DIFF <= -1 ? 10 : DIFF >= 1 ? 20 : 15;
+    const lo = DIFF >= 1 ? 11 : DIFF === 0 ? 5 : 3;
+    const total = rng(lo, hi);
     const left = rng(1, total - 1);
     const right = total - left;
     const blankPos = pick(['left', 'right', 'top']);
     const ans = blankPos === 'top' ? total : blankPos === 'left' ? left : right;
-    const showDots = EFF() <= 0 && total <= 10;
-    const dots = n => showDots ? `<span class="bdots">${'●'.repeat(n)}</span>` : '';
+    const showDots = DIFF <= -1 ? true : (DIFF === 0 && total <= 10);
+    const dots = n => showDots && n <= 10 ? `<span class="bdots">${'●'.repeat(n)}</span>` : '';
     const node = (cls, val, isQ) => `<div class="bond-node ${cls} ${isQ ? 'q' : ''}">${isQ ? '<span id="ansbox">?</span>' : val + dots(val)}</div>`;
     return {
       kind: 'split', ans,
@@ -579,7 +971,10 @@
       sndBad();
       if (box) { box.classList.remove('no'); void box.offsetWidth; box.classList.add('no'); }
       document.querySelectorAll('.choice').forEach(b => { if (b.dataset.v === String(v)) { b.classList.add('wrong'); b.disabled = true; } });
-      if (state.tries >= (EFF() <= -1 ? 3 : EFF() >= 2 ? 1 : 2)) {
+      const maxTries = state.mode === 'cmp'
+        ? (DIFF <= -1 ? 2 : 1)
+        : (DIFF <= -1 ? 3 : DIFF >= 1 ? 1 : 2);
+      if (state.tries >= maxTries) {
         state.locked = true;
         state.review[state.round] = false;
         const a = q.ansText != null ? q.ansText : q.ans;
@@ -624,7 +1019,7 @@
     else if (g === 'great') { $('result-emoji').textContent = '🌈'; $('result-title').textContent = '정말 잘했어요!'; $('result-msg').textContent = '틀린 문제를 다시 한번 풀어 보면 더 좋아요.'; }
     else { $('result-emoji').textContent = '🌸'; $('result-title').textContent = '열심히 했어요!'; $('result-msg').textContent = '천천히 다시 해 보면 별을 더 모을 수 있어요.'; }
     const missed = state.reviewLabels.filter(x => x.ok === false);
-    $('review').innerHTML = missed.length ? '<span style="background:none;border:0;font-family:var(--body);color:var(--plum-soft)">다시 볼 문제</span>' + missed.map(x => `<span>${x.label} = ${x.ans}</span>`).join('') : '';
+    $('review').innerHTML = missed.length ? '<span style="background:none;border:0;font-family:var(--body);color:var(--plum-soft)">다시 볼 문제</span>' + missed.map(x => `<span>${escHtml(x.label)} = ${escHtml(x.ans)}</span>`).join('') : '';
     show('result'); sndWin(); confetti(g === 'perfect' ? 160 : 80);
   }
 
@@ -648,6 +1043,7 @@
   }
   function renderDiff() {
     document.querySelectorAll('#diffrow button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.diff === DIFF ? 'true' : 'false'));
+    updateDiffNote();
   }
 
   /* 이벤트 */
@@ -655,6 +1051,19 @@
   document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => openPrestart(b.dataset.mode)));
   $('choices').addEventListener('click', e => { const b = e.target.closest('.choice'); if (b && !b.disabled) judge(b.dataset.v); });
   $('stage').addEventListener('click', e => {
+    const hb = e.target.closest('.hint-btn');
+    if (hb) {
+      const panel = hb.nextElementSibling;
+      if (panel) {
+        const showPanel = panel.hidden;
+        panel.hidden = !showPanel;
+        hb.setAttribute('aria-expanded', showPanel ? 'true' : 'false');
+        hb.textContent = showPanel ? '🙈 힌트 숨기기' : '💡 그림 힌트';
+        sndTap();
+        if (window.rpFit) window.rpFit();
+      }
+      return;
+    }
     const it = e.target.closest('.group i');
     if (!it || it.classList.contains('gone') || state.locked) return;
     const idx = state.countedEls.indexOf(it);

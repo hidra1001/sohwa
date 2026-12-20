@@ -51,6 +51,12 @@
     box-shadow: 0 6px 0 #BFE0F5; white-space: nowrap; font-variant-numeric: tabular-nums;
   }
   .bubble.emoji { font-size: 58px; padding: 10px 22px; border-color: var(--r2); box-shadow: 0 6px 0 #FFD9A8; }
+  #area.danger { border-color: #FF5722 !important; animation: dangerPulse .55s infinite alternate; }
+  @keyframes dangerPulse {
+    from { border-color: #FF8A65; box-shadow: 0 0 0 0 rgba(255, 87, 34, .22), inset 0 0 16px rgba(255, 87, 34, .12); }
+    to   { border-color: #FF3D00; box-shadow: 0 0 0 7px rgba(255, 61, 0, .28), inset 0 0 28px rgba(255, 61, 0, .22); }
+  }
+  .bubble.danger { border-color: #FF5722; box-shadow: 0 6px 0 #FFAB91; }
   .bubble.no { animation: shake .4s; }
   .bubble.pop { animation: popout .35s forwards; }
   .bubble.sink { animation: sink .7s forwards; }
@@ -70,47 +76,72 @@
   .skip:active { box-shadow: 0 2px 0 #5FB25A; }
 
   /* 풍선 */
-  .balloon { position: absolute; left: 0; top: 0; width: 92px; text-align: center; will-change: transform; cursor: pointer; }
+  .balloon { position: absolute; left: 0; top: 0; width: 96px; text-align: center; will-change: transform; cursor: pointer; }
   .balloon .b {
-    width: 84px; height: 96px; margin: 0 auto; border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
-    display: grid; place-items: center; font-size: 44px; line-height: 1; border: 4px solid rgba(255,255,255,.7);
+    width: 88px; height: 100px; margin: 0 auto; border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-size: 40px; line-height: 1; border: 4px solid rgba(255,255,255,.78);
     box-shadow: inset -8px -10px 0 rgba(0,0,0,.08), 0 6px 0 rgba(0,0,0,.08);
   }
   .balloon .s { width: 3px; height: 34px; background: #B0A0A8; margin: -2px auto 0; }
-  .balloon .b .bw { font-family: var(--display); font-size: clamp(16px, 4.4vw, 21px); line-height: 1.15; color: var(--plum); padding: 0 5px; word-break: keep-all; text-align: center; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+  .balloon .b .be { font-size: 32px; line-height: 1; display: block; }
+  .balloon .b .bw { font-family: var(--display); font-size: clamp(15px, 4vw, 20px); line-height: 1.1; color: var(--plum); padding: 0 4px; word-break: keep-all; text-align: center; text-shadow: 0 1px 0 rgba(255,255,255,.8); }
+  .balloon.with-emoji .b .bw { font-size: clamp(13px, 3.2vw, 15px); }
   .balloon.pop { animation: popout .3s forwards; }
+  .balloon.fade { animation: balloonFade .42s forwards; pointer-events: none; }
   .balloon.bad .b { background: #C9A6B8 !important; animation: shake .4s; }
+  @keyframes balloonFade { to { transform: scale(.55) translateY(-18px); opacity: 0; } }
 
   /* 두더지 */
-  .holes { position: absolute; inset: 7% 6% 7%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 10px; }
-  .hole { position: relative; border-radius: 50% / 40%; background: radial-gradient(ellipse at 50% 70%, #8D6E63 0 46%, transparent 47%); overflow: hidden; cursor: pointer; }
-  .hole::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 8%; height: 26%; border-radius: 50%; background: #5D4037; }
+  .holes { position: absolute; inset: 6% 5% 6%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 8px; }
+  .hole { position: relative; border-radius: 50% / 40%; background: radial-gradient(ellipse at 50% 72%, #8D6E63 0 46%, transparent 48%); overflow: hidden; cursor: pointer; }
+  .hole::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 6%; height: 24%; border-radius: 50%; background: #5D4037; z-index: 2; pointer-events: none; }
   .mole {
-    position: absolute; left: 50%; bottom: 22%; transform: translate(-50%, 130%); width: 62%; max-width: 92px; aspect-ratio: 1 / 1.1;
-    background: #A1887F; border-radius: 45% 45% 40% 40%; border: 3px solid #8D6E63;
-    display: grid; place-items: center; transition: transform .18s ease-out; z-index: 1;
+    position: absolute; left: 50%; bottom: 16%; transform: translate(-50%, 125%); width: 78%; max-width: 108px; aspect-ratio: 10 / 11;
+    display: grid; place-items: end center; transition: transform .17s cubic-bezier(.22, 1.35, .45, 1); z-index: 1; pointer-events: none;
   }
-  .mole::before { content: "•ᴥ•"; position: absolute; top: 8%; font-size: 14px; color: #4E342E; }
-  .mole .num { font-family: var(--display); font-size: clamp(22px, 5vw, 30px); color: #3E2723; background: #FFF3E0; border-radius: 12px; padding: 2px 10px; margin-top: 30%; border: 2px solid #D7CCC8; }
-  .hole.up .mole { transform: translate(-50%, 0); }
-  .hole.hit .mole { background: var(--good); border-color: #4DB369; }
-  .hole.hit .mole .num { background: #EAF9EE; }
-  .hole.bad .mole { background: #E57373; animation: shake .4s; }
-  .hole.miss .mole { background: #E9C8D6; }
-  .hit-fx { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); font-size: 36px; pointer-events: none; z-index: 4; animation: fxRise .55s forwards; }
-  @keyframes fxRise { from { opacity: 1; transform: translate(-50%, 0) scale(.8); } to { opacity: 0; transform: translate(-50%, -36px) scale(1.4); } }
+  .mole-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .mole-svg .sign-num { font-family: var(--display); font-size: 28px; fill: #3E2723; text-anchor: middle; dominant-baseline: central; }
+  .mole-svg .eyes-hit, .mole-svg .eyes-bad { display: none; }
+  .hole.up .mole { transform: translate(-50%, 2%); }
+  .hole.hit .mole { transform: translate(-50%, 10%) scale(.96); }
+  .hole.hit .mole-svg .eyes-normal, .hole.hit .mole-svg .mouth-normal { display: none; }
+  .hole.hit .mole-svg .eyes-hit { display: inline; }
+  .hole.hit .mole-svg .sign-bg { fill: #C8F7C5; stroke: #4DB369; }
+  .hole.bad .mole { animation: shake .38s; }
+  .hole.bad .mole-svg .eyes-normal, .hole.bad .mole-svg .mouth-normal { display: none; }
+  .hole.bad .mole-svg .eyes-bad { display: inline; }
+  .hole.bad .mole-svg .sign-bg { fill: #FFCDD2; stroke: #E53935; }
+  .hole.miss .mole-svg .sign-bg { fill: #F3DCE6; stroke: #C9A6B8; }
+  .hole.miss .mole-svg .mole-body { opacity: .82; }
+  .hit-fx { position: absolute; left: 50%; top: 10%; transform: translateX(-50%); font-size: 32px; pointer-events: none; z-index: 5; animation: fxRise .55s forwards; white-space: nowrap; }
+  .plus-fx { position: absolute; left: 66%; top: 22%; font-family: var(--display); font-size: 24px; color: #2E7D32; text-shadow: 0 2px 0 #fff, 0 -1px 0 #fff; pointer-events: none; z-index: 6; animation: plusRise .65s forwards; }
+  @keyframes fxRise { from { opacity: 1; transform: translate(-50%, 0) scale(.85) rotate(-14deg); } 45% { transform: translate(-50%, -14px) scale(1.25) rotate(10deg); } to { opacity: 0; transform: translate(-50%, -34px) scale(1.05) rotate(0deg); } }
+  @keyframes plusRise { from { opacity: 1; transform: translate(-50%, 0) scale(.7); } to { opacity: 0; transform: translate(-50%, -44px) scale(1.3); } }
 
   /* 바구니 받기 */
   .basket {
-    position: absolute; bottom: 12px; left: 50%; width: 92px; height: 56px; margin-left: -46px;
+    position: absolute; bottom: 12px; left: 50%; width: 96px; height: 58px; margin-left: -48px;
     background: #FFF3C4; border: 4px solid #D9902E; border-radius: 14px 14px 28px 28px;
     display: grid; place-items: center; font-size: 36px; box-shadow: 0 5px 0 #C47A1E; z-index: 2; pointer-events: none;
+    transition: transform .08s ease-out;
   }
+  .basket.bump { animation: basketBump .24s ease-out; }
+  @keyframes basketBump { 0% { transform: scale(1); } 45% { transform: scale(1.16, .88); } 100% { transform: scale(1); } }
   .fall-item {
     position: absolute; left: 0; top: 0; will-change: transform;
     width: 68px; height: 68px; border-radius: 50%; background: #fff; border: 3px solid #FFD6E7;
     display: grid; place-items: center; font-size: 38px; box-shadow: 0 4px 0 #FFE0EC;
   }
+  .fall-item.fade { animation: balloonFade .36s forwards; }
+  .catch-toast {
+    position: absolute; bottom: 78px; transform: translateX(-50%);
+    background: rgba(255,255,255,.95); border: 3px solid #7ED957; border-radius: 18px;
+    padding: 4px 12px; font-family: var(--display); font-size: 20px; color: #2E7D32;
+    white-space: nowrap; pointer-events: none; z-index: 5; animation: toastRise .75s forwards;
+    box-shadow: 0 3px 0 rgba(0,0,0,.08);
+  }
+  @keyframes toastRise { from { opacity: 1; transform: translate(-50%, 6px) scale(.85); } 25% { opacity: 1; transform: translate(-50%, -10px) scale(1.08); } to { opacity: 0; transform: translate(-50%, -44px) scale(1); } }
   .catch-pad { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
   .catch-pad .btn { font-size: 24px; padding: 14px 8px; background: var(--r5); box-shadow: 0 6px 0 #3F8FC2; }
   .catch-pad .btn:active { box-shadow: 0 2px 0 #3F8FC2; }
@@ -124,26 +155,43 @@
     padding: 12px 2px; color: #fff; font-family: var(--display); font-size: clamp(16px, 3.2vw, 22px);
     box-shadow: 0 7px 0 rgba(0,0,0,.18); transition: transform .08s, filter .12s; position: relative;
   }
-  .xkey:active, .xkey.hit { transform: translateY(5px) scale(.97); }
+  .xkey:active, .xkey.hit { transform: translateY(5px) scale(.97); filter: brightness(1.16); }
   .xkey.target { outline: 5px solid #FFD54F; outline-offset: 2px; filter: brightness(1.12); animation: xyloGlow .65s infinite alternate; }
   .xkey.target::before { content: "⭐"; position: absolute; top: -30px; left: 50%; transform: translateX(-50%); font-size: 22px; }
+  .xkey.dance { animation: xyloDance .42s ease-in-out !important; }
   .xkey.noname span { visibility: hidden; }
   @keyframes xyloGlow { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+  @keyframes xyloDance { 0% { transform: translateY(0) scale(1); } 45% { transform: translateY(-16px) scale(1.06); filter: brightness(1.22); } 100% { transform: translateY(0) scale(1); } }
   .song-panel { background: var(--ground-2); border: 3px solid #FFD6E7; border-radius: 20px; padding: 12px; text-align: center; grid-column: 1 / -1; }
-  .song-panel h3 { font-family: var(--display); font-size: 22px; margin: 0 0 8px; color: var(--pink-deep); font-weight: normal; }
-  .song-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 16px; }
-  .song-dots span { width: 14px; height: 14px; border-radius: 50%; background: #FFD6E7; display: inline-block; }
+  .song-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin-bottom: 8px; }
+  .song-panel h3 { font-family: var(--display); font-size: 21px; margin: 0; color: var(--pink-deep); font-weight: normal; }
+  .xylo-preview-btn {
+    border: 0; border-radius: 16px; background: #FF8FBF; color: #fff; font-family: var(--display); font-size: 16px;
+    padding: 6px 14px; cursor: pointer; box-shadow: 0 4px 0 #D95F96;
+  }
+  .xylo-preview-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #D95F96; }
+  .xylo-preview-btn.playing { background: #7ED957; box-shadow: 0 4px 0 #5FB25A; }
+  .note-preview { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 6px 0 9px; min-height: 36px; }
+  .np-chip {
+    min-width: 44px; height: 34px; padding: 0 10px; border-radius: 14px; color: #fff;
+    display: inline-grid; place-items: center; font-family: var(--display); font-size: 17px;
+    box-shadow: 0 4px 0 rgba(0,0,0,.15); opacity: .78; transition: transform .15s, opacity .15s;
+  }
+  .np-chip.first { opacity: 1; transform: scale(1.12); outline: 3px solid #FFD54F; }
+  .np-arrow { color: #D7A8BA; font-size: 13px; }
+  .song-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; font-size: 16px; }
+  .song-dots span { width: 12px; height: 12px; border-radius: 50%; background: #FFD6E7; display: inline-block; }
   .song-dots span.done { background: var(--good); }
   .song-dots span.cur { background: var(--pink); transform: scale(1.25); }
 
   @keyframes popout { to { transform: scale(1.6); opacity: 0; } }
   @keyframes sink { to { transform: translateY(40px) scale(.7); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .xkey.target, .hit-fx { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .xkey.target, .xkey.dance, .hit-fx, .plus-fx, .catch-toast, #area.danger { animation: none; } }
   @media (max-width: 400px) {
     .card { padding: 20px 14px 22px; }
     .answers .btn { font-size: 24px; } .answers .btn.long { font-size: 18px; }
     .bubble { font-size: 26px; min-width: 90px; } .bubble.emoji { font-size: 48px; }
-    .balloon { width: 76px; } .balloon .b { width: 70px; height: 80px; font-size: 36px; }
+    .balloon { width: 78px; } .balloon .b { width: 72px; height: 84px; font-size: 32px; } .balloon .b .be { font-size: 26px; }
   }
 </style>
 <link rel="stylesheet" href="layout.css">
@@ -202,8 +250,8 @@
       <h2 class="ps-title" id="ps-title"></h2>
       <p class="ps-desc" id="ps-desc"></p>
       <p class="ps-level" id="ps-level"></p>
-      <div class="diffrow" id="diffrow"><span>난이도</span><button type="button" data-diff="-3">−3</button><button type="button" data-diff="-2">−2</button><button type="button" data-diff="-1">−1</button><button type="button" data-diff="0">기본</button><button type="button" data-diff="1">+1</button><button type="button" data-diff="2">+2</button><button type="button" data-diff="3">+3</button></div>
-      <p class="ps-note">쉬우면 느리고 하트가 많아요. 어려우면 빨라지고 규칙이 다양해져요.</p>
+      <div class="diffrow" id="diffrow"><span>난이도</span><button type="button" data-diff="-1">🌱 쉬움</button><button type="button" data-diff="0">⭐ 보통</button><button type="button" data-diff="1">🔥 도전</button></div>
+      <p class="ps-note" id="ps-note"></p>
       <button class="btn ps-start" id="ps-start">시작! ▶</button>
     </div>
   </section>
@@ -279,7 +327,7 @@
   const decomp = ch => { const c = ch.codePointAt(0) - 0xAC00; return c >= 0 && c < 11172 ? { cho: Math.floor(c / 588), jung: Math.floor(c % 588 / 28), jong: c % 28 } : null; };
   const cho = ch => { const d = decomp(ch); return d ? CHO[d.cho] : ''; };
 
-  // 실로폰 건반 & 동요 5곡
+  // 실로폰 건반 & 동요 10곡 (모든 음 인덱스는 정수 0..7)
   const XYLO_KEYS = [
     { n: '도', f: 523.25, c: '#FF6B6B', h: 100 },
     { n: '레', f: 587.33, c: '#FF9E44', h: 94 },
@@ -296,15 +344,71 @@
     { title: '나비야', notes: [4,2,2, 3,1,1, 0,1,2,3,4,4,4] },
     { title: '비행기', notes: [2,1,0,1,2,2,2, 1,1,1,2,4,4] },
     { title: '산토끼', notes: [4,2,2,4,2,0, 1,2,1,0,2,4, 4,2,2,4,2,0] },
+    { title: '곰 세 마리', notes: [0,0,0,0,0, 2,4,4,2,0, 4,4,2, 4,4,2, 0,0,0] },
+    { title: '작은 동물원', notes: [4,2,4,2, 0,1,2, 3,1,3,1, 0,1,2, 4,4,2,2, 3,3,1, 2,2,0] },
+    { title: '생일 축하합니다', notes: [0,0,1,0,3,2, 0,0,1,0,4,3, 0,0,7,5,3,2,1] },
+    { title: '징글벨', notes: [2,2,2, 2,2,2, 2,4,0,1,2, 3,3,3,3, 3,2,2,2, 4,4,3,1,0] },
+    { title: '올챙이와 개구리', notes: [0,2,4,4, 2,4,5,4,2,0, 1,2,1,0,2,4, 4,2,4,2,0] },
   ];
 
+  const DIFF_DESC = {
+    fall_math: {
+      '-1': '10 이하 더하기만 나와요. 천천히 떨어져요.',
+      '0': '15 이하 더하기·빼기가 섞여 나와요.',
+      '1': '20 이하 계산과 빈칸 찾기(a + ? = c)까지 나와요!',
+    },
+    fall_word: {
+      '-1': '천천히 떨어지고 낱말 소리를 들을 수 있어요.',
+      '0': '같은 첫소리·글자 수 보기가 나와요. 소리는 맞춘 뒤에!',
+      '1': '빠르게 떨어지고 헷갈리는 낱말 보기가 나와요!',
+    },
+    balloon: {
+      '-1': '풍선에 그림과 낱말이 함께 보이고 천천히 떠요.',
+      '0': '풍선에 낱말만 보여요. 규칙이 자연스럽게 바뀌어요.',
+      '1': '낱말만 보이고 풍선이 빠르게 날아가요!',
+    },
+    mole: {
+      '-1': '두더지가 1~2마리씩 천천히 올라와요.',
+      '0': '두더지가 2~3마리씩 동시에 올라와요.',
+      '1': '두더지 3마리가 빠르게! 배수 규칙도 추가돼요.',
+    },
+    catch: {
+      '-1': '천천히 떨어지고 하트가 4개예요.',
+      '0': '중간에 규칙이 바뀌고 바구니가 쌩쌩 움직여요.',
+      '1': '빠르게 떨어지고 중간에 규칙이 바뀌어요!',
+    },
+    xylo: {
+      '-1': '계이름과 별 표시가 있고 틀려도 하트가 안 줄어요.',
+      '0': '계이름·별 표시와 함께 정확도 점수로 평가해요.',
+      '1': '계이름을 가리고 하트 3개로 도전해요!',
+    },
+  };
+
   let DIFF = 0, level = 'easy', pendingMode = null, state = null;
-  let timers = [], rafId = null, moveDir = 0;
+  let timers = [], previewTimers = [], rafId = null, moveDir = 0;
+  const BASKET_SPEED = 480;
   const EFF = () => DIFF;
-  const TS = () => 1 - EFF() * .16;
-  const DIFF_TXT = () => DIFF ? (DIFF > 0 ? ' +' + DIFF : ' ' + DIFF) : '';
+  const TS = () => (DIFF === -1 ? 1.24 : DIFF === 1 ? 0.82 : 1);
+  const DIFF_TXT = () => ' ' + RP.diffLabel(DIFF);
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
-  function clearAll() { timers.forEach(clearTimeout); timers = []; if (rafId) cancelAnimationFrame(rafId); rafId = null; moveDir = 0; }
+  function stopXyloPreview() {
+    previewTimers.forEach(clearTimeout);
+    previewTimers = [];
+    if (state) state.previewing = false;
+    const btn = $('xylo-preview');
+    if (btn) { btn.classList.remove('playing'); btn.textContent = '👀 미리 듣기'; }
+  }
+  function clearAll() {
+    timers.forEach(clearTimeout); timers = [];
+    stopXyloPreview();
+    if (state && Array.isArray(state.moles)) {
+      state.moles.forEach(m => { if (m && m.timer) clearTimeout(m.timer); });
+      state.moles = Array(9).fill(null);
+    }
+    if (rafId) cancelAnimationFrame(rafId); rafId = null;
+    moveDir = 0;
+    const ar = $('area'); if (ar) ar.classList.remove('danger');
+  }
 
   function numChoices(ans, n, min, max) {
     const set = new Set([ans]);
@@ -316,16 +420,57 @@
     return shuffle([...set]);
   }
   function mathItem() {
-    const cap = Math.max(5, Math.min(20, 10 + EFF() * 2));
-    const op = EFF() <= -2 ? '+' : pick(['+','+','-']);
+    if (DIFF === -1) {
+      const cap = 10;
+      const a = rng(1, cap - 1), b = rng(1, cap - a), ans = a + b;
+      return { text: `${a} + ${b}`, ans, choices: numChoices(ans, 4, 1, cap) };
+    }
+    if (DIFF === 0) {
+      const cap = 15;
+      const op = pick(['+', '-']);
+      let a, b, ans;
+      if (op === '+') { a = rng(2, cap - 2); b = rng(1, cap - a); ans = a + b; }
+      else { a = rng(3, cap); b = rng(1, a - 1); ans = a - b; }
+      return { text: `${a} ${op === '-' ? '−' : op} ${b}`, ans, choices: numChoices(ans, 4, 0, cap) };
+    }
+    // DIFF === 1: within 20 + missing number (a + ? = c)
+    const cap = 20;
+    if (Math.random() < 0.45) {
+      const missingAdd = Math.random() < 0.72;
+      if (missingAdd) {
+        const a = rng(2, 14), ans = rng(2, cap - a), c = a + ans;
+        return { text: `${a} + ? = ${c}`, ans, choices: numChoices(ans, 4, 1, cap - 1) };
+      }
+      const c = rng(5, cap), ans = rng(1, c - 2), a = c - ans;
+      return { text: `${c} − ? = ${a}`, ans, choices: numChoices(ans, 4, 1, cap - 1) };
+    }
+    const op = pick(['+', '-']);
     let a, b, ans;
-    if (op === '+') { a = rng(1, cap - 1); b = rng(1, cap - a); ans = a + b; } else { a = rng(2, cap); b = rng(1, a - 1); ans = a - b; }
+    if (op === '+') { a = rng(3, cap - 3); b = rng(2, cap - a); ans = a + b; }
+    else { a = rng(5, cap); b = rng(2, a - 1); ans = a - b; }
     return { text: `${a} ${op === '-' ? '−' : op} ${b}`, ans, choices: numChoices(ans, 4, 0, cap) };
   }
   function wordItem() {
     const pool = WORDS.filter(x => x[0].length >= 2 && x[0].length <= 3);
     const [w, e] = pick(pool);
-    const dis = shuffle(WORDS.filter(x => x[0] !== w).map(x => x[0])).slice(0, 3);
+    const wCho = cho(w[0]);
+    let dis = [];
+    if (DIFF >= 0) {
+      const sameBoth = shuffle(WORDS.filter(x => x[0] !== w && cho(x[0][0]) === wCho && x[0].length === w.length).map(x => x[0]));
+      const sameCho = shuffle(WORDS.filter(x => x[0] !== w && cho(x[0][0]) === wCho && x[0].length !== w.length).map(x => x[0]));
+      const sameLen = shuffle(WORDS.filter(x => x[0] !== w && cho(x[0][0]) !== wCho && x[0].length === w.length).map(x => x[0]));
+      const rest = shuffle(WORDS.filter(x => x[0] !== w && cho(x[0][0]) !== wCho && x[0].length !== w.length).map(x => x[0]));
+      const ordered = DIFF === 1
+        ? [...sameBoth, ...sameCho, ...sameLen, ...rest]
+        : [...sameBoth, ...shuffle([...sameCho.slice(0, 4), ...sameLen.slice(0, 4)]), ...sameCho, ...sameLen, ...rest];
+      const seen = new Set([w]);
+      for (const cand of ordered) {
+        if (dis.length >= 3) break;
+        if (!seen.has(cand)) { seen.add(cand); dis.push(cand); }
+      }
+    } else {
+      dis = shuffle(WORDS.filter(x => x[0] !== w).map(x => x[0])).slice(0, 3);
+    }
     return { kind: 'emoji', text: e, ans: w, choices: shuffle([w, ...dis]), say: w };
   }
   function consonantRules(set) {
@@ -345,18 +490,26 @@
       { name: '짝수!', fn: n => n % 2 === 0, min: 1, max: 10 },
       { name: '홀수!', fn: n => n % 2 === 1, min: 1, max: 10 },
     ];
-    if (EFF() >= 2) base.push(
-      { name: '10보다 큰 수!', fn: n => n > 10, min: 1, max: 20 },
-      { name: '5의 배수!', fn: n => n % 5 === 0, min: 1, max: 20 }
+    if (DIFF >= 1) base.push(
+      { name: '3의 배수!', fn: n => n % 3 === 0, min: 1, max: 18 },
+      { name: '5의 배수!', fn: n => n % 5 === 0, min: 1, max: 20 },
+      { name: '10보다 큰 수!', fn: n => n > 10, min: 1, max: 20 }
     );
     return base;
   }
 
+  function updateDiffNote(mode) {
+    const noteEl = $('ps-note');
+    if (!noteEl) return;
+    const d = DIFF_DESC[mode];
+    noteEl.textContent = (d && d[String(DIFF)]) || '';
+  }
   function openPrestart(m) {
     pendingMode = m; DIFF = loadDiff(GAME_KEY, m); renderDiff();
     const [ico, title, small] = MODE_LABEL[level][m];
     $('ps-ico').textContent = ico; $('ps-title').textContent = title; $('ps-desc').textContent = small;
     $('ps-level').textContent = LEVEL_NAME[level] + ' 놀이';
+    updateDiffNote(m);
     show('prestart');
   }
   const bestKey = (l, m) => 'rainbow-arcade-best-' + l + '-' + m;
@@ -388,8 +541,8 @@
 
   function start(mode) {
     clearAll();
-    const lives = Math.max(2, LIVES + (EFF() <= -2 ? 1 : 0) + (EFF() <= -3 ? 1 : 0) - (EFF() >= 3 ? 1 : 0));
-    state = { mode, level, score: 0, lives, maxLives: lives, handled: 0, locked: true, n: 0, items: [], last: 0 };
+    const lives = mode === 'xylo' ? (DIFF === 1 ? 3 : 3) : (DIFF === -1 ? 4 : LIVES);
+    state = { mode, level, score: 0, lives, maxLives: lives, handled: 0, locked: true, n: 0, items: [], moles: Array(9).fill(null), last: 0 };
     $('tag').textContent = LEVEL_NAME[level] + DIFF_TXT() + ' · ' + modeName(mode, level);
     say(''); askRule('');
     $('answers').hidden = true; $('answers').innerHTML = '';
@@ -433,12 +586,16 @@
 
   /* ── 1·2. 떨어지는 식·낱말 ── */
   function fallTime() {
-    const base = 7.8 * (REDUCED ? 1.5 : 1);
-    return base * TS() * Math.max(.55, 1 - state.n * .045);
+    const base = DIFF === -1 ? 7.8 : DIFF === 1 ? 5.0 : 6.2;
+    const combo = RP.getCombo ? RP.getCombo() : 0;
+    const accel = Math.min(2.6, Math.max(0, state.n - 1) * 0.24 + combo * 0.14);
+    const floor = DIFF === -1 ? 5.2 : DIFF === 1 ? 3.2 : 3.6;
+    return Math.max(floor, base - accel) * (REDUCED ? 1.45 : 1);
   }
   function beginFall() { $('answers').hidden = false; spawnFall(); }
   function spawnFall() {
     if (state.locked) return;
+    $('area').classList.remove('danger');
     const item = state.mode === 'fall_math' ? mathItem() : wordItem();
     state.n++;
     const { W, H } = areaSize();
@@ -453,7 +610,15 @@
     el.style.left = x + 'px';
     el.style.top = cur.y + 'px';
     $('answers').innerHTML = item.choices.map(c => `<button class="btn ${String(c).length >= 4 ? 'long' : ''}" data-v="${c}">${c}</button>`).join('');
-    if (state.mode === 'fall_word' && item.say && EFF() <= 0) speak(item.say);
+    // 난이도 보통(0) 이상에서는 스포일러 방지: 스폰 시 자동 읽기 금지 (쉬움(-1)에서만 부드럽게 들려줌)
+    if (state.mode === 'fall_word') {
+      if (DIFF === -1 && item.say) {
+        askRule('🔊 그림을 눌러 소리를 다시 들을 수 있어요');
+        later(() => { if (state && state.cur === cur && cur.alive) speak(item.say); }, 180);
+      } else {
+        askRule('그림을 보고 알맞은 낱말을 눌러요!');
+      }
+    }
     state.last = performance.now();
     if (!rafId) rafId = requestAnimationFrame(tickFall);
   }
@@ -467,14 +632,20 @@
       c.el.style.left = c.x + 'px';
       c.el.style.top = c.y + 'px';
       const { H } = areaSize();
-      if (c.y + c.el.offsetHeight * .6 > H * .86) { splash(c); return; }
+      const bottomY = c.y + (c.el.offsetHeight || 68) * .6;
+      const inDanger = bottomY >= H * .86 * .7;
+      $('area').classList.toggle('danger', inDanger);
+      c.el.classList.toggle('danger', inDanger);
+      if (bottomY > H * .86) { splash(c); return; }
     }
     if (c && c.alive) rafId = requestAnimationFrame(tickFall);
   }
   function splash(c) {
     c.alive = false; c.el.classList.add('sink'); sndSplash();
+    $('area').classList.remove('danger');
     state.handled++;
     loseLife('풍덩! 정답은 ' + c.item.ans + ' 이었어요 💔');
+    if (state.mode === 'fall_word') later(() => speak(c.item.say || c.item.ans), 180);
     document.querySelectorAll('#answers .btn').forEach(b => { b.disabled = true; if (b.dataset.v === String(c.item.ans)) b.classList.add('right'); });
     later(() => c.el.remove(), 700);
     checkEnd(spawnFall, 1100);
@@ -484,10 +655,11 @@
     const c = state.cur, v = btn.dataset.v;
     if (v === String(c.item.ans)) {
       c.alive = false; c.el.classList.add('pop'); sndPop();
+      $('area').classList.remove('danger');
       btn.classList.add('right');
       document.querySelectorAll('#answers .btn').forEach(b => b.disabled = true);
       state.handled++; gainPoint(); confetti(18, 0.35, 0.45);
-      if (state.mode === 'fall_word') later(() => speak(c.item.say || c.item.ans), 180);
+      if (state.mode === 'fall_word') later(() => speak(c.item.say || c.item.ans), 160);
       later(() => c.el.remove(), 400);
       checkEnd(spawnFall, 700);
     } else {
@@ -496,65 +668,85 @@
       loseLife('아니에요! 하트 하나가 사라졌어요 💔');
       if (state.lives <= 0) {
         c.alive = false; c.el.classList.add('sink'); state.handled++;
+        $('area').classList.remove('danger');
         document.querySelectorAll('#answers .btn').forEach(b => b.disabled = true);
         later(() => c.el.remove(), 700); checkEnd();
       }
     }
   }
 
-  /* ── 3. 풍선 터뜨리기 (카테고리 규칙 + 조기 다음 버튼 버그 수정) ── */
+  /* ── 3. 풍선 터뜨리기 (연속 웨이브 + 자연스러운 규칙 전환) ── */
+  function dissolveBalloons() {
+    state.items.forEach(b => {
+      if (!b.alive) return;
+      b.alive = false;
+      b.el.classList.add('fade');
+      later(() => b.el.remove(), 420);
+    });
+    state.items = [];
+  }
   function beginBalloon() {
     state.rules = balloonRules();
-    state.rule = null; state.ruleLeft = 0; state.waitRule = true; state.spawned = 0;
+    state.rule = null; state.ruleHits = 0; state.ruleHitsGoal = rng(3, 4);
+    state.spawned = 0; state.missStreak = 0; state.switching = false;
+    $('skip-btn').hidden = true;
     state.last = performance.now();
-    balloonSpawner();
+    nextBalloonRule(true);
+    later(balloonSpawner, 950);
     rafId = requestAnimationFrame(tickBalloon);
   }
-  function newRule() {
+  function nextBalloonRule(initial) {
     const cands = state.rules.filter(r => r !== state.rule);
-    state.rule = pick(cands); state.ruleLeft = 4; state.waitRule = false;
-    askRule(state.rule.name, true); banner('🎈 ' + state.rule.name, 1100);
+    state.rule = pick(cands);
+    state.ruleHits = 0;
+    state.ruleHitsGoal = rng(3, 4);
+    if (!initial) dissolveBalloons();
+    askRule(state.rule.name, true);
+    banner((initial ? '🎈 ' : '🔄 ') + state.rule.name, 1000);
     speak(state.rule.say || state.rule.name);
   }
   function balloonSpawner() {
     if (!state || state.locked || state.mode !== 'balloon') return;
-    if (state.waitRule) {
-      if (state.items.length === 0) { newRule(); later(balloonSpawner, 1200); } else later(balloonSpawner, 300);
-      return;
-    }
-    if (state.ruleLeft <= 0) { state.waitRule = true; later(balloonSpawner, 300); return; }
+    if (state.switching) { later(balloonSpawner, 280); return; }
     spawnBalloon();
-    const gap = 1900 * (REDUCED ? 1.4 : 1) * Math.max(.6, 1 - state.spawned * .025);
+    const baseGap = DIFF === -1 ? 1750 : DIFF === 1 ? 1050 : 1350;
+    const minGap = DIFF === -1 ? 1300 : DIFF === 1 ? 780 : 960;
+    const gap = Math.max(minGap, baseGap - state.spawned * 22) * (REDUCED ? 1.35 : 1);
     later(balloonSpawner, gap);
   }
   function spawnBalloon() {
     const rule = state.rule;
     const matchPool = WORDS.filter(rule.fn), otherPool = WORDS.filter(w => !rule.fn(w));
-    const wantMatch = state.ruleLeft === 1 && !state.items.some(b => b.match) ? true : Math.random() < .5;
+    const hasMatchOnScreen = state.items.some(b => b.alive && b.match);
+    const wantMatch = (!hasMatchOnScreen && state.missStreak >= 1) ? true : Math.random() < 0.6;
     const w = pick(wantMatch && matchPool.length ? matchPool : otherPool.length ? otherPool : matchPool);
     const match = rule.fn(w);
-    state.ruleLeft--; state.spawned++;
+    if (match) state.missStreak = 0; else state.missStreak++;
+    state.spawned++;
     const { W, H } = areaSize();
-    const cols = [.12, .38, .64].map(f => f * W + rnd(Math.max(1, W * .1)));
-    const usedX = state.items.map(b => b.x);
-    const x = pick(cols.filter(c => !usedX.some(u => Math.abs(u - c) < 70))) ?? pick(cols);
+    const maxX = Math.max(10, W - 104);
+    const cols = [.08, .36, .64].map(f => Math.min(maxX, Math.max(8, f * W + rnd(Math.max(1, W * .09)))));
+    const nearX = state.items.filter(b => b.alive && b.y > H * 0.45).map(b => b.x);
+    const freeCols = cols.filter(c => !nearX.some(u => Math.abs(u - c) < 82));
+    const x = pick(freeCols.length ? freeCols : cols);
     const el = document.createElement('div');
-    el.className = 'balloon';
+    const showEmoji = DIFF === -1;
+    el.className = 'balloon' + (showEmoji ? ' with-emoji' : '');
     const color = pick(['#FF6B6B','#FFB347','#FFE66D','#7ED957','#5DADE2','#B57EDC','#FF8FBF']);
-    el.innerHTML = `<div class="b" style="background:${color}"><span class="bw">${w[0]}</span></div><div class="s"></div>`;
+    el.innerHTML = showEmoji
+      ? `<div class="b" style="background:${color}"><span class="be">${w[1]}</span><span class="bw">${w[0]}</span></div><div class="s"></div>`
+      : `<div class="b" style="background:${color}"><span class="bw">${w[0]}</span></div><div class="s"></div>`;
     $('layer').appendChild(el);
-    const speed = 52 / TS() * (REDUCED ? .65 : 1) * (1 + state.spawned * .02);
-    const b = { el, x, y: H + 10, vy: speed, w, match, alive: true };
+    const baseSpeed = DIFF === -1 ? 46 : DIFF === 1 ? 74 : 58;
+    const speed = baseSpeed * (REDUCED ? .65 : 1) * (1 + Math.min(.42, state.spawned * .022));
+    const b = { el, x, y: H + 12, vy: speed, w, match, alive: true };
     el.style.left = x + 'px';
     el.style.top = b.y + 'px';
     el.addEventListener('click', e => tapBalloon(b, e));
     state.items.push(b);
   }
   function skipBalloons() {
-    if (!state || state.mode !== 'balloon' || state.locked) return;
-    state.items.forEach(b => { b.alive = false; b.el.remove(); });
-    state.items = []; state.ruleLeft = 0; state.waitRule = true;
-    $('skip-btn').hidden = true; sndPop();
+    $('skip-btn').hidden = true;
   }
   function tickBalloon(now) {
     rafId = null;
@@ -567,93 +759,244 @@
       b.el.style.top = b.y + 'px';
       if (b.y < -150) {
         b.alive = false; b.el.remove();
-        if (b.match && !state.locked) { state.handled++; loseLife('놓쳤어요! ' + b.w[0] + ' 풍선이 날아갔어요 💔'); if (checkEnd()) { state.items.forEach(o => o.el.remove()); state.items = []; return; } }
+        if (b.match && !state.locked && !state.switching) {
+          state.handled++;
+          loseLife('놓쳤어요! ' + b.w[0] + ' 풍선이 날아갔어요 💔');
+          if (checkEnd()) { state.items.forEach(o => o.el.remove()); state.items = []; return; }
+        }
       }
     }
     state.items = state.items.filter(b => b.alive);
-    // 버그 수정: 아직 나올 풍선이 남아있을 때(ruleLeft > 0)는 "다음 ▶" 숨김
-    $('skip-btn').hidden = !(state.ruleLeft === 0 && state.items.length && !state.items.some(b => b.match) && !state.locked);
+    $('skip-btn').hidden = true;
     if (!state.locked || state.items.length) rafId = requestAnimationFrame(tickBalloon);
   }
   function tapBalloon(b, ev) {
-    if (state.locked || !b.alive) return;
+    if (state.locked || state.switching || !b.alive) return;
     b.alive = false;
     if (b.match) {
       b.el.classList.add('pop'); sndPop(); later(() => b.el.remove(), 300);
       if (ev) confetti(14, ev.clientX / innerWidth, ev.clientY / innerHeight);
-      state.handled++; gainPoint(b.w[0] + ' 펑!');
+      state.handled++; state.ruleHits++;
+      gainPoint(b.w[0] + ' 펑!');
+      if (!checkEnd()) {
+        if (state.ruleHits >= state.ruleHitsGoal) {
+          state.switching = true;
+          nextBalloonRule(false);
+          later(() => { if (state && state.mode === 'balloon') state.switching = false; }, 750);
+        }
+      } else {
+        dissolveBalloons();
+      }
     } else {
       b.el.classList.add('bad'); later(() => b.el.remove(), 400);
       loseLife(josa(b.w[0], '은', '는') + ' 아니에요 💔');
+      if (checkEnd()) dissolveBalloons();
     }
-    if (checkEnd()) { state.items.forEach(o => { if (o !== b) o.el.remove(); }); state.items = []; }
   }
 
-  /* ── 4. 두더지 잡기 (규칙 확장 + 1850ms + 💥 이펙트) ── */
-  function holesHTML() { return `<div class="holes">${Array.from({length: 9}, (_, i) => `<div class="hole" data-i="${i}"><div class="mole"><span class="num"></span></div></div>`).join('')}</div>`; }
+  /* ── 4. 두더지 잡기 (귀여운 SVG + 동시 멀티 두더지 + 망치 이펙트) ── */
+  function moleSVGHTML() {
+    return `<svg class="mole-svg" viewBox="0 0 100 110" aria-hidden="true">
+      <circle cx="24" cy="24" r="13" fill="#8D6E63" stroke="#6D4C41" stroke-width="3"/>
+      <circle cx="24" cy="24" r="7" fill="#F8BBD0"/>
+      <circle cx="76" cy="24" r="13" fill="#8D6E63" stroke="#6D4C41" stroke-width="3"/>
+      <circle cx="76" cy="24" r="7" fill="#F8BBD0"/>
+      <path class="mole-body" d="M16 108 L16 52 C16 24 32 14 50 14 C68 14 84 24 84 52 L84 108 Z" fill="#A1887F" stroke="#6D4C41" stroke-width="3.5"/>
+      <ellipse cx="50" cy="54" rx="22" ry="15" fill="#D7CCC8"/>
+      <circle cx="27" cy="50" r="6" fill="#FFABBE" opacity=".75"/>
+      <circle cx="73" cy="50" r="6" fill="#FFABBE" opacity=".75"/>
+      <g class="eyes-normal">
+        <circle cx="37" cy="39" r="5" fill="#3E2723"/>
+        <circle cx="39" cy="37" r="1.8" fill="#FFFFFF"/>
+        <circle cx="63" cy="39" r="5" fill="#3E2723"/>
+        <circle cx="65" cy="37" r="1.8" fill="#FFFFFF"/>
+      </g>
+      <g class="eyes-hit" stroke="#FF8F00" stroke-width="2.6" stroke-linecap="round" fill="#FFE082">
+        <polygon points="37,32 39,37 44,37 40,40 42,45 37,42 32,45 34,40 30,37 35,37"/>
+        <polygon points="63,32 65,37 70,37 66,40 68,45 63,42 58,45 60,40 56,37 61,37"/>
+      </g>
+      <g class="eyes-bad" stroke="#4E342E" stroke-width="3" stroke-linecap="round">
+        <line x1="33" y1="35" x2="41" y2="43"/><line x1="41" y1="35" x2="33" y2="43"/>
+        <line x1="59" y1="35" x2="67" y2="43"/><line x1="67" y1="35" x2="59" y2="43"/>
+      </g>
+      <ellipse cx="50" cy="48" rx="6.5" ry="4.8" fill="#FF8FA3"/>
+      <ellipse cx="48" cy="46.5" rx="2" ry="1.2" fill="#FFFFFF" opacity=".8"/>
+      <path class="mouth-normal" d="M44 55 Q50 61 56 55" fill="none" stroke="#4E342E" stroke-width="2.4" stroke-linecap="round"/>
+      <g stroke="#6D4C41" stroke-width="1.8" stroke-linecap="round" opacity=".65">
+        <line x1="12" y1="48" x2="26" y2="50"/><line x1="12" y1="54" x2="26" y2="53"/>
+        <line x1="74" y1="50" x2="88" y2="48"/><line x1="74" y1="53" x2="88" y2="54"/>
+      </g>
+      <rect class="sign-bg" x="14" y="64" width="72" height="36" rx="10" fill="#FFF3E0" stroke="#8D6E63" stroke-width="3.5"/>
+      <text class="sign-num" x="50" y="82"></text>
+      <circle cx="17" cy="79" r="7.5" fill="#D7CCC8" stroke="#6D4C41" stroke-width="2.5"/>
+      <circle cx="83" cy="79" r="7.5" fill="#D7CCC8" stroke="#6D4C41" stroke-width="2.5"/>
+    </svg>`;
+  }
+  function holesHTML() {
+    return `<div class="holes">${Array.from({length: 9}, (_, i) => `<div class="hole" data-i="${i}"><div class="mole">${moleSVGHTML()}</div></div>`).join('')}</div>`;
+  }
+  function clearMoleTimers() {
+    if (!state || !Array.isArray(state.moles)) return;
+    state.moles.forEach((m, i) => {
+      if (m && m.timer) clearTimeout(m.timer);
+      if (m && m.hole) m.hole.className = 'hole';
+      state.moles[i] = null;
+    });
+  }
+  function hideMoleAt(idx, cls, delay = 300) {
+    const m = state && state.moles && state.moles[idx];
+    if (!m) return;
+    if (m.timer) clearTimeout(m.timer);
+    m.alive = false;
+    state.moles[idx] = null;
+    if (cls) m.hole.classList.add(cls);
+    later(() => { if (state && state.moles && !state.moles[idx] && m.hole) m.hole.className = 'hole'; }, delay);
+  }
   function beginMole() {
-    state.rules = moleRules(); state.rule = null; state.spawned = 0; state.active = null;
-    moleRule(); later(spawnMole, 1200);
+    state.rules = moleRules();
+    state.rule = null;
+    state.moles = Array(9).fill(null);
+    state.spawned = 0;
+    state.waveBusy = false;
+    state.ruleHits = 0;
+    state.ruleHitsGoal = rng(3, 4);
+    moleRule();
+    later(spawnMoleWave, 1050);
   }
   function moleRule() {
-    state.rule = pick(state.rules.filter(r => r !== state.rule)); state.ruleLeft = 5;
-    askRule(state.rule.name, true); banner('🐹 ' + state.rule.name, 1000);
+    clearMoleTimers();
+    state.rule = pick(state.rules.filter(r => r !== state.rule));
+    state.ruleHits = 0;
+    state.ruleHitsGoal = rng(3, 4);
+    askRule(state.rule.name, true);
+    banner('🐹 ' + state.rule.name, 950);
   }
   const numJosa = (n, a, b) => {
     const jong = { 0:'ㅇ',1:'ㄹ',2:'',3:'ㅁ',4:'',5:'',6:'ㄱ',7:'ㄹ',8:'ㄹ',9:'' }[Math.abs(n) % 10];
     return n + (jong ? a : b);
   };
-  function spawnMole() {
+  function moleStayMs() {
+    const base = DIFF === -1 ? 2100 : DIFF === 1 ? 1250 : 1650;
+    const minMs = DIFF === -1 ? 1650 : DIFF === 1 ? 980 : 1220;
+    return Math.max(minMs, base - state.spawned * 32) * (REDUCED ? 1.35 : 1);
+  }
+  function spawnMoleWave() {
     if (!state || state.locked || state.mode !== 'mole') return;
-    if (state.ruleLeft <= 0) { moleRule(); later(spawnMole, 1200); return; }
+    clearMoleTimers();
+    if (state.ruleHits >= state.ruleHitsGoal) {
+      moleRule();
+      later(spawnMoleWave, 1050);
+      return;
+    }
     const r = state.rule;
     const all = []; for (let n = r.min; n <= r.max; n++) all.push(n);
-    const yes = all.filter(r.fn), no = all.filter(n => !r.fn(n));
-    const wantMatch = state.ruleLeft === 1 && !state.matchInRule ? true : Math.random() < .5;
-    const num = pick(wantMatch && yes.length ? yes : no.length ? no : yes);
-    const match = r.fn(num);
-    if (state.ruleLeft === 5) state.matchInRule = false;
-    if (match) state.matchInRule = true;
-    state.ruleLeft--; state.spawned++;
+    const yes = shuffle(all.filter(r.fn)), no = shuffle(all.filter(n => !r.fn(n)));
+    const count = DIFF === -1 ? (Math.random() < 0.6 ? 2 : 1) : DIFF === 1 ? 3 : (Math.random() < 0.6 ? 3 : 2);
     const holes = [...document.querySelectorAll('.hole')];
-    const hole = pick(holes.filter(h => h !== state.lastHole)) || holes[0];
-    state.lastHole = hole;
-    hole.querySelector('.num').textContent = num;
-    hole.className = 'hole up';
-    const showMs = 1850 * TS() * (REDUCED ? 1.4 : 1) * Math.max(.65, 1 - state.spawned * .03);
-    const m = { hole, num, match, alive: true };
-    state.active = m;
-    m.timer = later(() => {
-      if (!m.alive) return;
-      m.alive = false; state.active = null;
-      if (match) { hole.classList.add('miss'); state.handled++; loseLife(numJosa(num, '을', '를') + ' 놓쳤어요 💔'); }
-      later(() => hole.className = 'hole', 350);
-      checkEnd(spawnMole, match ? 900 : 500);
-    }, showMs);
+    const freeIdx = shuffle([0,1,2,3,4,5,6,7,8].filter(i => i !== state.lastTargetHole)).slice(0, count);
+    if (!freeIdx.length) return;
+    const targetIdx = freeIdx[0];
+    state.lastTargetHole = targetIdx;
+    const nums = [];
+    // 항상 정답 두더지 1마리 보장 (플레이어가 절대 기다리며 굶지 않도록!)
+    const targetNum = yes[0] ?? all[0];
+    nums.push({ idx: targetIdx, num: targetNum, match: true });
+    for (let k = 1; k < freeIdx.length; k++) {
+      const decNum = no[(k - 1) % Math.max(1, no.length)] ?? all.find(x => x !== targetNum) ?? targetNum;
+      nums.push({ idx: freeIdx[k], num: decNum, match: r.fn(decNum) });
+    }
+    const showMs = moleStayMs();
+    state.waveResolved = false;
+    state.spawned++;
+    nums.forEach((info, order) => {
+      const hole = holes[info.idx];
+      if (!hole) return;
+      const delayPop = order * 90;
+      const m = { idx: info.idx, hole, num: info.num, match: info.match, alive: true, timer: null };
+      state.moles[info.idx] = m;
+      later(() => {
+        if (!state || state.locked || state.moles[info.idx] !== m || !m.alive) return;
+        const txt = hole.querySelector('.sign-num');
+        if (txt) txt.textContent = info.num;
+        hole.className = 'hole up';
+      }, delayPop);
+      m.timer = later(() => {
+        if (!state || state.moles[info.idx] !== m || !m.alive) return;
+        if (m.match && !state.waveResolved) {
+          state.waveResolved = true;
+          hideMoleAt(info.idx, 'miss', 360);
+          // 함께 올라온 나머지 두더지들도 부드럽게 내려가기
+          state.moles.forEach((o, oi) => { if (o && o.alive) hideMoleAt(oi, '', 180); });
+          state.handled++;
+          loseLife(numJosa(m.num, '을', '를') + ' 놓쳤어요 💔');
+          checkEnd(spawnMoleWave, 820);
+        } else {
+          hideMoleAt(info.idx, '', 260);
+        }
+      }, showMs + delayPop);
+    });
   }
   function tapHole(hole) {
-    if (state.locked) return;
-    const m = state.active;
-    if (!m || !m.alive || m.hole !== hole) return;
-    m.alive = false; state.active = null; clearTimeout(m.timer);
+    if (!state || state.locked || state.mode !== 'mole') return;
+    const idx = +hole.dataset.i;
+    const m = state.moles[idx];
+    if (!m || !m.alive) return;
     if (m.match) {
-      hole.classList.add('hit'); sndPop();
-      const fx = document.createElement('span'); fx.className = 'hit-fx'; fx.textContent = '💥'; hole.appendChild(fx); later(() => fx.remove(), 550);
-      state.handled++; gainPoint(m.num + ' 잡았다!');
+      if (state.waveResolved) return;
+      state.waveResolved = true;
+      hideMoleAt(idx, 'hit', 360);
+      state.moles.forEach((o, oi) => { if (o && o.alive) hideMoleAt(oi, '', 200); });
+      sndPop();
+      const fx = document.createElement('span'); fx.className = 'hit-fx'; fx.textContent = '🔨💥'; hole.appendChild(fx);
+      const pfx = document.createElement('span'); pfx.className = 'plus-fx'; pfx.textContent = '+1'; hole.appendChild(pfx);
+      later(() => { fx.remove(); pfx.remove(); }, 650);
+      state.handled++; state.ruleHits++;
+      gainPoint(m.num + ' 잡았다!');
+      checkEnd(spawnMoleWave, 640);
     } else {
-      hole.classList.add('bad'); loseLife(numJosa(m.num, '은', '는') + ' 아니에요 💔');
+      hideMoleAt(idx, 'bad', 340);
+      const fx = document.createElement('span'); fx.className = 'hit-fx'; fx.textContent = '💢'; hole.appendChild(fx);
+      later(() => fx.remove(), 450);
+      loseLife(numJosa(m.num, '은', '는') + ' 아니에요 💔');
+      if (state.lives <= 0) {
+        state.moles.forEach((o, oi) => { if (o && o.alive) hideMoleAt(oi, '', 180); });
+        checkEnd();
+      }
     }
-    later(() => hole.className = 'hole', 350);
-    checkEnd(spawnMole, 700);
   }
 
-  /* ── 5. 신규: 바구니 받기 (드래그 + 버튼 + 방향키) ── */
+  /* ── 5. 바구니 받기 (공정 스포너 + 중간 규칙 전환 + 플로팅 토스트) ── */
+  function dissolveCatchItems() {
+    state.items.forEach(it => {
+      if (!it.alive) return;
+      it.alive = false;
+      it.el.classList.add('fade');
+      later(() => it.el.remove(), 380);
+    });
+    state.items = [];
+  }
+  function showCatchToast(text) {
+    const t = document.createElement('div');
+    t.className = 'catch-toast';
+    t.textContent = text;
+    t.style.left = state.bx + 'px';
+    $('area').appendChild(t);
+    later(() => t.remove(), 760);
+    const b = $('basket');
+    if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+  }
   function beginCatch() {
+    const { W } = areaSize();
     state.rules = catchRules();
     state.rule = pick(state.rules);
-    state.bx = areaSize().W / 2;
+    state.bx = W / 2;
+    state.lastTargetX = W / 2;
+    state.lastTargetTime = performance.now();
     state.last = performance.now();
     state.spawned = 0;
+    state.ruleSwitched = false;
+    state.switching = false;
+    state.missStreak = 0;
     $('catch-pad').hidden = false;
     askRule(`${state.rule.name} 바구니로 받아요!`, true);
     banner('🧺 ' + state.rule.name, 1100);
@@ -665,34 +1008,90 @@
   function updateBasket() {
     const b = $('basket'); if (!b) return;
     const { W } = areaSize();
-    state.bx = Math.max(46, Math.min(W - 46, state.bx));
+    state.bx = Math.max(48, Math.min(W - 48, state.bx));
     b.style.left = state.bx + 'px';
+  }
+  function switchCatchRule() {
+    state.ruleSwitched = true;
+    state.switching = true;
+    dissolveCatchItems();
+    state.rule = pick(state.rules.filter(r => r !== state.rule));
+    state.lastTargetX = state.bx;
+    state.lastTargetTime = performance.now();
+    askRule(`🔄 ${state.rule.name} 바구니로 받아요!`, true);
+    banner('🔄 규칙 변경! ' + state.rule.name, 1200);
+    speak(state.rule.say);
+    later(() => {
+      if (state && state.mode === 'catch' && !state.locked) {
+        state.switching = false;
+        state.lastTargetTime = performance.now();
+      }
+    }, 1150);
+  }
+  function catchGapMs() {
+    const base = DIFF === -1 ? 1750 : DIFF === 1 ? 1200 : 1450;
+    const minMs = DIFF === -1 ? 1320 : DIFF === 1 ? 860 : 1040;
+    return Math.max(minMs, base - state.spawned * 28) * (REDUCED ? 1.35 : 1);
   }
   function catchSpawner() {
     if (!state || state.locked || state.mode !== 'catch') return;
+    const gap = catchGapMs();
+    if (state.switching) { later(catchSpawner, 320); return; }
     const r = state.rule;
     const yes = WORDS.filter(r.fn), no = WORDS.filter(w => !r.fn(w));
-    const match = Math.random() < .52;
-    const w = pick(match ? yes : no);
+    const activeTargetCount = state.items.filter(it => it.alive && it.match).length;
+    const wantMatch = (activeTargetCount === 0 && state.missStreak >= 1) ? true : Math.random() < 0.56;
     const { W } = areaSize();
+    const minX = 18, maxX = Math.max(18, W - 86);
+    const now = performance.now();
+    let x = null;
+    if (wantMatch) {
+      // 규칙 1: 이전 목표물로부터 물리적으로 도달 가능한 거리 내에서만 생성
+      const gapSec = Math.max(gap / 1000, Math.min(2.6, (now - (state.lastTargetTime || now)) / 1000));
+      const maxDx = BASKET_SPEED * gapSec * 0.72;
+      const lo = Math.max(minX, Math.round((state.lastTargetX - 34) - maxDx));
+      const hi = Math.min(maxX, Math.round((state.lastTargetX - 34) + maxDx));
+      x = rng(Math.min(lo, hi), Math.max(lo, hi));
+      state.lastTargetX = x + 34;
+      state.lastTargetTime = now;
+      state.missStreak = 0;
+    } else {
+      // 규칙 2: 함정(오답)은 세로 140px 이내 활성 목표물의 가로 95px 이내에 절대 생성 금지
+      const nearTargets = state.items.filter(it => it.alive && it.match && Math.abs(it.y - (-74)) < 140);
+      for (let tries = 0; tries < 24; tries++) {
+        const cand = rng(minX, maxX);
+        const cx = cand + 34;
+        if (!nearTargets.some(t => Math.abs((t.x + 34) - cx) < 95)) {
+          x = cand;
+          break;
+        }
+      }
+      if (x === null) {
+        later(catchSpawner, Math.max(360, gap * 0.45));
+        return;
+      }
+      state.missStreak++;
+    }
+    const w = pick(wantMatch ? yes : no);
     const el = document.createElement('div');
     el.className = 'fall-item';
     el.textContent = w[1];
     $('layer').appendChild(el);
-    const x = rng(18, Math.max(18, W - 86));
-    const speed = (120 / TS()) * (REDUCED ? .65 : 1) * (1 + state.spawned * .02);
+    const baseSpeed = DIFF === -1 ? 105 : DIFF === 1 ? 158 : 132;
+    const speed = baseSpeed * (REDUCED ? .65 : 1) * (1 + Math.min(.38, state.spawned * .02));
     state.items.push({ el, x, y: -74, vy: speed, w, match: r.fn(w), alive: true });
     el.style.left = x + 'px'; el.style.top = '-74px';
     state.spawned++;
-    later(catchSpawner, Math.max(1050, 1700 * TS()));
+    later(catchSpawner, gap);
   }
   function tickCatch(now) {
     rafId = null;
     if (!state || state.mode !== 'catch') return;
     const dt = Math.min(.2, (now - state.last) / 1000); state.last = now;
-    if (moveDir) { state.bx += moveDir * 380 * dt; updateBasket(); }
+    if (moveDir) { state.bx += moveDir * BASKET_SPEED * dt; updateBasket(); }
     const { H } = areaSize();
     const catchY = H - 78;
+    const half = Math.floor(TOTAL / 2);
     for (const it of state.items) {
       if (!it.alive) continue;
       it.y += it.vy * dt;
@@ -703,31 +1102,50 @@
         it.alive = false; it.el.remove();
         if (it.match) {
           const ar = $('area').getBoundingClientRect();
-          state.handled++; gainPoint(it.w[0] + ' 쏙!');
+          state.handled++;
+          showCatchToast(it.w[0] + ' 쏙!');
+          gainPoint(it.w[0] + ' 쏙!');
           confetti(10, (ar.left + state.bx) / innerWidth, Math.min(0.9, (ar.top + H - 40) / innerHeight));
         } else {
           loseLife(`${josa(it.w[0], '은', '는')} ${josa(state.rule.say, '이', '가')} 아니에요 💔`);
         }
         if (checkEnd()) return;
+        if (!state.ruleSwitched && state.handled >= half && state.handled < TOTAL) switchCatchRule();
       } else if (it.y > H + 10) {
         it.alive = false; it.el.remove();
-        if (it.match && !state.locked) { state.handled++; loseLife(josa(it.w[0], '을', '를') + ' 놓쳤어요 💔'); if (checkEnd()) return; }
+        if (it.match && !state.locked && !state.switching) {
+          state.handled++;
+          loseLife(josa(it.w[0], '을', '를') + ' 놓쳤어요 💔');
+          if (checkEnd()) return;
+          if (!state.ruleSwitched && state.handled >= half && state.handled < TOTAL) switchCatchRule();
+        }
       }
     }
     state.items = state.items.filter(it => it.alive);
     if (!state.locked) rafId = requestAnimationFrame(tickCatch);
   }
 
-  /* ── 6. 신규: 무지개 실로폰 연주 ── */
+  /* ── 6. 무지개 실로폰 연주 (10곡 + 미리 듣기 + 4음 미리보기 + 앙코르) ── */
+  function xyloTotalNotes() { return state.songs.reduce((a, s) => a + s.notes.length, 0); }
+  function xyloAccuracyPct() {
+    const done = state.songs.slice(0, state.songIdx).reduce((a, s) => a + s.notes.length, 0) + state.noteIdx;
+    const attempts = done + state.xErrors;
+    return attempts > 0 ? Math.round(done / attempts * 100) : 100;
+  }
+  function updateXyloHud() {
+    if (DIFF === -1) $('lives').textContent = '🎵 자유';
+    else if (DIFF === 0) $('lives').textContent = `🎯 ${xyloAccuracyPct()}%`;
+    else $('lives').textContent = '❤️'.repeat(Math.max(0, state.lives)) + '🤍'.repeat(Math.max(0, 3 - Math.max(0, state.lives)));
+  }
   function beginXylo() {
     const count = TOTAL === 5 ? 2 : 3;
     state.songs = shuffle(SONGS).slice(0, count);
     state.songIdx = 0; state.noteIdx = 0;
-    state.xErrors = 0;
+    state.xErrors = 0; state.previewing = false;
     $('area').innerHTML = `<div class="xylo-wrap"><div class="xylo-bars">${XYLO_KEYS.map((k, i) =>
-      `<button type="button" class="xkey ${EFF() >= 2 ? 'noname' : ''}" data-k="${i}" style="background:${k.c};height:${k.h}%"><span>${k.n}</span><small style="opacity:.6">●</small></button>`).join('')}</div></div>`;
+      `<button type="button" class="xkey ${DIFF === 1 ? 'noname' : ''}" data-k="${i}" style="background:${k.c};height:${k.h}%"><span>${k.n}</span><small style="opacity:.6">●</small></button>`).join('')}</div></div>`;
     $('answers').hidden = false;
-    $('lives').textContent = EFF() <= 0 ? '🎵' : '❤️'.repeat(state.lives);
+    updateXyloHud();
     renderXyloSong();
   }
   function renderXyloSong() {
@@ -736,11 +1154,72 @@
     $('round').textContent = `${state.songIdx + 1} / ${state.songs.length}곡`;
     askRule(`🎵 ${song.title}`);
     document.querySelectorAll('.xkey').forEach(b => b.classList.toggle('target', +b.dataset.k === target));
-    $('answers').innerHTML = `<div class="song-panel"><h3>${song.title} (${state.noteIdx}/${song.notes.length})</h3>
-      <div class="song-dots">${song.notes.map((_, i) => `<span class="${i < state.noteIdx ? 'done' : i === state.noteIdx ? 'cur' : ''}"></span>`).join('')}</div></div>`;
+    const upcoming = song.notes.slice(state.noteIdx, state.noteIdx + 4);
+    const previewHTML = upcoming.map((nIdx, i) => {
+      const k = XYLO_KEYS[nIdx];
+      const label = DIFF === 1 ? '●' : k.n;
+      return `${i > 0 ? '<span class="np-arrow">›</span>' : ''}<span class="np-chip ${i === 0 ? 'first' : ''}" style="background:${k.c}">${label}</span>`;
+    }).join('');
+    $('answers').innerHTML = `<div class="song-panel">
+      <div class="song-head">
+        <h3>${song.title} (${state.noteIdx}/${song.notes.length})</h3>
+        <button type="button" class="xylo-preview-btn ${state.previewing ? 'playing' : ''}" id="xylo-preview">${state.previewing ? '⏹ 멈추기' : '👀 미리 듣기'}</button>
+      </div>
+      <div class="note-preview" aria-label="다음 4음 미리보기">${previewHTML}</div>
+      <div class="song-dots">${song.notes.map((_, i) => `<span class="${i < state.noteIdx ? 'done' : i === state.noteIdx ? 'cur' : ''}"></span>`).join('')}</div>
+    </div>`;
+    updateXyloHud();
+  }
+  function playXyloPreview() {
+    if (!state || state.mode !== 'xylo' || state.locked) return;
+    if (state.previewing) { stopXyloPreview(); return; }
+    const song = state.songs[state.songIdx];
+    if (!song) return;
+    state.previewing = true;
+    const btn = $('xylo-preview');
+    if (btn) { btn.classList.add('playing'); btn.textContent = '⏹ 멈추기'; }
+    say(`🎵 "${song.title}" 멜로디를 들어 봐요!`, true);
+    const stepMs = 310;
+    song.notes.forEach((nIdx, i) => {
+      const t = setTimeout(() => {
+        if (!state || state.mode !== 'xylo' || !state.previewing) return;
+        const keyInfo = XYLO_KEYS[nIdx];
+        if (keyInfo) sndNote(keyInfo.f, .38);
+        const keyBtn = document.querySelector(`.xkey[data-k="${nIdx}"]`);
+        if (keyBtn) {
+          keyBtn.classList.remove('hit'); void keyBtn.offsetWidth; keyBtn.classList.add('hit');
+          const rt = setTimeout(() => keyBtn.classList.remove('hit'), 190);
+          previewTimers.push(rt);
+        }
+      }, i * stepMs);
+      previewTimers.push(t);
+    });
+    const endT = setTimeout(() => {
+      stopXyloPreview();
+      if (state && state.mode === 'xylo' && !state.locked) say('이제 반짝이는 건반을 따라 쳐 봐요! ⭐');
+    }, song.notes.length * stepMs + 260);
+    previewTimers.push(endT);
+  }
+  function playXyloEncore(done) {
+    const arp = [0, 2, 4, 7, 4, 7];
+    const keys = [...document.querySelectorAll('.xkey')];
+    keys.forEach((el, i) => {
+      later(() => {
+        el.classList.remove('dance'); void el.offsetWidth; el.classList.add('dance');
+        later(() => el.classList.remove('dance'), 450);
+      }, i * 65);
+    });
+    arp.forEach((nIdx, i) => {
+      later(() => {
+        const k = XYLO_KEYS[nIdx];
+        if (k) sndNote(k.f, .38);
+      }, i * 115);
+    });
+    later(done, Math.max(1250, arp.length * 115 + 520));
   }
   function tapXylo(btn) {
     if (state.locked || state.mode !== 'xylo') return;
+    if (state.previewing) stopXyloPreview();
     const k = +btn.dataset.k, keyInfo = XYLO_KEYS[k];
     sndNote(keyInfo.f, .55);
     btn.classList.remove('hit'); void btn.offsetWidth; btn.classList.add('hit');
@@ -750,31 +1229,39 @@
     if (k === target) {
       state.noteIdx++;
       onHit();
-      const totalNotes = state.songs.reduce((a, s) => a + s.notes.length, 0);
+      const totalNotes = xyloTotalNotes();
       const doneNotes = state.songs.slice(0, state.songIdx).reduce((a, s) => a + s.notes.length, 0) + state.noteIdx;
       state.score = Math.min(TOTAL, Math.round(doneNotes / totalNotes * TOTAL));
       renderStars();
       if (state.noteIdx >= song.notes.length) {
-        confetti(60); say(`"${song.title}" 완주! 🎉`, true); sndGood();
+        confetti(65); say(`"${song.title}" 완주! 앙코르~ 🎉`, true);
+        state.locked = true;
         state.songIdx++; state.noteIdx = 0;
         if (state.songIdx >= state.songs.length) {
-          state.locked = true;
-          state.score = EFF() >= 1 ? Math.max(1, TOTAL - Math.min(3, Math.floor(state.xErrors / 2))) : TOTAL;
+          if (DIFF === 0) {
+            const pct = xyloAccuracyPct();
+            state.score = Math.max(1, Math.round(TOTAL * Math.max(0.4, pct / 100)));
+          } else if (DIFF === 1) {
+            state.score = Math.max(1, TOTAL - Math.min(3, Math.floor(state.xErrors / 2)));
+          } else {
+            state.score = TOTAL;
+          }
           renderStars();
-          later(finish, 1100);
+          playXyloEncore(finish);
         } else {
-          state.locked = true;
-          later(() => { state.locked = false; renderXyloSong(); }, 1200);
+          playXyloEncore(() => { if (state && state.mode === 'xylo') { state.locked = false; renderXyloSong(); } });
         }
       } else {
         renderXyloSong();
       }
     } else {
       state.xErrors++;
-      if (EFF() >= 1) {
+      if (DIFF === 1) {
         loseLife('별이 반짝이는 건반을 눌러 봐요! 💔');
+        updateXyloHud();
         if (state.lives <= 0) { state.locked = true; later(finish, 700); }
       } else {
+        updateXyloHud();
         say('별이 반짝이는 건반을 눌러 봐요! ⭐');
       }
     }
@@ -783,12 +1270,12 @@
   /* 결과 */
   function finish() {
     clearAll();
-    $('area').querySelectorAll('.bubble, .balloon, .fall-item').forEach(e => e.remove());
+    $('area').querySelectorAll('.bubble, .balloon, .fall-item, .hit-fx, .plus-fx, .catch-toast').forEach(e => e.remove());
     state.score = Math.max(0, Math.min(TOTAL, Math.round(state.score)));
     saveBest();
     const s = state.score;
     $('result-score').textContent = '⭐ ' + s + ' / ' + TOTAL;
-    const outOfLives = state.lives <= 0 && state.mode !== 'xylo';
+    const outOfLives = state.lives <= 0 && (state.mode !== 'xylo' || DIFF === 1);
     const g = gradeResult(s, TOTAL);
     if (g === 'perfect') { $('result-emoji').textContent = '🦄'; $('result-title').textContent = '완벽해요! 아케이드 챔피언!'; $('result-msg').textContent = state.mode === 'xylo' ? '모든 동요를 멋지게 연주했어요!' : '하트를 하나도 잃지 않았어요!'; }
     else if (g === 'great') { $('result-emoji').textContent = '🌈'; $('result-title').textContent = '정말 잘했어요!'; $('result-msg').textContent = outOfLives ? '하트가 다 떨어졌지만 별을 많이 모았어요.' : '조금만 더 하면 별을 다 모을 수 있어요.'; }
@@ -815,13 +1302,23 @@
   }
   function renderDiff() {
     document.querySelectorAll('#diffrow button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.diff === DIFF ? 'true' : 'false'));
+    const dm = pendingMode || (state && state.mode);
+    if (dm) updateDiffNote(dm);
   }
 
   /* 이벤트 */
   document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => openPrestart(b.dataset.mode)));
-  $('answers').addEventListener('click', e => { const b = e.target.closest('.btn'); if (b) tapAnswer(b); });
+  $('answers').addEventListener('click', e => {
+    if (e.target.closest('#xylo-preview')) { playXyloPreview(); return; }
+    if (state && state.mode === 'xylo') return;
+    const b = e.target.closest('.btn');
+    if (b) tapAnswer(b);
+  });
   $('area').addEventListener('click', e => {
     if (!state) return;
+    if (state.mode === 'fall_word' && DIFF === -1 && e.target.closest('.bubble') && state.cur && state.cur.alive) {
+      speak(state.cur.item.say || state.cur.item.ans);
+    }
     if (state.mode === 'mole') { const h = e.target.closest('.hole'); if (h) tapHole(h); }
     if (state.mode === 'xylo') { const k = e.target.closest('.xkey'); if (k) tapXylo(k); }
   });
@@ -855,7 +1352,7 @@
     if (e.key === 'ArrowRight' && moveDir === 1) moveDir = 0;
   });
   document.querySelectorAll('#diffrow button').forEach(b => b.addEventListener('click', () => {
-    DIFF = saveDiff(GAME_KEY, pendingMode || (state && state.mode) || 'x', +b.dataset.diff);
+    DIFF = saveDiff(GAME_KEY, pendingMode || (state && state.mode) || 'fall_math', +b.dataset.diff);
     renderDiff();
   }));
   $('ps-start').addEventListener('click', () => { if (pendingMode) start(pendingMode); });

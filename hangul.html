@@ -83,11 +83,16 @@
     width: 280px; height: 280px; border-radius: 26px; border: 4px dashed #FFB3D1;
     background: #FFF9FC; touch-action: none; cursor: crosshair; box-shadow: inset 0 0 0 3px #FFE4F0;
   }
-  .trace-meter { width: 260px; max-width: 90%; height: 12px; background: #FFD6E7; border-radius: 8px; overflow: hidden; }
-  .trace-meter i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--r2), var(--good)); transition: width .15s; }
+  .trace-info { display: flex; align-items: center; gap: 10px; width: 280px; max-width: 94%; }
+  .trace-step {
+    flex: none; background: #FFE4F0; color: var(--pink-deep); border: 2px solid #FFB3D1;
+    border-radius: 999px; font-family: var(--display); font-size: 16px; padding: 3px 12px; white-space: nowrap;
+  }
+  .trace-meter { flex: 1; height: 12px; background: #FFD6E7; border-radius: 8px; overflow: hidden; }
+  .trace-meter i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--r2), var(--good)); transition: width .12s; }
   .trace-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .trace-btns .btn { font-size: 20px; padding: 10px 22px; }
-  .trace-btns .ok-btn { background: var(--good); box-shadow: 0 5px 0 #4DB369; }
+  .trace-btns .btn { font-size: 19px; padding: 10px 20px; }
+  .trace-btns .demo-btn { background: #FFB74D; color: #fff; box-shadow: 0 5px 0 #D98A22; }
   .trace-btns .clr-btn { background: #fff; color: var(--plum-soft); border: 3px solid #FFD6E7; box-shadow: 0 4px 0 #FFE0EC; }
 
   .tools { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
@@ -111,6 +116,7 @@
 <script src="voice.js"></script>
 <script src="chars.js"></script>
 <script src="common.js"></script>
+<script src="hangul-strokes.js"></script>
 <script src="layout.js"></script>
 <script src="fit.js"></script>
 </head>
@@ -189,10 +195,13 @@
     <div class="tiles" id="tiles" hidden></div>
     <div id="trace-wrap" hidden>
       <canvas id="trace-cv" width="300" height="300"></canvas>
-      <div class="trace-meter"><i id="trace-bar"></i></div>
+      <div class="trace-info">
+        <span class="trace-step" id="trace-step">획 0 / 1</span>
+        <div class="trace-meter"><i id="trace-bar"></i></div>
+      </div>
       <div class="trace-btns">
-        <button type="button" class="btn clr-btn" id="trace-clear">↩ 지우기</button>
-        <button type="button" class="btn ok-btn" id="trace-done">다 썼어요! ✔</button>
+        <button type="button" class="btn demo-btn" id="trace-demo">👀 획 보기</button>
+        <button type="button" class="btn clr-btn" id="trace-clear">↩ 처음부터</button>
       </div>
     </div>
     <div class="tools" id="tools" hidden>
@@ -220,8 +229,10 @@
 (function () {
   const { $, rnd, pick, shuffle, josa, PRAISE, sndGood, sndBad, sndTap, sndWin, sndCombo, confetti, speak, getParamN, loadDiff, saveDiff, initBuddy, onHit, onMiss, gradeResult, reportMission } = RP;
   let hTimers = [];
+  let traceRaf = 0;
+  const stopTraceAnim = () => { if (traceRaf) { cancelAnimationFrame(traceRaf); traceRaf = 0; } };
   const later = (fn, ms) => { const t = setTimeout(fn, ms); hTimers.push(t); return t; };
-  const clearTimers = () => { hTimers.forEach(clearTimeout); hTimers = []; };
+  const clearTimers = () => { hTimers.forEach(clearTimeout); hTimers = []; stopTraceAnim(); };
   const GAME_KEY = 'hangul';
   const ALL_MODES = ['word','syll','cons','order','e','f','chain','opp','trace'];
   let TOTAL = getParamN();
@@ -543,132 +554,357 @@
     return { w, e, ans, choices, blank, tiles };
   }
 
-  /* ── 따라쓰기 Canvas ── */
+  /* ── 따라쓰기 Canvas (필순 획순 엔진) ── */
   const traceCv = $('trace-cv');
   const traceCtx = traceCv.getContext('2d');
-  const maskCv = document.createElement('canvas'); maskCv.width = 300; maskCv.height = 300;
-  const maskCtx = maskCv.getContext('2d', { willReadFrequently: true });
-  let traceDrawing = false, traceMask = null, traceTargetCount = 0, traceHitSet = null, traceOutSet = null, traceOutside = 0, traceStrokes = 0;
-  let lastPt = null;
+  const TRACE_LOGICAL = 300;
+  const TRACE_DPR = Math.min((window.devicePixelRatio || 1), 2);
+  traceCv.width = Math.round(TRACE_LOGICAL * TRACE_DPR);
+  traceCv.height = Math.round(TRACE_LOGICAL * TRACE_DPR);
+  traceCtx.setTransform(TRACE_DPR, 0, 0, TRACE_DPR, 0, 0);
 
-  function drawGuide(ch) {
-    traceCtx.clearRect(0, 0, 300, 300);
-    // 격자 보조선
-    traceCtx.save();
-    traceCtx.strokeStyle = '#FFD6E7'; traceCtx.lineWidth = 2; traceCtx.setLineDash([8, 8]);
-    traceCtx.beginPath(); traceCtx.moveTo(150, 12); traceCtx.lineTo(150, 288); traceCtx.moveTo(12, 150); traceCtx.lineTo(288, 150); traceCtx.stroke();
-    traceCtx.restore();
-    // 점선 가이드 글자
-    traceCtx.save();
-    traceCtx.font = "220px 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
-    traceCtx.textAlign = 'center'; traceCtx.textBaseline = 'middle';
-    traceCtx.fillStyle = 'rgba(255, 95, 162, 0.14)';
-    traceCtx.fillText(ch, 150, 162);
-    traceCtx.strokeStyle = 'rgba(255, 95, 162, 0.45)';
-    traceCtx.lineWidth = 3; traceCtx.setLineDash([6, 6]);
-    traceCtx.strokeText(ch, 150, 162);
-    traceCtx.restore();
+  let traceData = null, traceTracker = null;
+  let wrongStartFlash = 0, popStrokeIdx = -1, popStrokeAt = 0, demoAnim = null;
 
-    // 판정용 마스크 (2배 얇은 샘플링 대신 100% 300x300)
-    maskCtx.clearRect(0, 0, 300, 300);
-    maskCtx.font = "220px 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
-    maskCtx.textAlign = 'center'; maskCtx.textBaseline = 'middle';
-    maskCtx.fillStyle = '#000';
-    maskCtx.fillText(ch, 150, 162);
-    const data = maskCtx.getImageData(0, 0, 300, 300).data;
-    traceMask = new Uint8Array(300 * 300);
-    traceHitSet = new Uint8Array(300 * 300);
-    traceOutSet = new Uint8Array(300 * 300);
-    traceTargetCount = 0; traceOutside = 0; traceStrokes = 0;
-    for (let y = 0; y < 300; y += 3) {
-      for (let x = 0; x < 300; x += 3) {
-        const a = data[(y * 300 + x) * 4 + 3];
-        if (a > 120) { traceMask[y * 300 + x] = 1; traceTargetCount++; }
-      }
-    }
-    updateTraceMeter();
+  function startTraceAnim() {
+    if (traceRaf) return;
+    const tick = now => {
+      traceRaf = 0;
+      if (!state.q || !state.q.trace || $('game').hidden) return;
+      renderTraceCanvas(now);
+      traceRaf = requestAnimationFrame(tick);
+    };
+    traceRaf = requestAnimationFrame(tick);
   }
-  function stampTrace(x, y) {
-    const r = 18;
-    const x0 = Math.max(0, Math.floor((x - r) / 3) * 3);
-    const x1 = Math.min(297, Math.ceil((x + r) / 3) * 3);
-    const y0 = Math.max(0, Math.floor((y - r) / 3) * 3);
-    const y1 = Math.min(297, Math.ceil((y + r) / 3) * 3);
-    for (let yy = y0; yy <= y1; yy += 3) {
-      for (let xx = x0; xx <= x1; xx += 3) {
-        const d2 = (xx - x) * (xx - x) + (yy - y) * (yy - y);
-        if (d2 <= r * r) {
-          const idx = yy * 300 + xx;
-          if (traceMask[idx]) traceHitSet[idx] = 1;
-          else if (d2 <= 64 && !traceOutSet[idx]) { traceOutSet[idx] = 1; traceOutside++; }
+
+  function strokePath(ctx, pts) {
+    if (!pts || !pts.length) return;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  }
+
+  function drawChevron(ctx, x, y, angle, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.7, -size * 0.75);
+    ctx.lineTo(size * 0.55, 0);
+    ctx.lineTo(-size * 0.7, size * 0.75);
+    ctx.strokeStyle = '#FF7A00';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.setLineDash([]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function updateTraceMeter() {
+    if (!traceData || !traceTracker) {
+      $('trace-bar').style.width = '0%';
+      $('trace-step').textContent = '획 0 / 1';
+      return;
+    }
+    const total = traceData.strokes.length;
+    const completed = traceTracker.done ? total : traceTracker.curStroke;
+    $('trace-step').textContent = `획 ${completed} / ${total}`;
+    const rawPct = traceTracker.done
+      ? 100
+      : ((completed + (traceTracker.active ? traceTracker.curProgress * 0.85 : 0)) / total) * 100;
+    const pct = traceTracker.done ? 100 : Math.min(99, Math.max(0, Math.round(rawPct)));
+    $('trace-bar').style.width = pct + '%';
+  }
+
+  function renderTraceCanvas(now) {
+    const ctx = traceCtx;
+    ctx.clearRect(0, 0, TRACE_LOGICAL, TRACE_LOGICAL);
+
+    // 격자 보조선
+    ctx.save();
+    ctx.strokeStyle = '#FFD6E7';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(150, 12); ctx.lineTo(150, 288);
+    ctx.moveTo(12, 150); ctx.lineTo(288, 150);
+    ctx.stroke();
+    ctx.restore();
+
+    if (!traceData || !traceTracker) return;
+    const sw = traceData.strokeWidth;
+    const br = traceData.badgeRadius;
+    const curIdx = traceTracker.curStroke;
+
+    // 1) 전체 글자 연한 실루엣 (가이드)
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const s of traceData.strokes) {
+      strokePath(ctx, s.pts);
+      ctx.strokeStyle = 'rgba(255, 95, 162, 0.14)';
+      ctx.lineWidth = sw;
+      ctx.setLineDash([]);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 95, 162, 0.34)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 6]);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2) 이미 완성한 획 (진한 분홍색)
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < Math.min(curIdx, traceData.strokes.length); i++) {
+      const s = traceData.strokes[i];
+      const popping = (i === popStrokeIdx && now - popStrokeAt < 280);
+      const t = popping ? 1 - (now - popStrokeAt) / 280 : 0;
+      strokePath(ctx, s.pts);
+      if (popping) {
+        ctx.strokeStyle = `rgba(255, 196, 61, ${0.55 * t})`;
+        ctx.lineWidth = sw + 10 * t;
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#FF5FA2';
+      ctx.lineWidth = sw + (popping ? 4 * t : 0);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3) 현재 따라 쓸 획
+    if (!traceTracker.done && curIdx < traceData.strokes.length) {
+      const s = traceData.strokes[curIdx];
+
+      // 강조 트랙
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      strokePath(ctx, s.pts);
+      ctx.strokeStyle = 'rgba(255, 159, 67, 0.25)';
+      ctx.lineWidth = sw + 6;
+      ctx.stroke();
+
+      // 중심 점선
+      strokePath(ctx, s.pts);
+      ctx.strokeStyle = '#FF7A00';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      ctx.restore();
+
+      // 방향 화살표(셰브론)
+      const fracs = s.closed ? [0.25, 0.52, 0.78] : (s.len < 95 ? [0.55] : [0.35, 0.72]);
+      for (const f of fracs) {
+        const pt = HangulStrokes.pointAtFrac(s.pts, f);
+        drawChevron(ctx, pt.x, pt.y, pt.angle, s.closed ? 7 : 8);
+      }
+
+      // 끝점 안내 링 (열린 획)
+      if (!s.closed) {
+        const endPt = s.pts[s.pts.length - 1];
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(endPt.x, endPt.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#FF7A00';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 아이가 현재 긋고 있는 잉크
+      if (traceTracker.userPts.length >= 1) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (traceTracker.userPts.length === 1) {
+          const p0 = traceTracker.userPts[0];
+          ctx.beginPath();
+          ctx.arc(p0.x, p0.y, sw / 2, 0, Math.PI * 2);
+          ctx.fillStyle = '#FF3D8B';
+          ctx.fill();
+        } else {
+          strokePath(ctx, traceTracker.userPts);
+          ctx.strokeStyle = '#FF3D8B';
+          ctx.lineWidth = sw;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 시작 번호 배지 (1, 2, 3...)
+      const startPt = s.pts[0];
+      const flashT = wrongStartFlash ? Math.max(0, 1 - (now - wrongStartFlash) / 500) : 0;
+      const pulse = 1 + 0.08 * Math.sin(now / 260) + 0.28 * flashT;
+      ctx.save();
+      ctx.globalAlpha = traceTracker.active ? 0.35 : 1;
+      ctx.translate(startPt.x, startPt.y);
+      ctx.scale(pulse, pulse);
+      ctx.beginPath();
+      ctx.arc(0, 0, br, 0, Math.PI * 2);
+      ctx.fillStyle = flashT > 0.15 ? '#FF4D6D' : '#FF7A00';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = `bold ${Math.round(br * 1.15)}px 'Jua', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(curIdx + 1), 0, 1);
+      ctx.restore();
+
+      // 데모 애니메이션 ('👀 획 보기')
+      if (demoAnim) {
+        const elapsed = now - demoAnim.start;
+        const dur = 900;
+        const gap = 220;
+        const totalDur = dur + gap;
+        if (elapsed >= totalDur * 2) {
+          demoAnim = null;
+        } else {
+          const cycle = elapsed % totalDur;
+          const frac = Math.min(1, cycle / dur);
+          const upTo = Math.max(1, Math.floor(frac * (s.pts.length - 1)));
+          const trailPts = s.pts.slice(0, upTo + 1);
+          const head = HangulStrokes.pointAtFrac(s.pts, frac);
+          trailPts[trailPts.length - 1] = { x: head.x, y: head.y };
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          strokePath(ctx, trailPts);
+          ctx.strokeStyle = 'rgba(255, 183, 77, 0.72)';
+          ctx.lineWidth = sw * 0.75;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(head.x, head.y, 11, 0, Math.PI * 2);
+          ctx.fillStyle = '#FF9F1C';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#fff';
+          ctx.stroke();
+          ctx.restore();
         }
       }
     }
   }
-  function traceCoverage() {
-    if (!traceTargetCount || !traceHitSet) return 0;
-    let hit = 0;
-    for (let i = 0; i < traceHitSet.length; i++) if (traceHitSet[i]) hit++;
-    return hit / traceTargetCount;
+
+  function drawGuide(ch) {
+    traceData = HangulStrokes.getStrokes(ch);
+    const hard = EFF() >= 1;
+    traceTracker = HangulStrokes.createTracker(traceData, {
+      startTol: hard ? 32 : 36,
+      trackTol: hard ? 28 : 34,
+    });
+    wrongStartFlash = 0;
+    popStrokeIdx = -1;
+    popStrokeAt = 0;
+    demoAnim = null;
+    updateTraceMeter();
+    renderTraceCanvas(performance.now());
+    startTraceAnim();
   }
-  function updateTraceMeter() {
-    const req = EFF() >= 1 ? 0.68 : 0.55;
-    const pct = Math.min(100, Math.round(traceCoverage() / req * 100));
-    $('trace-bar').style.width = pct + '%';
-  }
+
   function getCanvasPt(e) {
     const rect = traceCv.getBoundingClientRect();
     return {
-      x: (e.clientX - rect.left) * (traceCv.width / rect.width),
-      y: (e.clientY - rect.top) * (traceCv.height / rect.height),
+      x: (e.clientX - rect.left) * (TRACE_LOGICAL / rect.width),
+      y: (e.clientY - rect.top) * (TRACE_LOGICAL / rect.height),
     };
   }
+
   traceCv.addEventListener('pointerdown', e => {
-    if (state.locked || !state.q || !state.q.trace) return;
+    if (state.locked || !state.q || !state.q.trace || !traceTracker) return;
     e.preventDefault();
-    traceCv.setPointerCapture(e.pointerId);
-    traceDrawing = true; traceStrokes++;
-    lastPt = getCanvasPt(e);
-    traceCtx.strokeStyle = '#FF5FA2'; traceCtx.fillStyle = '#FF5FA2';
-    traceCtx.lineWidth = 24; traceCtx.lineCap = 'round'; traceCtx.lineJoin = 'round';
-    traceCtx.beginPath(); traceCtx.arc(lastPt.x, lastPt.y, 12, 0, Math.PI * 2); traceCtx.fill();
-    stampTrace(lastPt.x, lastPt.y); updateTraceMeter();
-  });
-  traceCv.addEventListener('pointermove', e => {
-    if (!traceDrawing || !lastPt) return;
+    demoAnim = null;
     const pt = getCanvasPt(e);
-    traceCtx.beginPath(); traceCtx.moveTo(lastPt.x, lastPt.y); traceCtx.lineTo(pt.x, pt.y); traceCtx.stroke();
-    const dist = Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y);
-    const steps = Math.max(1, Math.ceil(dist / 6));
-    for (let s = 1; s <= steps; s++) stampTrace(lastPt.x + (pt.x - lastPt.x) * s / steps, lastPt.y + (pt.y - lastPt.y) * s / steps);
-    lastPt = pt;
-    updateTraceMeter();
+    const res = traceTracker.pointerDown(pt.x, pt.y);
+    if (res.status === 'wrong_start') {
+      wrongStartFlash = performance.now();
+      sndTap();
+      $('feedback').textContent = `${traceTracker.curStroke + 1}번 동그라미부터 써 봐요! 👉`;
+      $('feedback').className = 'feedback';
+    } else if (res.status === 'started') {
+      try { traceCv.setPointerCapture(e.pointerId); } catch (_) {}
+      $('feedback').textContent = '';
+      $('feedback').className = 'feedback';
+      updateTraceMeter();
+      renderTraceCanvas(performance.now());
+    }
   });
+
+  traceCv.addEventListener('pointermove', e => {
+    if (!traceTracker || !traceTracker.active || state.locked) return;
+    const pt = getCanvasPt(e);
+    const res = traceTracker.pointerMove(pt.x, pt.y);
+    if (res.status === 'off_track') {
+      sndBad();
+      $('feedback').textContent = `선을 따라 써 봐요! ${traceTracker.curStroke + 1}번부터 다시 ✏️`;
+      $('feedback').className = 'feedback';
+      updateTraceMeter();
+      renderTraceCanvas(performance.now());
+    } else {
+      updateTraceMeter();
+    }
+  });
+
   function endTraceStroke() {
-    if (!traceDrawing) return;
-    traceDrawing = false; lastPt = null;
-    const req = EFF() >= 1 ? 0.68 : 0.55;
-    if (traceCoverage() >= req && traceOutside < traceTargetCount * 2.5) checkTraceDone();
+    if (!traceTracker || !traceTracker.active) return;
+    const res = traceTracker.pointerUp();
+    if (res.status === 'stroke_complete') {
+      popStrokeIdx = res.completedStroke;
+      popStrokeAt = performance.now();
+      sndTap();
+      $('feedback').textContent = `잘했어요! 이제 ${traceTracker.curStroke + 1}번 획을 써 봐요 ✨`;
+      $('feedback').className = 'feedback good';
+      updateTraceMeter();
+      renderTraceCanvas(performance.now());
+    } else if (res.status === 'char_complete') {
+      popStrokeIdx = res.completedStroke;
+      popStrokeAt = performance.now();
+      updateTraceMeter();
+      renderTraceCanvas(performance.now());
+      state.locked = true;
+      later(() => correct(state.q), 260);
+    } else if (res.status === 'incomplete_stroke') {
+      sndBad();
+      $('feedback').textContent = '끝까지 쭉 이어서 써 봐요! ✏️';
+      $('feedback').className = 'feedback';
+      updateTraceMeter();
+      renderTraceCanvas(performance.now());
+    }
   }
   traceCv.addEventListener('pointerup', endTraceStroke);
   traceCv.addEventListener('pointercancel', endTraceStroke);
-  function checkTraceDone() {
-    if (state.locked || !state.q || !state.q.trace) return;
-    const req = EFF() >= 1 ? 0.68 : 0.55;
-    const cov = traceCoverage();
-    if (cov >= req && traceOutside < traceTargetCount * 3) {
-      $('trace-bar').style.width = '100%';
-      correct(state.q);
-    } else if (traceOutside >= traceTargetCount * 3) {
-      onMiss(); sndBad();
-      $('feedback').textContent = '글자 선을 따라 예쁘게 다시 써 봐요! ✏️';
-    } else {
-      sndBad();
-      $('feedback').textContent = '조금 더 따라 써 봐요! ✏️';
+
+  $('trace-demo').addEventListener('click', () => {
+    if (state.locked || !state.q || !state.q.trace || !traceTracker || traceTracker.done) return;
+    traceTracker.active = false;
+    traceTracker.userPts = [];
+    traceTracker.progressIdx = 0;
+    traceTracker.tracedDist = 0;
+    traceTracker.offTrackSteps = 0;
+    demoAnim = { start: performance.now() };
+    $('feedback').textContent = '화살표 방향을 잘 보고 따라 써 봐요! 👀';
+    $('feedback').className = 'feedback';
+    startTraceAnim();
+  });
+  $('trace-clear').addEventListener('click', () => {
+    if (state.q && state.q.trace && !state.locked && traceTracker) {
+      traceTracker.reset();
+      demoAnim = null;
+      wrongStartFlash = 0;
+      popStrokeIdx = -1;
+      $('feedback').textContent = '';
+      $('feedback').className = 'feedback';
+      updateTraceMeter();
+      renderTraceCanvas(performance.now());
     }
-  }
-  $('trace-clear').addEventListener('click', () => { if (state.q && state.q.trace && !state.locked) { drawGuide(state.q.ch); $('feedback').textContent = ''; } });
-  $('trace-done').addEventListener('click', checkTraceDone);
+  });
 
   /* 화면 렌더링 */
   function renderStars() {
@@ -690,7 +926,7 @@
     state.built = []; state.tries = 0; state.wrongTiles = 0; state.hintActive = false;
 
     if (q.trace) {
-      ask = `점선을 따라 '${q.ch}'를 써 봐요!`;
+      ask = `번호 순서대로 '${q.ch}'를 따라 써 봐요!`;
       html = `<span class="ch hl">${q.ch}</span><span class="ch hint">(${q.w})</span>`;
     } else if (q.chain) {
       ask = `'${q.linkCh}'로 시작하는 낱말을 골라요!`;
@@ -728,10 +964,12 @@
       $('choices').hidden = true; $('tiles').hidden = true; $('tools').hidden = true;
       drawGuide(q.ch);
     } else if (useTiles) {
+      stopTraceAnim();
       $('choices').hidden = true; $('tiles').hidden = false; $('tools').hidden = false;
       $('tiles').className = 'tiles';
       $('tiles').innerHTML = q.tiles.map((c, i) => `<button class="btn tile" id="tile-${i}" data-i="${i}" data-c="${c}">${c}</button>`).join('');
     } else {
+      stopTraceAnim();
       $('choices').hidden = false; $('tiles').hidden = true; $('tools').hidden = true;
       $('choices').className = 'choices' + (q.choices.length === 4 ? ' four' : q.choices.length === 5 ? ' five' : '');
       $('choices').innerHTML = q.choices.map((c, i) =>

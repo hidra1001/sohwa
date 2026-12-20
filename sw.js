@@ -1,6 +1,6 @@
-/* 무지개 놀이터 서비스 워커: 오프라인에서도 놀 수 있게 파일을 저장해요 */
-const VERSION = 'rainbow-202612201334';
-const CORE = ['./', './index.html', './math.html', './hangul.html', './brain.html', './arcade.html', './studio.html', './coloring-art.js', './dots-data.js', './common.css', './common.js', './voice.js', './chars.js',
+/* 무�?�??�?�터 ?�비???�커: ?�프?�인?�서???� ???�게 ?�일???�?�해??*/
+const VERSION = 'rainbow-202612201340';
+const CORE = ['./', './index.html', './math.html', './hangul.html', './hangul-strokes.js', './brain.html', './arcade.html', './studio.html', './coloring-art.js', './dots-data.js', './common.css', './common.js', './voice.js', './chars.js',
   './img/chars/fairy.png', './img/chars/mermaid.png', './img/chars/genie.png', './img/chars/wizard.png',
   './img/chars/elf.png', './img/chars/vampire.png', './img/chars/hero.png', './img/chars/phantom.png',
   './img/chars/robot.png', './img/chars/pixelmon.png', './img/chars/ghost.png', './img/chars/alien.png',
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const isFont = url.hostname.endsWith('googleapis.com') || url.hostname.endsWith('gstatic.com');
   if (url.origin !== location.origin && !isFont) return;
-  // 저장된 것을 먼저 주고, 뒤에서 새 버전을 받아 둬요 (stale-while-revalidate)
+  // ?�?�된 것을 먼�? 주고, ?�에????버전??받아 ?�요 (stale-while-revalidate)
   e.respondWith(caches.open(VERSION).then(async cache => {
     const cached = await cache.match(e.request, { ignoreSearch: url.origin === location.origin });
     const fetching = fetch(e.request).then(res => {

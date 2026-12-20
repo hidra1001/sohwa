@@ -1,34 +1,60 @@
-/* 소화 놀이터 — 그림책 퀄리티 색칠공부 도안(24종 PNG), 원목 모양 퍼즐(10종) (점 잇기 100종은 dots-data.js) */
+/* 소화 놀이터 — 그림책 퀄리티 색칠공부 도안(48종 PNG · 6페이지), 원목 모양 퍼즐(10종) (점 잇기 100종은 dots-data.js) */
 (function () {
   window.COLORING_PAGES = [
-    /* 동물 (6) */
-    { id: 'cat',       name: '아기 고양이',   cat: 'animal',  ico: '🐱', img: 'img/coloring/cat.png' },
-    { id: 'dino',      name: '티라노 공룡',   cat: 'animal',  ico: '🦖', img: 'img/coloring/dino.png' },
-    { id: 'whale',     name: '무지개 고래',   cat: 'animal',  ico: '🐳', img: 'img/coloring/whale.png' },
-    { id: 'puppy',     name: '아기 강아지',   cat: 'animal',  ico: '🐶', img: 'img/coloring/puppy.png' },
-    { id: 'bunny',     name: '토끼와 당근',   cat: 'animal',  ico: '🐰', img: 'img/coloring/bunny.png' },
-    { id: 'panda',     name: '대나무 판다',   cat: 'animal',  ico: '🐼', img: 'img/coloring/panda.png' },
-    /* 환상 (6) */
-    { id: 'unicorn',   name: '날개 유니콘',   cat: 'fantasy', ico: '🦄', img: 'img/coloring/unicorn.png' },
-    { id: 'castle',    name: '마법의 성',     cat: 'fantasy', ico: '🏰', img: 'img/coloring/castle.png' },
-    { id: 'mermaid',   name: '인어공주',      cat: 'fantasy', ico: '🧜', img: 'img/coloring/mermaid.png' },
-    { id: 'princess',  name: '공주님',        cat: 'fantasy', ico: '👸', img: 'img/coloring/princess.png' },
-    { id: 'fairy',     name: '꽃 요정',       cat: 'fantasy', ico: '🧚', img: 'img/coloring/fairy.png' },
-    { id: 'dragon',    name: '아기 용',       cat: 'fantasy', ico: '🐉', img: 'img/coloring/dragon.png' },
-    /* 탈것 (6) */
-    { id: 'rocket',    name: '우주 로켓',     cat: 'vehicle', ico: '🚀', img: 'img/coloring/rocket.png' },
-    { id: 'firetruck', name: '멍멍 소방차',   cat: 'vehicle', ico: '🚒', img: 'img/coloring/firetruck.png' },
-    { id: 'train',     name: '칙칙 기차',     cat: 'vehicle', ico: '🚂', img: 'img/coloring/train.png' },
-    { id: 'airplane',  name: '구름 비행기',   cat: 'vehicle', ico: '✈️', img: 'img/coloring/airplane.png' },
-    { id: 'police',    name: '출동 경찰차',   cat: 'vehicle', ico: '🚓', img: 'img/coloring/police.png' },
-    { id: 'ship',      name: '바다 유람선',   cat: 'vehicle', ico: '🚢', img: 'img/coloring/ship.png' },
-    /* 일상 (6) */
-    { id: 'cake',      name: '생일 케이크',   cat: 'daily',   ico: '🎂', img: 'img/coloring/cake.png' },
-    { id: 'icecream',  name: '아이스크림차',  cat: 'daily',   ico: '🍦', img: 'img/coloring/icecream.png' },
-    { id: 'butterfly', name: '요정 나비',     cat: 'daily',   ico: '🦋', img: 'img/coloring/butterfly.png' },
-    { id: 'house',     name: '무지개 집',     cat: 'daily',   ico: '🏠', img: 'img/coloring/house.png' },
-    { id: 'cupcake',   name: '딸기 컵케이크', cat: 'daily',   ico: '🧁', img: 'img/coloring/cupcake.png' },
-    { id: 'flower',    name: '해바라기 정원', cat: 'daily',   ico: '🌻', img: 'img/coloring/flower.png' },
+    /* 1페이지 (1~8) */
+    { id: 'cat',            name: '아기 고양이',   ico: '🐱', img: 'img/coloring/cat.png' },
+    { id: 'puppy',          name: '아기 강아지',   ico: '🐶', img: 'img/coloring/puppy.png' },
+    { id: 'dino',           name: '티라노 공룡',   ico: '🦖', img: 'img/coloring/dino.png' },
+    { id: 'unicorn',        name: '날개 유니콘',   ico: '🦄', img: 'img/coloring/unicorn.png' },
+    { id: 'rocket',         name: '우주 로켓',     ico: '🚀', img: 'img/coloring/rocket.png' },
+    { id: 'cake',           name: '생일 케이크',   ico: '🎂', img: 'img/coloring/cake.png' },
+    { id: 'princess',       name: '공주님',        ico: '👸', img: 'img/coloring/princess.png' },
+    { id: 'rainbow_garden', name: '무지개 언덕',   ico: '🌈', img: 'img/coloring/rainbow_garden.png' },
+    /* 2페이지 (9~16) */
+    { id: 'bunny',          name: '토끼와 당근',   ico: '🐰', img: 'img/coloring/bunny.png' },
+    { id: 'panda',          name: '대나무 판다',   ico: '🐼', img: 'img/coloring/panda.png' },
+    { id: 'mermaid',        name: '인어공주',      ico: '🧜', img: 'img/coloring/mermaid.png' },
+    { id: 'castle',         name: '마법의 성',     ico: '🏰', img: 'img/coloring/castle.png' },
+    { id: 'firetruck',      name: '멍멍 소방차',   ico: '🚒', img: 'img/coloring/firetruck.png' },
+    { id: 'train',          name: '칙칙 기차',     ico: '🚂', img: 'img/coloring/train.png' },
+    { id: 'icecream',       name: '아이스크림차',  ico: '🍦', img: 'img/coloring/icecream.png' },
+    { id: 'butterfly',      name: '요정 나비',     ico: '🦋', img: 'img/coloring/butterfly.png' },
+    /* 3페이지 (17~24) */
+    { id: 'penguin',        name: '아기 펭귄',     ico: '🐧', img: 'img/coloring/penguin.png' },
+    { id: 'koala',          name: '아기 코알라',   ico: '🐨', img: 'img/coloring/koala.png' },
+    { id: 'fairy',          name: '꽃 요정',       ico: '🧚', img: 'img/coloring/fairy.png' },
+    { id: 'dragon',         name: '아기 용',       ico: '🐉', img: 'img/coloring/dragon.png' },
+    { id: 'airplane',       name: '구름 비행기',   ico: '✈️', img: 'img/coloring/airplane.png' },
+    { id: 'police',         name: '출동 경찰차',   ico: '🚓', img: 'img/coloring/police.png' },
+    { id: 'cupcake',        name: '딸기 컵케이크', ico: '🧁', img: 'img/coloring/cupcake.png' },
+    { id: 'flower',         name: '해바라기 정원', ico: '🌻', img: 'img/coloring/flower.png' },
+    /* 4페이지 (25~32) */
+    { id: 'elephant',       name: '아기 코끼리',   ico: '🐘', img: 'img/coloring/elephant.png' },
+    { id: 'giraffe',        name: '아기 기린',     ico: '🦒', img: 'img/coloring/giraffe.png' },
+    { id: 'lion',           name: '아기 사자',     ico: '🦁', img: 'img/coloring/lion.png' },
+    { id: 'bear',           name: '꿀단지 곰',     ico: '🐻', img: 'img/coloring/bear.png' },
+    { id: 'ship',           name: '바다 유람선',   ico: '🚢', img: 'img/coloring/ship.png' },
+    { id: 'house',          name: '무지개 집',     ico: '🏠', img: 'img/coloring/house.png' },
+    { id: 'whale',          name: '무지개 고래',   ico: '🐳', img: 'img/coloring/whale.png' },
+    { id: 'donut',          name: '스마일 도넛',   ico: '🍩', img: 'img/coloring/donut.png' },
+    /* 5페이지 (33~40) */
+    { id: 'fox',            name: '버섯과 여우',   ico: '🦊', img: 'img/coloring/fox.png' },
+    { id: 'owl',            name: '밤하늘 부엉이', ico: '🦉', img: 'img/coloring/owl.png' },
+    { id: 'turtle',         name: '바다 거북이',   ico: '🐢', img: 'img/coloring/turtle.png' },
+    { id: 'octopus',        name: '아기 문어',     ico: '🐙', img: 'img/coloring/octopus.png' },
+    { id: 'pegasus',        name: '날개 조랑말',   ico: '🐎', img: 'img/coloring/pegasus.png' },
+    { id: 'wizard',         name: '꼬마 마법사',   ico: '🧙', img: 'img/coloring/wizard.png' },
+    { id: 'robot',          name: '하트 로봇',     ico: '🤖', img: 'img/coloring/robot.png' },
+    { id: 'alien',          name: '우주선 외계인', ico: '👽', img: 'img/coloring/alien.png' },
+    /* 6페이지 (41~48) */
+    { id: 'dolphin',        name: '점프 돌고래',   ico: '🐬', img: 'img/coloring/dolphin.png' },
+    { id: 'shark',          name: '왕관 아기상어', ico: '🦈', img: 'img/coloring/shark.png' },
+    { id: 'helicopter',     name: '스마일 헬기',   ico: '🚁', img: 'img/coloring/helicopter.png' },
+    { id: 'excavator',      name: '토끼 포클레인', ico: '🚜', img: 'img/coloring/excavator.png' },
+    { id: 'bus',            name: '노랑 유치원버스', ico: '🚌', img: 'img/coloring/bus.png' },
+    { id: 'balloon',        name: '곰돌이 열기구', ico: '🎈', img: 'img/coloring/balloon.png' },
+    { id: 'pizza',          name: '스마일 피자',   ico: '🍕', img: 'img/coloring/pizza.png' },
+    { id: 'snowman',        name: '겨울 눈사람',   ico: '⛄', img: 'img/coloring/snowman.png' },
   ];
 
   const SPARK = (x, y, s = 1) => `<path d="M${x} ${y - 12 * s} Q${x} ${y} ${x + 12 * s} ${y} Q${x} ${y} ${x} ${y + 12 * s} Q${x} ${y} ${x - 12 * s} ${y} Q${x} ${y} ${x} ${y - 12 * s} Z" fill="#FFF8B8" stroke="#FFB300" stroke-width="1.5"/>`;

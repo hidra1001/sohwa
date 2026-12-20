@@ -1,0 +1,1716 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#5DADE2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>무지개 과학 실험</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+  .mode.mix   { background: #FF70A6; box-shadow: 0 7px 0 #D9467E; } .mode.mix:active   { box-shadow: 0 2px 0 #D9467E; }
+  .mode.scale { background: var(--r2); box-shadow: 0 7px 0 #D9902E; } .mode.scale:active { box-shadow: 0 2px 0 #D9902E; }
+  .mode.cycle { background: var(--r4); box-shadow: 0 7px 0 #5FB25A; } .mode.cycle:active { box-shadow: 0 2px 0 #5FB25A; }
+  .mode.lab   { background: var(--r5); box-shadow: 0 7px 0 #3F8FC2; } .mode.lab:active   { box-shadow: 0 2px 0 #3F8FC2; }
+
+  .sci-mini-svg { width: 1.15em; height: 1.15em; vertical-align: -0.18em; display: inline-block; }
+
+  /* 공통 과학 사실 카드 */
+  .fact-card {
+    margin: 10px auto 0;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background: #FFF9E6;
+    border: 3px solid #FFD54F;
+    color: var(--plum);
+    font-family: var(--display);
+    font-size: clamp(14px, 3.6vw, 17px);
+    line-height: 1.38;
+    text-align: center;
+    box-shadow: 0 4px 0 #F2D16B;
+    animation: pop .35s ease;
+  }
+  .fact-card.good { background: #EAF9EE; border-color: #5FC97A; box-shadow: 0 4px 0 #4DB369; color: #245C36; }
+  .fact-card.warn { background: #FFF0ED; border-color: #FF8A7A; box-shadow: 0 4px 0 #E06B5B; color: #7C2F26; }
+
+  /* 공통 보조 버튼 줄 */
+  .sci-actions {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px;
+  }
+  .sci-btn {
+    border: 0; border-radius: 18px; padding: 10px 15px;
+    font-family: var(--display); font-size: clamp(15px, 3.8vw, 18px);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: transform .12s, box-shadow .12s, opacity .15s;
+  }
+  .sci-btn:active { transform: translateY(3px); }
+  .sci-btn:disabled { opacity: .45; cursor: default; transform: none; }
+  .sci-btn.clear { background: #F3F4F8; color: var(--plum); box-shadow: 0 4px 0 #D2D6E2; }
+  .sci-btn.hint  { background: #FFF3BF; color: #7A5800; border: 2px solid #FFD54F; box-shadow: 0 4px 0 #E0B834; }
+  .sci-btn.check { background: var(--good); color: #fff; box-shadow: 0 4px 0 #43A05C; min-width: 118px; }
+  .sci-btn.sub   { background: #FFE4EC; color: #9C2F5A; box-shadow: 0 4px 0 #E9B1C3; }
+
+  /* ── 1. 색깔 섞기 (mix) ── */
+  .mix-swatches {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+    max-width: 390px; margin: 0 auto 10px;
+  }
+  .swatch-card {
+    background: #fff; border: 3px solid #FFD6E7; border-radius: 20px; padding: 8px 10px;
+    display: flex; align-items: center; gap: 9px; box-shadow: 0 4px 0 #FFE4EF;
+  }
+  .swatch-card.target { border-color: #FF9CC2; background: #FFF9FC; }
+  .swatch-dot {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+    border: 3px solid rgba(91,42,78,.22); box-shadow: inset 0 -4px 8px rgba(0,0,0,.12), inset 0 4px 6px rgba(255,255,255,.45);
+    transition: background-color .35s ease;
+  }
+  .swatch-meta { min-width: 0; text-align: left; }
+  .swatch-meta small { display: block; font-size: 12px; color: #8B607D; font-weight: 700; line-height: 1.1; }
+  .swatch-meta strong { display: block; font-family: var(--display); font-size: clamp(16px, 4vw, 20px); color: var(--plum); line-height: 1.25; }
+  .swatch-vs { font-family: var(--display); font-size: 20px; color: #B88DA9; }
+
+  .beaker-stage {
+    position: relative; width: 100%; max-width: 280px; margin: 0 auto;
+    border-radius: 26px; background: linear-gradient(180deg, #F4FBFF 0%, #FFF7FB 100%);
+    border: 3px solid #D9ECFA; padding: 8px 10px 6px;
+    box-shadow: 0 6px 0 #DCEEFB;
+  }
+  .beaker-stage.shake { animation: shake .42s; }
+  .beaker-stage.win   { border-color: #5FC97A; box-shadow: 0 0 0 4px rgba(95,201,122,.28), 0 6px 0 #5FC97A; }
+  .beaker-svg { display: block; width: 100%; max-height: 196px; height: auto; margin: 0 auto; }
+  .b-liquid-grp { transition: transform .42s cubic-bezier(.34,1.25,.64,1); }
+  .b-liquid-fill { transition: fill .38s ease; }
+  .b-bubble { animation: sciBubble 2.4s ease-in infinite; transform-origin: center; }
+  .b-bubble.b2 { animation-delay: .65s; animation-duration: 2.1s; }
+  .b-bubble.b3 { animation-delay: 1.25s; animation-duration: 2.8s; }
+  .b-bubble.b4 { animation-delay: 1.8s; animation-duration: 2.3s; }
+  .b-fall-drop { animation: dropFall .38s cubic-bezier(.5,0,.85,.45) forwards; }
+  @keyframes sciBubble {
+    0%   { transform: translateY(0) scale(.6); opacity: 0; }
+    25%  { opacity: .7; }
+    100% { transform: translateY(-68px) scale(1.1); opacity: 0; }
+  }
+  @keyframes dropFall {
+    0%   { transform: translateY(-34px) scale(.7); opacity: 0; }
+    25%  { opacity: 1; }
+    100% { transform: translateY(62px) scale(1.08); opacity: 1; }
+  }
+
+  .mix-formula {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+    margin: 8px auto 2px; min-height: 44px;
+  }
+  .f-chip {
+    min-width: 44px; height: 42px; padding: 0 10px; border-radius: 16px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    font-family: var(--display); font-size: 16px;
+    border: 3px solid #FFD6E7; background: #fff; color: var(--plum);
+    cursor: pointer; box-shadow: 0 3px 0 #F0D2DF;
+    animation: pop .25s ease;
+  }
+  .f-chip.empty { border-style: dashed; background: #FFF8FC; color: #C6A2BA; cursor: default; box-shadow: none; animation: none; }
+  .f-chip.ans { border-color: #5FC97A; background: #EAF9EE; color: #245C36; cursor: default; box-shadow: 0 3px 0 #5FC97A; }
+  .f-plus { font-family: var(--display); font-size: 20px; color: #A67E98; }
+
+  .drop-palette {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    max-width: 420px; margin: 0 auto;
+  }
+  .drop-palette.n4 { grid-template-columns: repeat(2, 1fr); max-width: 340px; }
+  .drop-palette.n5 { grid-template-columns: repeat(3, 1fr); }
+  .dropper-btn {
+    border: 0; border-radius: 20px; padding: 11px 8px;
+    font-family: var(--display); font-size: clamp(16px, 4vw, 19px);
+    color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: transform .12s, box-shadow .12s;
+    text-shadow: 0 1px 2px rgba(0,0,0,.22);
+  }
+  .dropper-btn .de { font-size: 26px; line-height: 1.05; text-shadow: none; }
+  .dropper-btn.white { color: var(--plum); text-shadow: none; border: 3px solid #D4DDE8; }
+  .dropper-btn:active { transform: translateY(4px); }
+  .dropper-btn:disabled { opacity: .5; cursor: default; transform: none; }
+  .dropper-btn.hint-glow { animation: hintGlow .65s ease-in-out infinite alternate; }
+  @keyframes hintGlow {
+    from { box-shadow: 0 0 0 0 rgba(255,213,79,.4), 0 5px 0 rgba(0,0,0,.18); transform: scale(1); }
+    to   { box-shadow: 0 0 0 6px rgba(255,213,79,.95), 0 5px 0 rgba(0,0,0,.18); transform: scale(1.06); }
+  }
+
+  /* ── 2. 양팔 저울 (scale) ── */
+  .scale-rule {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+    background: #FFF9E6; border: 3px solid #FFD54F; border-radius: 18px;
+    padding: 7px 14px; margin: 0 auto 8px; max-width: 420px;
+    font-family: var(--display); font-size: clamp(15px, 3.8vw, 19px); color: var(--plum);
+    box-shadow: 0 4px 0 #F2D16B;
+  }
+  .rule-pill {
+    background: #fff; border: 2px solid #F2D16B; border-radius: 14px; padding: 3px 10px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .scale-stage {
+    position: relative; max-width: 420px; margin: 0 auto;
+    background: linear-gradient(180deg, #F5FAFF 0%, #FFF9F2 100%);
+    border: 3px solid #D9ECFA; border-radius: 26px; padding: 6px 6px 4px;
+    box-shadow: 0 6px 0 #DCEEFB;
+  }
+  .scale-stage.win { border-color: #5FC97A; box-shadow: 0 0 0 4px rgba(95,201,122,.28), 0 6px 0 #5FC97A; }
+  .scale-svg { display: block; width: 100%; height: auto; max-height: 235px; }
+  .sc-beam-grp {
+    transform-origin: 180px 76px;
+    transition: transform .48s cubic-bezier(.34,1.35,.64,1);
+  }
+  .sc-pan-hang {
+    transition: transform .48s cubic-bezier(.34,1.35,.64,1);
+  }
+  .sc-glow { opacity: 0; transition: opacity .35s ease; }
+  .scale-stage.win .sc-glow { opacity: 1; animation: sciPulse .9s ease-in-out infinite alternate; }
+  @keyframes sciPulse { from { opacity: .45; } to { opacity: 1; } }
+
+  .scale-status {
+    text-align: center; font-family: var(--display); font-size: 16px; color: #7C5A72;
+    margin: 4px 0 2px; min-height: 22px;
+  }
+  .scale-status.eq { color: #2E8B4A; }
+  .scale-btns {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 420px; margin: 0 auto;
+  }
+  .sc-add-btn {
+    border: 0; border-radius: 20px; padding: 12px 16px; min-width: 96px;
+    font-family: var(--display); font-size: clamp(17px, 4.2vw, 21px);
+    color: #fff; background: var(--r5); box-shadow: 0 5px 0 #3A87BD;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: transform .12s;
+  }
+  .sc-add-btn.alt  { background: var(--r2); box-shadow: 0 5px 0 #D9902E; }
+  .sc-add-btn.w1   { background: #7ED957; box-shadow: 0 5px 0 #55A635; }
+  .sc-add-btn.w2   { background: #5DADE2; box-shadow: 0 5px 0 #3A87BD; }
+  .sc-add-btn.w5   { background: #B57EDC; box-shadow: 0 5px 0 #8E56B6; }
+  .sc-add-btn:active { transform: translateY(3px); }
+  .sc-add-btn:disabled { opacity: .45; cursor: default; transform: none; }
+
+  /* ── 3. 자라는 순서 (cycle) ── */
+  .cyc-head {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin: 0 auto 10px; padding: 6px 14px; border-radius: 20px;
+    background: #EAF9EE; border: 3px solid #96DCA8;
+    font-family: var(--display); font-size: clamp(16px, 4vw, 19px); color: #245C36;
+  }
+  .cyc-head-wrap { text-align: center; }
+  .cyc-slots {
+    display: flex; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: 5px;
+    max-width: 480px; margin: 0 auto;
+  }
+  .cyc-slot {
+    flex: 1 1 0; min-width: 0; min-height: 108px;
+    border-radius: 20px; border: 3px dashed #B8D9C2; background: #F7FDF8;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; padding: 8px 4px; position: relative; cursor: pointer;
+    transition: transform .18s, border-color .18s, background-color .18s;
+  }
+  .cyc-slot .num {
+    position: absolute; top: 5px; left: 7px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #D7EEDF; color: #245C36; font-family: var(--display); font-size: 13px;
+    display: grid; place-items: center;
+  }
+  .cyc-slot .ico { font-size: clamp(30px, 7.5vw, 42px); line-height: 1.05; display: grid; place-items: center; }
+  .cyc-slot .lbl { font-family: var(--display); font-size: clamp(12px, 3vw, 15px); color: var(--plum); text-align: center; line-height: 1.15; word-break: keep-all; }
+  .cyc-slot.filled { border-style: solid; border-color: #7ED957; background: #fff; box-shadow: 0 5px 0 #CFEBD6; }
+  .cyc-slot.empty { cursor: default; }
+  .cyc-slot.checking { transform: scale(1.08); border-color: #FFD54F; background: #FFFDF0; }
+  .cyc-slot.ok { border-style: solid; border-color: #4DB369; background: #EAF9EE; box-shadow: 0 5px 0 #4DB369; }
+  .cyc-slot.ok .num { background: #4DB369; color: #fff; }
+  .cyc-slot.bad { border-style: solid; border-color: #FF6B6B; background: #FFF0EE; box-shadow: 0 5px 0 #E05A5A; animation: shake .38s; }
+  .cyc-slot.bad .num { background: #FF6B6B; color: #fff; }
+  .cyc-arrow {
+    align-self: center; font-family: var(--display); font-size: 18px; color: #7CC290; flex-shrink: 0;
+  }
+  .cyc-tray {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px;
+    max-width: 400px; margin: 0 auto;
+  }
+  .cyc-tray.n3 { grid-template-columns: repeat(3, 1fr); max-width: 440px; }
+  .cyc-card {
+    border: 3px solid #FFD6E7; border-radius: 20px; background: #fff;
+    padding: 10px 6px; min-height: 86px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    box-shadow: 0 5px 0 #FFD0E3; transition: transform .12s, opacity .15s;
+  }
+  .cyc-card .ico { font-size: clamp(32px, 8vw, 42px); line-height: 1.05; display: grid; place-items: center; }
+  .cyc-card .lbl { font-family: var(--display); font-size: clamp(14px, 3.4vw, 17px); color: var(--plum); word-break: keep-all; }
+  .cyc-card:active { transform: translateY(3px); box-shadow: 0 2px 0 #FFD0E3; }
+  .cyc-card:disabled { opacity: .32; cursor: default; transform: none; box-shadow: 0 2px 0 #EEDCE4; }
+
+  /* ── 4. 실험 탐정 (lab) ── */
+  .lab-badge-wrap { text-align: center; margin-bottom: 8px; }
+  .lab-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: 20px;
+    font-family: var(--display); font-size: 16px; color: var(--plum);
+    background: #EEF7FF; border: 3px solid #B5DAF7;
+  }
+  .lab-badge.magnet  { background: #FFF2F2; border-color: #FFB8B8; color: #9E2E2E; }
+  .lab-badge.recycle { background: #EAF9EE; border-color: #9EE0B0; color: #245C36; }
+
+  .lab-stage {
+    position: relative; max-width: 420px; margin: 0 auto;
+    border-radius: 26px; overflow: hidden;
+    border: 3px solid #CBE5F8; background: #F5FBFF;
+    box-shadow: 0 6px 0 #DCEEFB;
+  }
+  .lab-stage.win  { border-color: #5FC97A; box-shadow: 0 0 0 4px rgba(95,201,122,.28), 0 6px 0 #5FC97A; }
+  .lab-stage.miss { border-color: #FF8A7A; animation: shake .38s; }
+  .lab-svg { display: block; width: 100%; height: auto; max-height: 230px; }
+
+  .lab-item-cap {
+    text-align: center; font-family: var(--display);
+    font-size: clamp(20px, 5vw, 25px); color: var(--plum);
+    margin: 8px 0 0;
+  }
+  .lab-item-cap small { display: block; font-family: var(--body, 'Gowun Dodum', sans-serif); font-size: 14px; color: #885C7B; margin-top: 2px; }
+
+  /* 물 실험 애니메이션 */
+  .wave-anim { animation: waveDrift 3.6s ease-in-out infinite alternate; }
+  @keyframes waveDrift { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+  .w-item-grp { transition: transform .65s cubic-bezier(.34,1.35,.64,1); }
+  .w-item-grp.bob { animation: bobWater 1.8s ease-in-out .62s infinite; }
+  .w-item-grp.sink-bob { transform: translate(0, 128px); transition: transform .85s cubic-bezier(.45,0,.78,.88); }
+  .w-item-grp.float-pos { transform: translate(0, 56px); }
+  @keyframes bobWater {
+    0%, 100% { transform: translate(0, 54px) rotate(-3deg); }
+    50%      { transform: translate(0, 62px) rotate(3deg); }
+  }
+  .w-sink-bubble { opacity: 0; }
+  .w-sink-bubble.on { animation: sinkBub 1.6s ease-in infinite; }
+  .w-sink-bubble.b2.on { animation-delay: .35s; }
+  .w-sink-bubble.b3.on { animation-delay: .75s; }
+  @keyframes sinkBub {
+    0%   { transform: translateY(0) scale(.5); opacity: 0; }
+    20%  { opacity: .85; }
+    100% { transform: translateY(-76px) scale(1.1); opacity: 0; }
+  }
+  .w-splash { opacity: 0; }
+  .w-splash.on { animation: splashPop .55s ease-out .48s forwards; }
+  @keyframes splashPop {
+    0%   { opacity: 0; transform: scale(.4); }
+    40%  { opacity: 1; transform: scale(1.1); }
+    100% { opacity: 0; transform: scale(1.45) translateY(-10px); }
+  }
+
+  /* 자석 실험 애니메이션 */
+  .m-item-grp { transition: transform .48s cubic-bezier(.34,1.45,.64,1); }
+  .m-item-grp.snap { transform: translate(-84px, 0); }
+  .m-item-grp.repel { animation: repelShake .52s ease; }
+  @keyframes repelShake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(18px, -4px) rotate(6deg); }
+    55% { transform: translate(10px, 2px) rotate(-4deg); }
+    80% { transform: translate(15px, 0); }
+  }
+  .m-spark { opacity: 0; }
+  .m-spark.on { animation: sparkFlash .65s ease-out .36s forwards; }
+  @keyframes sparkFlash {
+    0%   { opacity: 0; transform: scale(.5); }
+    35%  { opacity: 1; transform: scale(1.18); }
+    100% { opacity: 0; transform: scale(1.45); }
+  }
+
+  /* 분리수거 실험 애니메이션 */
+  .r-lid { transform-box: fill-box; transform-origin: left center; transition: transform .32s cubic-bezier(.34,1.45,.64,1); }
+  .r-lid.open { transform: rotate(-42deg); }
+  .r-item-grp { transition: transform .52s cubic-bezier(.34,1.15,.64,1), opacity .45s ease; }
+  .r-item-grp.toss-p { transform: translate(-114px, 86px) scale(.52); opacity: 0; }
+  .r-item-grp.toss-r { transform: translate(-38px, 86px) scale(.52); opacity: 0; }
+  .r-item-grp.toss-c { transform: translate(38px, 86px) scale(.52); opacity: 0; }
+  .r-item-grp.toss-f { transform: translate(114px, 86px) scale(.52); opacity: 0; }
+  .r-item-grp.bounce { animation: labBounce .48s ease; }
+  @keyframes labBounce {
+    0%, 100% { transform: translate(0, 0); }
+    35% { transform: translate(0, -18px) rotate(-10deg); }
+    65% { transform: translate(0, 12px) rotate(10deg); }
+  }
+
+  .lab-choices {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    max-width: 400px; margin: 0 auto;
+  }
+  .lab-btn {
+    border: 0; border-radius: 22px; padding: 14px 10px;
+    font-family: var(--display); font-size: clamp(17px, 4.2vw, 20px);
+    color: #fff; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    transition: transform .12s, box-shadow .12s, opacity .15s;
+  }
+  .lab-btn .le { font-size: 30px; line-height: 1.05; }
+  .lab-btn:active { transform: translateY(4px); }
+  .lab-btn:disabled { cursor: default; transform: none; }
+  .lab-btn.float { background: #5DADE2; box-shadow: 0 6px 0 #3A87BD; }
+  .lab-btn.sink  { background: #6C7CE0; box-shadow: 0 6px 0 #4B59B5; }
+  .lab-btn.mag-y { background: #FF6B6B; box-shadow: 0 6px 0 #D14A4A; }
+  .lab-btn.mag-n { background: #98A5B8; box-shadow: 0 6px 0 #727E91; }
+  .lab-btn.bin-plastic { background: #3D9DF2; box-shadow: 0 6px 0 #267AC5; }
+  .lab-btn.bin-paper   { background: #FFB347; box-shadow: 0 6px 0 #D68A22; }
+  .lab-btn.bin-can     { background: #5FC97A; box-shadow: 0 6px 0 #3D9F56; }
+  .lab-btn.bin-food    { background: #FF7878; box-shadow: 0 6px 0 #D35151; }
+  .lab-btn.right { background: #4DB369 !important; box-shadow: 0 6px 0 #35874B !important; animation: pop .35s; }
+  .lab-btn.wrong { opacity: .42; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .b-bubble, .b-fall-drop, .wave-anim, .w-item-grp.bob, .w-sink-bubble.on, .w-splash.on,
+    .m-spark.on, .dropper-btn.hint-glow, .fact-card, .scale-stage.win .sc-glow {
+      animation: none !important;
+    }
+    .b-liquid-grp, .sc-beam-grp, .sc-pan-hang, .w-item-grp, .m-item-grp, .r-item-grp, .r-lid {
+      transition-duration: .05s !important;
+    }
+  }
+  @media (max-width: 420px) {
+    .card { padding: 20px 12px 22px; }
+    .mix-swatches { gap: 5px; }
+    .swatch-card { padding: 6px 7px; gap: 6px; }
+    .swatch-dot { width: 36px; height: 36px; }
+    .cyc-slot { min-height: 94px; padding: 7px 2px; }
+    .cyc-arrow { font-size: 14px; }
+    .cyc-tray.n3 { gap: 6px; }
+    .drop-palette { gap: 6px; }
+  }
+</style>
+<link rel="stylesheet" href="layout.css">
+<script src="voice.js"></script>
+<script src="chars.js"></script>
+<script src="common.js"></script>
+<script src="layout.js"></script>
+<script src="fit.js"></script>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <div class="arch" aria-hidden="true">
+    <svg viewBox="0 0 520 130" preserveAspectRatio="xMidYMax meet">
+      <path d="M20 130 A240 240 0 0 1 500 130" fill="none" stroke="#FF6B6B" stroke-width="16"/>
+      <path d="M36 130 A224 224 0 0 1 484 130" fill="none" stroke="#FFB347" stroke-width="16"/>
+      <path d="M52 130 A208 208 0 0 1 468 130" fill="none" stroke="#FFE66D" stroke-width="16"/>
+      <path d="M68 130 A192 192 0 0 1 452 130" fill="none" stroke="#7ED957" stroke-width="16"/>
+      <path d="M84 130 A176 176 0 0 1 436 130" fill="none" stroke="#5DADE2" stroke-width="16"/>
+      <path d="M100 130 A160 160 0 0 1 420 130" fill="none" stroke="#B57EDC" stroke-width="16"/>
+    </svg>
+    <div class="letters">
+      <span style="left:26%;top:40%">🧪</span><span style="left:44%;top:14%">⚖️</span>
+      <span style="left:60%;top:20%">🌱</span><span style="left:72%;top:44%">🧲</span>
+    </div>
+    <div class="cloud l"></div>
+    <div class="cloud r"></div>
+  </div>
+
+  <h1>무지개 과학 실험</h1>
+  <p class="sub">섞고, 재고, 관찰하며 과학 박사가 돼요 🔬</p>
+
+  <section class="card" id="home">
+    <a class="hublink" href="index.html">🏠 놀이터로 돌아가기</a>
+    <p class="sub">몇 살 놀이로 할까요?</p>
+    <div class="level" role="group" aria-label="난이도">
+      <button type="button" id="level-easy" data-level="easy" aria-pressed="true">🌸 6살</button>
+    </div>
+    <p class="level-note" id="level-note"></p>
+    <div class="modes">
+      <button class="btn mode mix" id="mode-mix" data-mode="mix"><span class="ico" id="ico-mix">🧪</span><span id="label-mix"></span></button>
+      <button class="btn mode scale" id="mode-scale" data-mode="scale"><span class="ico" id="ico-scale">⚖️</span><span id="label-scale"></span></button>
+      <button class="btn mode cycle" id="mode-cycle" data-mode="cycle"><span class="ico" id="ico-cycle">🌱</span><span id="label-cycle"></span></button>
+      <button class="btn mode lab" id="mode-lab" data-mode="lab"><span class="ico" id="ico-lab">🧲</span><span id="label-lab"></span></button>
+    </div>
+    <p class="best" id="best"></p>
+  </section>
+
+  <!-- 시작 전 -->
+  <section class="card" id="prestart" hidden>
+    <a class="hublink" href="index.html">🏠 놀이터로 돌아가기</a>
+    <div class="ps">
+      <div class="ps-ico" id="ps-ico"></div>
+      <h2 class="ps-title" id="ps-title"></h2>
+      <p class="ps-desc" id="ps-desc"></p>
+      <p class="ps-level" id="ps-level"></p>
+      <div class="diffrow" id="diffrow"><span>난이도</span><button type="button" data-diff="-1">🌱 쉬움</button><button type="button" data-diff="0">⭐ 보통</button><button type="button" data-diff="1">🔥 도전</button></div>
+      <p class="ps-note" id="ps-note"></p>
+      <button class="btn ps-start" id="ps-start">시작! ▶</button>
+    </div>
+  </section>
+
+  <section class="card" id="game" hidden>
+    <div class="topbar">
+      <span id="round">1 / 10</span>
+      <span class="tag" id="tag"></span>
+      <button id="quit" type="button">처음으로</button>
+    </div>
+    <div class="stars" id="stars" aria-label="모은 별"></div>
+    <p class="ask" id="ask"></p>
+    <div id="area"></div>
+    <div id="brain-ctrl" hidden></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+  </section>
+
+  <section class="card result" id="result" hidden>
+    <div class="big" id="result-emoji">🎉</div>
+    <h2 id="result-title">참 잘했어요!</h2>
+    <p class="score" id="result-score"></p>
+    <p id="result-msg"></p>
+    <div class="actions">
+      <button class="btn again" id="again">한 번 더! 🌟</button>
+      <button class="btn home" id="home-btn">처음으로 🏠</button>
+      <a class="btn hub" id="to-hub" href="index.html" hidden>🏠 놀이터로 돌아가기</a>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const { $, rnd, pick, shuffle, PRAISE, tone, sndGood, sndBad, sndTap, sndSplash, sndWin, sndCombo, confetti, getParamN, loadDiff, saveDiff, initBuddy, onHit, onMiss, gradeResult, reportMission } = RP;
+  const GAME_KEY = 'science';
+  const ALL_MODES = ['mix', 'scale', 'cycle', 'lab'];
+  let TOTAL = getParamN();
+
+  const LEVEL_NAME = { easy: '6살' };
+  const LEVEL_NOTE = { easy: '색깔 섞기 · 양팔 저울 · 자라는 순서 · 실험 탐정' };
+  const MODE_LABEL = {
+    easy: {
+      mix:   ['🧪', '색깔 섞기', '물감을 떨어뜨려 목표 색을 만들어요'],
+      scale: ['⚖️', '양팔 저울', '저울이 똑바르게 되도록 맞춰요'],
+      cycle: ['🌱', '자라는 순서', '자연이 변하는 순서를 배열해요'],
+      lab:   ['🧲', '실험 탐정', '물에 뜰까? 자석에 붙을까? 분리수거!'],
+    },
+  };
+  const modeName = (m, l) => MODE_LABEL[l][m][1];
+
+  const DIFF_DESC = {
+    mix: {
+      '-1': '빨강·노랑·파랑 스포이트 3개 · 2방울 기본 색 섞기',
+      '0':  '스포이트 4개 · 2~3방울 혼합색(분홍·하늘·회색·연두 포함)',
+      '1':  '스포이트 5개 모두 · 3방울 레시피(살구·갈색·민트·남색·연보라)',
+    },
+    scale: {
+      '-1': '같은 물건 하나씩 올리기 · 목표 무게 2~6',
+      '0':  '규칙 카드 보고 섞어 올리기 · 목표 무게 4~10',
+      '1':  '무게추(+1g, +2g, +5g) 블록 조합 · 목표 무게 5~15g',
+    },
+    cycle: {
+      '-1': '3단계 순서 배열 · 제목 힌트가 함께 나와요',
+      '0':  '4단계 생명·자연 주기 · 제목 힌트가 나와요',
+      '1':  '4단계 자연 주기 도전 · 제목 힌트 없이 스스로 풀어요',
+    },
+    lab: {
+      '-1': '물에 뜨기·가라앉기 + 자석 실험 (친근한 물건)',
+      '0':  '물 + 자석 + 분리수거 3가지 실험 모두!',
+      '1':  '알쏭달쏭 물건과 과학 설명까지 3가지 실험 모두 도전!',
+    },
+  };
+
+  /* ── 공통 SVG 미니 아이콘 (이모지가 모호한 단계용) ── */
+  const MINI_SVG = {
+    chrysalis: `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14 Q32 8 56 14" stroke="#6B8E23" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M32 14 L32 22" stroke="#7B5E3A" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="39" rx="12" ry="18" fill="#8CC63F" stroke="#538126" stroke-width="3"/><path d="M23 32 Q32 36 41 32 M22 41 Q32 45 42 41 M24 49 Q32 52 40 49" fill="none" stroke="#538126" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    tadpole:   `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M34 32 Q48 24 58 34" fill="none" stroke="#3D4C53" stroke-width="5" stroke-linecap="round"/><ellipse cx="22" cy="32" rx="14" ry="10" fill="#3D4C53"/><circle cx="16" cy="29" r="3" fill="#fff"/><circle cx="15.5" cy="29" r="1.5" fill="#111"/></svg>`,
+    froglet:   `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M38 35 Q49 30 57 38" fill="none" stroke="#4F9D52" stroke-width="5" stroke-linecap="round"/><ellipse cx="26" cy="34" rx="15" ry="11" fill="#66BB6A" stroke="#3B7D3E" stroke-width="2.5"/><path d="M31 44 L36 53 L43 52" fill="none" stroke="#3B7D3E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="28" r="4" fill="#fff"/><circle cx="18.5" cy="28" r="2" fill="#1B2A1E"/></svg>`,
+    crackedEgg:`<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8 C19 8 12 24 12 38 C12 51 21 58 32 58 C43 58 52 51 52 38 C52 24 45 8 32 8 Z" fill="#FFF8EA" stroke="#C9AE82" stroke-width="3"/><polyline points="14,35 23,30 30,38 38,29 45,37 51,33" fill="none" stroke="#8C6E45" stroke-width="3" stroke-linejoin="round"/></svg>`,
+    dough:     `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="38" rx="23" ry="16" fill="#FBE5B8" stroke="#D4AC6A" stroke-width="3"/><path d="M18 33 Q26 27 32 33 Q39 27 46 33" fill="none" stroke="#D4AC6A" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="40" r="2.2" fill="#E3C184"/><circle cx="40" cy="41" r="2" fill="#E3C184"/></svg>`,
+    foam:      `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="16" width="40" height="32" rx="6" fill="#F8FAFC" stroke="#B6C4D4" stroke-width="3"/><circle cx="22" cy="26" r="2.5" fill="#DCE4EE"/><circle cx="34" cy="24" r="2" fill="#DCE4EE"/><circle cx="43" cy="30" r="2.5" fill="#DCE4EE"/><circle cx="28" cy="37" r="2.5" fill="#DCE4EE"/><circle cx="40" cy="40" r="2" fill="#DCE4EE"/></svg>`,
+    cork:      `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><polygon points="20,16 44,16 48,50 16,50" fill="#C98F5B" stroke="#8D5D33" stroke-width="3" stroke-linejoin="round"/><ellipse cx="32" cy="16" rx="12" ry="4" fill="#DFA772" stroke="#8D5D33" stroke-width="2.5"/><circle cx="26" cy="28" r="2" fill="#9E6A3D"/><circle cx="38" cy="34" r="2.2" fill="#9E6A3D"/><circle cx="29" cy="42" r="1.8" fill="#9E6A3D"/></svg>`,
+    nail:      `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="8" rx="3" fill="#8C97A4" stroke="#535D68" stroke-width="2.5"/><polygon points="27,18 37,18 35,46 32,56 29,46" fill="#AEB8C4" stroke="#535D68" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+    eraser:    `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-18 32 32)"><rect x="12" y="20" width="40" height="24" rx="5" fill="#FF9EB5" stroke="#B8566D" stroke-width="3"/><rect x="34" y="20" width="18" height="24" rx="4" fill="#5DADE2" stroke="#2D75A6" stroke-width="3"/></g></svg>`,
+    woodBlock: `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><polygon points="14,24 32,14 50,24 32,34" fill="#E3B079" stroke="#8F5E2F" stroke-width="2.5" stroke-linejoin="round"/><polygon points="14,24 32,34 32,52 14,42" fill="#C98E52" stroke="#8F5E2F" stroke-width="2.5" stroke-linejoin="round"/><polygon points="50,24 32,34 32,52 50,42" fill="#B57A40" stroke="#8F5E2F" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+    rubberBall:`<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#FF6B6B" stroke="#C73E3E" stroke-width="3"/><path d="M12 29 Q32 41 52 29" fill="none" stroke="#FFE66D" stroke-width="5" stroke-linecap="round"/><ellipse cx="24" cy="21" rx="6" ry="3.5" fill="rgba(255,255,255,.55)" transform="rotate(-25 24 21)"/></svg>`,
+    yogurt:    `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><polygon points="16,20 48,20 42,54 22,54" fill="#FFFFFF" stroke="#B7C4D4" stroke-width="3" stroke-linejoin="round"/><rect x="13" y="13" width="38" height="8" rx="4" fill="#FF85B3" stroke="#C74B7D" stroke-width="2.5"/><path d="M20 35 Q32 42 44 35" fill="none" stroke="#FF85B3" stroke-width="4" stroke-linecap="round"/></svg>`,
+    milkCarton:`<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><polygon points="18,22 32,10 46,22 46,54 18,54" fill="#FFFFFF" stroke="#4D8CC4" stroke-width="3" stroke-linejoin="round"/><rect x="18" y="34" width="28" height="20" fill="#A9D4F7" stroke="#4D8CC4" stroke-width="2.5"/><polygon points="24,18 32,10 40,18" fill="#6BB3EB" stroke="#4D8CC4" stroke-width="2"/></svg>`,
+    tunaCan:   `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="24" width="44" height="24" rx="4" fill="#6DB3E8" stroke="#366B96" stroke-width="3"/><ellipse cx="32" cy="24" rx="22" ry="7" fill="#DCE4EC" stroke="#5A6673" stroke-width="2.5"/><ellipse cx="32" cy="24" rx="14" ry="4" fill="none" stroke="#8C99A6" stroke-width="2"/></svg>`,
+    petBottle: `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><rect x="26" y="7" width="12" height="7" rx="2" fill="#3498DB" stroke="#1E6091" stroke-width="2"/><path d="M25 14 L39 14 L44 25 L44 52 C44 55 41 57 38 57 L26 57 C23 57 20 55 20 52 L20 25 Z" fill="#DDF3FF" stroke="#3498DB" stroke-width="2.8"/><rect x="20" y="32" width="24" height="12" fill="#5DADE2" opacity=".8"/></svg>`,
+    shampoo:   `<svg class="sci-mini-svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M26 11 L40 11 L40 14 L33 14 L33 20" fill="none" stroke="#8E56B6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="20" width="26" height="35" rx="8" fill="#D5B4F0" stroke="#8E56B6" stroke-width="3"/><rect x="24" y="32" width="18" height="12" rx="3" fill="#fff"/></svg>`,
+  };
+  const renderIcon = (ico) => (MINI_SVG[ico] ? MINI_SVG[ico] : ico);
+
+  /* ── 데이터 1: 색깔 섞기 ── */
+  const DROPPERS = {
+    R: { key: 'R', name: '빨강', emoji: '🔴', rgb: [235, 64, 52],   hex: '#EB4034', dark: '#B3271D' },
+    Y: { key: 'Y', name: '노랑', emoji: '🟡', rgb: [250, 212, 50],  hex: '#FAD432', dark: '#C29C0E' },
+    B: { key: 'B', name: '파랑', emoji: '🔵', rgb: [52, 130, 235],  hex: '#3482EB', dark: '#1F5BB0' },
+    W: { key: 'W', name: '하양', emoji: '⚪', rgb: [252, 252, 255], hex: '#FCFCFF', dark: '#B8C4D4' },
+    K: { key: 'K', name: '검정', emoji: '⚫', rgb: [58, 60, 72],    hex: '#3A3C48', dark: '#1E2028' },
+  };
+  const DROP_ORDER = ['R', 'Y', 'B', 'W', 'K'];
+  const MIX_RECIPES = [
+    { id: 'orange',   name: '주황',   drops: ['R','Y'],     hex: '#FF8C24', tiers: [-1, 0], fact: '빨강과 노랑을 섞으면 상큼한 주황이 돼요!' },
+    { id: 'green',    name: '초록',   drops: ['Y','B'],     hex: '#36B368', tiers: [-1, 0], fact: '노랑과 파랑을 섞으면 싱그러운 초록이 돼요!' },
+    { id: 'purple',   name: '보라',   drops: ['R','B'],     hex: '#8E44AD', tiers: [-1, 0], fact: '빨강과 파랑을 섞으면 신비한 보라가 돼요!' },
+    { id: 'pink',     name: '분홍',   drops: ['R','W'],     hex: '#FF8DB8', tiers: [0],     fact: '빨강에 하양을 섞으면 밝고 예쁜 분홍이 돼요!' },
+    { id: 'sky',      name: '하늘',   drops: ['B','W'],     hex: '#77CCF5', tiers: [0],     fact: '파랑에 하양을 섞으면 맑은 하늘색이 돼요!' },
+    { id: 'gray',     name: '회색',   drops: ['W','K'],     hex: '#98A1AD', tiers: [0],     fact: '하양과 검정을 섞으면 차분한 회색이 돼요!' },
+    { id: 'lime',     name: '연두',   drops: ['Y','Y','B'], hex: '#9CE043', tiers: [0, 1],  fact: '노랑 두 방울에 파랑 한 방울이면 상큼한 연두!' },
+    { id: 'apricot',  name: '살구',   drops: ['R','Y','W'], hex: '#FFBA82', tiers: [1],     fact: '주황(빨강+노랑)에 하양을 섞으면 부드러운 살구색!' },
+    { id: 'brown',    name: '갈색',   drops: ['R','Y','B'], hex: '#8D5B3C', tiers: [1],     fact: '빨강, 노랑, 파랑을 모두 섞으면 따뜻한 갈색이 돼요!' },
+    { id: 'mint',     name: '민트',   drops: ['B','Y','W'], hex: '#7CE3C2', tiers: [1],     fact: '초록(노랑+파랑)에 하양을 넣으면 시원한 민트색!' },
+    { id: 'navy',     name: '남색',   drops: ['B','B','K'], hex: '#243A73', tiers: [1],     fact: '파랑 두 방울에 검정 한 방울이면 깊은 밤 남색!' },
+    { id: 'lavender', name: '연보라', drops: ['R','B','W'], hex: '#C39BE8', tiers: [1],     fact: '보라(빨강+파랑)에 하양을 섞으면 포근한 연보라!' },
+  ];
+  const PAIR_BLEND = {
+    'RY': '#FF8C24', 'BY': '#36B368', 'BR': '#8E44AD', 'RW': '#FF8DB8', 'BW': '#77CCF5',
+    'KW': '#98A1AD', 'WY': '#FFF099', 'KY': '#7A7426', 'KR': '#6B2323', 'BK': '#1E3266',
+  };
+  const sortDropsKey = (arr) => arr.slice().sort().join('');
+  function blendLiquidHex(drops) {
+    if (!drops.length) return '#E5F5FF';
+    const k = sortDropsKey(drops);
+    const exact = MIX_RECIPES.find(r => sortDropsKey(r.drops) === k);
+    if (exact) return exact.hex;
+    if (drops.length === 1) return DROPPERS[drops[0]].hex;
+    if (PAIR_BLEND[k]) return PAIR_BLEND[k];
+    let r = 0, g = 0, b = 0;
+    for (const d of drops) { r += DROPPERS[d].rgb[0]; g += DROPPERS[d].rgb[1]; b += DROPPERS[d].rgb[2]; }
+    const n = drops.length;
+    const toHex = x => Math.max(0, Math.min(255, Math.round(x / n))).toString(16).padStart(2, '0');
+    return '#' + toHex(r) + toHex(g) + toHex(b);
+  }
+  function countMap(arr) {
+    const m = {};
+    for (const x of arr) m[x] = (m[x] || 0) + 1;
+    return m;
+  }
+  function sameMultiset(a, b) {
+    return sortDropsKey(a) === sortDropsKey(b);
+  }
+
+  /* ── 데이터 2: 양팔 저울 ── */
+  const SCALE_UNITS = [
+    { unit: '🍎', name: '사과', big: '🍈', bigName: '멜론', bigW: 2, huge: '🍉', hugeName: '수박', hugeW: 3 },
+    { unit: '⭐', name: '별',   big: '🐥', bigName: '병아리', bigW: 2, huge: '🐻', hugeName: '곰돌이', hugeW: 4 },
+    { unit: '🥕', name: '당근', big: '🌽', bigName: '옥수수', bigW: 2, huge: '🎃', hugeName: '호박', hugeW: 3 },
+    { unit: '🍓', name: '딸기', big: '🍊', bigName: '귤', bigW: 2, huge: '🍍', hugeName: '파인애플', hugeW: 3 },
+  ];
+  const WEIGHT_OBJECTS = [
+    { ico: '🧸', name: '곰인형' }, { ico: '📦', name: '택배상자' }, { ico: '🎁', name: '선물상자' },
+    { ico: '🍍', name: '파인애플' }, { ico: '🍉', name: '수박' }, { ico: '🤖', name: '장난감로봇' },
+  ];
+
+  /* ── 데이터 3: 자라는 순서 (12종 × 4단계) ── */
+  const CYCLES = [
+    {
+      id: 'flower', title: '꽃 성장', ico: '🌸', tier: 0,
+      stages: [{ ico: '🌱', label: '씨앗' }, { ico: '🌿', label: '싹' }, { ico: '🌷', label: '봉오리' }, { ico: '🌸', label: '꽃' }],
+      fact: '씨앗이 물과 햇빛을 받으면 싹이 트고 예쁜 꽃이 피어요!',
+    },
+    {
+      id: 'butterfly', title: '나비 변신', ico: '🦋', tier: 0,
+      stages: [{ ico: '🥚', label: '알' }, { ico: '🐛', label: '애벌레' }, { ico: 'chrysalis', label: '번데기' }, { ico: '🦋', label: '나비' }],
+      fact: '애벌레가 번데기 속에서 몸을 바꾼 뒤 멋진 나비가 되어 날아가요!',
+    },
+    {
+      id: 'frog', title: '개구리 성장', ico: '🐸', tier: 1,
+      stages: [{ ico: '🥚', label: '알' }, { ico: 'tadpole', label: '올챙이' }, { ico: 'froglet', label: '뒷다리' }, { ico: '🐸', label: '개구리' }],
+      fact: '올챙이가 자라면 다리가 생기고 꼬리가 사라져 개구리가 돼요!',
+    },
+    {
+      id: 'chicken', title: '닭 성장', ico: '🐔', tier: 0,
+      stages: [{ ico: '🥚', label: '알' }, { ico: 'crackedEgg', label: '금 간 알' }, { ico: '🐥', label: '병아리' }, { ico: '🐔', label: '닭' }],
+      fact: '알을 따뜻하게 품으면 병아리가 깨어나 튼튼한 닭으로 자라요!',
+    },
+    {
+      id: 'water', title: '물의 순환', ico: '💧', tier: 1,
+      stages: [{ ico: '🌊', label: '바다' }, { ico: '☁️', label: '구름' }, { ico: '🌧️', label: '비' }, { ico: '🏞️', label: '강' }],
+      fact: '햇빛에 데워진 물이 수증기로 올라가 구름이 되고, 비가 되어 돌아와요!',
+    },
+    {
+      id: 'appletree', title: '사과나무 사계절', ico: '🌳', tier: 1,
+      stages: [{ ico: '🌸', label: '봄 꽃' }, { ico: '🌳', label: '여름 잎' }, { ico: '🍎', label: '가을 사과' }, { ico: '❄️', label: '겨울 눈' }],
+      fact: '사과나무는 계절에 따라 꽃을 피우고 잎을 키우고 열매를 맺어요!',
+    },
+    {
+      id: 'day', title: '하루 변화', ico: '☀️', tier: 0,
+      stages: [{ ico: '🌅', label: '아침' }, { ico: '☀️', label: '낮' }, { ico: '🌇', label: '저녁' }, { ico: '🌙', label: '밤' }],
+      fact: '지구가 빙글빙글 돌면서 아침, 낮, 저녁, 밤이 차례대로 찾아와요!',
+    },
+    {
+      id: 'moon', title: '달의 모양', ico: '🌙', tier: 1,
+      stages: [{ ico: '🌑', label: '삭' }, { ico: '🌒', label: '초승달' }, { ico: '🌓', label: '반달' }, { ico: '🌕', label: '보름달' }],
+      fact: '달이 지구 주위를 돌면서 햇빛 받는 모양이 조금씩 다르게 보여요!',
+    },
+    {
+      id: 'bread', title: '빵 만들기', ico: '🍞', tier: 0,
+      stages: [{ ico: '🌾', label: '밀' }, { ico: '🥣', label: '밀가루' }, { ico: 'dough', label: '반죽' }, { ico: '🍞', label: '구운 빵' }],
+      fact: '밀을 갈아 밀가루로 만들고, 반죽해 오븐에 구우면 빵이 돼요!',
+    },
+    {
+      id: 'rainbow', title: '무지개', ico: '🌈', tier: 1,
+      stages: [{ ico: '☁️', label: '먹구름' }, { ico: '🌧️', label: '빗방울' }, { ico: '🌦️', label: '햇빛 반짝' }, { ico: '🌈', label: '무지개' }],
+      fact: '비가 온 뒤 햇빛이 물방울을 통과하면 일곱 빛깔 무지개가 떠요!',
+    },
+    {
+      id: 'oak', title: '도토리→참나무', ico: '🌰', tier: 0,
+      stages: [{ ico: '🌰', label: '도토리' }, { ico: '🌱', label: '어린 싹' }, { ico: '🪴', label: '작은 나무' }, { ico: '🌳', label: '큰 참나무' }],
+      fact: '작은 도토리 하나가 오랜 시간을 거쳐 커다란 참나무로 자라요!',
+    },
+    {
+      id: 'snowman', title: '눈사람의 하루', ico: '⛄', tier: 0,
+      stages: [{ ico: '🌨️', label: '눈 펑펑' }, { ico: '⚪', label: '눈 뭉치' }, { ico: '⛄', label: '눈사람' }, { ico: '💧', label: '녹은 물' }],
+      fact: '눈을 뭉쳐 눈사람을 만들지만, 따뜻한 햇빛을 받으면 물로 녹아요!',
+    },
+  ];
+
+  /* ── 데이터 4: 실험 탐정 (water 12 / magnet 12 / recycle 16) ── */
+  const LAB_WATER = [
+    { name: '나무조각',   ico: '🪵', ans: 'float', fact: '나무는 물보다 가벼워서 물 위에 둥둥 떠요!' },
+    { name: '풍선',       ico: '🎈', ans: 'float', fact: '풍선 속에는 가벼운 공기가 가득해서 물에 떠요!' },
+    { name: '오리장난감', ico: '🦆', ans: 'float', fact: '속이 비어 있는 고무 오리는 가벼워서 잘 떠요!' },
+    { name: '스티로폼',   ico: 'foam', ans: 'float', fact: '스티로폼 안에는 아주 작은 공기 구멍이 많아 둥둥 떠요!' },
+    { name: '나뭇잎',     ico: '🍃', ans: 'float', fact: '얇고 가벼운 나뭇잎은 물 위에서 뱃놀이해요!' },
+    { name: '코르크',     ico: 'cork', ans: 'float', fact: '코르크는 나무껍질로 만들어 공기가 많아 물에 떠요!' },
+    { name: '쇠못',       ico: 'nail', ans: 'sink',  fact: '쇠는 물보다 훨씬 무거워서 아래로 쏙 가라앉아요!' },
+    { name: '돌멩이',     ico: '🪨', ans: 'sink',  fact: '단단하고 무거운 돌멩이는 물속 바닥에 가라앉아요!' },
+    { name: '동전',       ico: '🪙', ans: 'sink',  fact: '동전은 금속으로 만들어 물보다 무거워 가라앉아요!' },
+    { name: '열쇠',       ico: '🔑', ans: 'sink',  fact: '금속 열쇠는 무거워서 물속으로 퐁당 가라앉아요!' },
+    { name: '유리구슬',   ico: '🔮', ans: 'sink',  fact: '유리는 물보다 빽빽하고 무거워서 바닥으로 가라앉아요!' },
+    { name: '가위',       ico: '✂️', ans: 'sink',  fact: '쇠로 된 가위 날이 무거워서 물에 가라앉아요!' },
+  ];
+  const LAB_MAGNET = [
+    { name: '철클립',     ico: '📎', ans: 'yes', fact: '철로 만든 클립은 자석에 찰싹 달라붙어요!' },
+    { name: '못',         ico: 'nail', ans: 'yes', fact: '쇠못은 철이 들어 있어서 자석에 꼭 붙어요!' },
+    { name: '가위',       ico: '✂️', ans: 'yes', fact: '가위의 반짝이는 쇠 날이 자석에 찰싹 붙어요!' },
+    { name: '열쇠',       ico: '🔑', ans: 'yes', fact: '철이 섞인 열쇠는 자석에 힘차게 끌려와요!' },
+    { name: '나사',       ico: '🔩', ans: 'yes', fact: '튼튼한 강철 나사는 자석에 잘 달라붙어요!' },
+    { name: '쇠숟가락',   ico: '🥄', ans: 'yes', fact: '자석에 붙는 쇠숟가락은 찰싹! (스테인리스 종류는 다를 수 있어요)' },
+    { name: '연필',       ico: '✏️', ans: 'no',  fact: '나무와 흑연으로 만든 연필은 자석에 붙지 않아요!' },
+    { name: '지우개',     ico: 'eraser', ans: 'no', fact: '말랑한 고무 지우개는 철이 없어서 안 붙어요!' },
+    { name: '나무블록',   ico: 'woodBlock', ans: 'no', fact: '나무는 자석이 끌어당기지 못해서 안 붙어요!' },
+    { name: '플라스틱컵', ico: '🥤', ans: 'no',  fact: '플라스틱은 철이 아니어서 자석에 반응하지 않아요!' },
+    { name: '종이',       ico: '📄', ans: 'no',  fact: '나무로 만든 종이는 자석에 붙지 않아요!' },
+    { name: '고무공',     ico: 'rubberBall', ans: 'no', fact: '고무공은 철이 없어서 자석에 안 붙어요!' },
+  ];
+  const LAB_RECYCLE = [
+    { name: '페트병',     ico: 'petBottle', ans: 'plastic', note: '빈 병을 깨끗이 헹궈서 버려요', fact: '페트병은 라벨을 떼고 찌그러뜨려 플라스틱함에 넣어요!' },
+    { name: '요구르트병', ico: 'yogurt',    ans: 'plastic', fact: '깨끗이 헹군 요구르트병은 플라스틱으로 재활용해요!' },
+    { name: '샴푸통',     ico: 'shampoo',   ans: 'plastic', fact: '다 쓴 샴푸통은 물로 헹군 뒤 플라스틱함에 버려요!' },
+    { name: '플라스틱컵', ico: '🥤',        ans: 'plastic', fact: '일회용 플라스틱 컵은 비우고 플라스틱함에 넣어요!' },
+    { name: '신문지',     ico: '📰',        ans: 'paper',   fact: '신문지는 반듯하게 펼쳐서 종이함에 모아 버려요!' },
+    { name: '상자',       ico: '📦',        ans: 'paper',   fact: '택배 상자는 테이프를 떼고 납작하게 접어 종이함으로!' },
+    { name: '노트',       ico: '📓',        ans: 'paper',   fact: '다 쓴 노트는 스프링을 떼어 종이함에 버려요!' },
+    { name: '우유팩',     ico: 'milkCarton', ans: 'paper',  note: '씻어서 펼쳐 말린 뒤 버려요', fact: '우유팩은 안에 코팅이 있어 씻고 펼쳐 종이팩으로 따로 모아요!' },
+    { name: '콜라캔',     ico: '🥫',        ans: 'can',     note: '알루미늄 캔도 캔·유리함에!', fact: '알루미늄 콜라캔은 자석에 안 붙어도 캔·유리함으로 재활용해요!' },
+    { name: '유리병',     ico: '🫙',        ans: 'can',     fact: '유리병은 내용물을 비우고 깨지지 않게 캔·유리함에 넣어요!' },
+    { name: '참치캔',     ico: 'tunaCan',   ans: 'can',     fact: '참치캔은 기름을 닦고 헹군 뒤 캔·유리함에 버려요!' },
+    { name: '잼병',       ico: '🍯',        ans: 'can',     fact: '깨끗이 씻은 유리 잼병은 캔·유리함으로 가요!' },
+    { name: '사과껍질',   ico: '🍎',        ans: 'food',    fact: '부드러운 과일 껍질은 음식물 쓰레기함에 버려요!' },
+    { name: '바나나껍질', ico: '🍌',        ans: 'food',    fact: '바나나 껍질은 물기를 빼서 음식물함에 넣어요!' },
+    { name: '수박껍질',   ico: '🍉',        ans: 'food',    fact: '수박 껍질은 작게 잘라서 음식물함에 버려요!' },
+    { name: '남은밥',     ico: '🍚',        ans: 'food',    fact: '먹고 남은 밥은 물기를 빼서 음식물함에 버려요!' },
+  ];
+  const BIN_META = {
+    plastic: { label: '플라스틱', ico: '🧴', color: '#3D9DF2', dark: '#267AC5' },
+    paper:   { label: '종이',     ico: '📰', color: '#FFB347', dark: '#D68A22' },
+    can:     { label: '캔·유리',  ico: '🥫', color: '#5FC97A', dark: '#3D9F56' },
+    food:    { label: '음식물',   ico: '🍎', color: '#FF7878', dark: '#D35151' },
+  };
+  const LAB_TRICK_NOTES = {
+    '페트병': '빈 페트병은 뜨지만, 물이 가득 차면 가라앉아요!',
+    '쇠숟가락': '일반 쇠는 붙고, 일부 스테인리스는 안 붙기도 해요',
+    '콜라캔': '알루미늄은 자석엔 안 붙지만 캔으로 재활용해요!',
+    '우유팩': '안쪽에 얇은 코팅이 있어서 일반 종이와 따로 모아요',
+  };
+
+  /* ── 공통 상태 & 타이머 ── */
+  let DIFF = 0, level = 'easy', pendingMode = null, state = null;
+  let timers = [], intervals = [], rafId = null;
+  const DIFF_TXT = () => ' · ' + RP.diffLabel(DIFF);
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  function stopRaf() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+  function clearTimers() {
+    timers.forEach(clearTimeout);
+    intervals.forEach(clearInterval);
+    timers = []; intervals = [];
+    stopRaf();
+  }
+
+  function updatePsNote() {
+    const m = pendingMode || (state && state.mode);
+    const el = $('ps-note');
+    if (el && m && DIFF_DESC[m]) el.textContent = DIFF_DESC[m][String(DIFF)] || DIFF_DESC[m]['0'];
+  }
+  function openPrestart(m) {
+    pendingMode = m;
+    DIFF = loadDiff(GAME_KEY, m);
+    renderDiff();
+    const [ico, title, small] = MODE_LABEL[level][m];
+    $('ps-ico').textContent = ico;
+    $('ps-title').textContent = title;
+    $('ps-desc').textContent = small;
+    $('ps-level').textContent = LEVEL_NAME[level] + ' 과학 실험';
+    updatePsNote();
+    show('prestart');
+  }
+  const bestKey = (l, m) => 'rainbow-science-best-' + l + '-' + m;
+  function loadBest() {
+    try {
+      const parts = ALL_MODES.map(m => {
+        const v = localStorage.getItem(bestKey(level, m));
+        return v ? modeName(m, level) + ' ' + v + '점' : null;
+      }).filter(Boolean);
+      $('best').innerHTML = parts.length ? '🏆 ' + parts.join(' · ') : '';
+    } catch (e) { $('best').textContent = ''; }
+  }
+  function saveBest() {
+    try {
+      const k = bestKey(state.level, state.mode);
+      const prev = +(localStorage.getItem(k) || 0);
+      if (state.score > prev) localStorage.setItem(k, state.score);
+    } catch (e) {}
+  }
+
+  function renderStars(n = state.score) {
+    $('stars').innerHTML = Array.from({ length: TOTAL }, (_, i) => `<span class="${i < n ? 'on' : ''}">⭐</span>`).join('');
+  }
+  function setRound(text) { $('round').textContent = text || ((state.round + 1) + ' / ' + TOTAL); }
+  function say(text, good) { $('feedback').textContent = text; $('feedback').className = 'feedback' + (good ? ' good' : ''); }
+  function ask(text) { $('ask').textContent = text; }
+  function praise() {
+    const combo = onHit();
+    say(pick(PRAISE) + ' 🌟', true);
+    if (combo >= 2) sndCombo(combo); else sndGood();
+    confetti(28);
+  }
+  function advance(nextFn, delay = 1400) {
+    state.round++;
+    if (state.round >= TOTAL) return later(finish, delay);
+    later(nextFn, delay);
+  }
+
+  function start(mode) {
+    clearTimers();
+    state = { mode, level, age: level, round: 0, score: 0, locked: false, tried: false, deck: [], lastId: '' };
+    $('tag').textContent = LEVEL_NAME[level] + DIFF_TXT() + ' · ' + modeName(mode, level);
+    $('brain-ctrl').hidden = false;
+    $('brain-ctrl').innerHTML = '';
+    say('');
+    initBuddy();
+    show('game');
+    renderStars(0);
+    ({ mix: nextMix, scale: nextScale, cycle: nextCycle, lab: nextLab })[mode]();
+  }
+
+  /* ═══════════════════════════════════════════
+     1. 색깔 섞기 실험실 (mix)
+     ═══════════════════════════════════════════ */
+  function drawFromDeck(key, pool, avoidId) {
+    if (!state[key] || !state[key].length) {
+      let next = shuffle(pool);
+      if (avoidId && next.length > 1 && next[0].id === avoidId) {
+        [next[0], next[next.length - 1]] = [next[next.length - 1], next[0]];
+      }
+      state[key] = next;
+    }
+    return state[key].shift();
+  }
+  function mixDroppersFor(recipe) {
+    if (DIFF === -1) return ['R', 'Y', 'B'];
+    if (DIFF === 1) return DROP_ORDER.slice();
+    const need = [...new Set(recipe.drops)];
+    for (const k of ['R', 'Y', 'B', 'W', 'K']) {
+      if (need.length >= 4) break;
+      if (!need.includes(k)) need.push(k);
+    }
+    return DROP_ORDER.filter(k => need.includes(k));
+  }
+  function nextMix() {
+    clearTimers();
+    const pool = MIX_RECIPES.filter(r => r.tiers.includes(DIFF));
+    const recipe = drawFromDeck('mixDeck', pool, state.lastId);
+    state.lastId = recipe.id;
+    state.tried = false;
+    state.locked = false;
+    state.mix = {
+      recipe,
+      droppers: mixDroppersFor(recipe),
+      drops: [],
+      hintKey: null,
+      fallColor: null,
+      won: false,
+      fact: '',
+      factCls: '',
+    };
+    setRound();
+    ask(`「${recipe.name}」 색을 만들어요! (${recipe.drops.length}방울)`);
+    say('');
+    renderMix();
+  }
+  function renderMix() {
+    const M = state.mix;
+    const target = M.recipe;
+    const curHex = blendLiquidHex(M.drops);
+    const maxD = target.drops.length;
+    const fillRatio = M.drops.length === 0 ? 0.14 : Math.min(0.92, 0.18 + (M.drops.length / maxD) * 0.68);
+    // beaker interior y: 42..188 (height 146)
+    const yShift = Math.round((1 - fillRatio) * 138);
+    const fallMarkup = M.fallColor
+      ? `<circle class="b-fall-drop" cx="130" cy="48" r="11" fill="${M.fallColor}" stroke="rgba(255,255,255,.7)" stroke-width="2"/>`
+      : '';
+    const chips = [];
+    for (let i = 0; i < maxD; i++) {
+      if (i > 0) chips.push('<span class="f-plus">+</span>');
+      if (i < M.drops.length) {
+        const d = DROPPERS[M.drops[i]];
+        chips.push(`<button type="button" class="f-chip${M.won ? ' ans' : ''}" data-rm="${i}" aria-label="${d.name} 빼기">${d.emoji} ${d.name}</button>`);
+      } else {
+        chips.push('<span class="f-chip empty">?</span>');
+      }
+    }
+    const factHtml = M.fact ? `<div class="fact-card ${M.factCls}">${M.fact}</div>` : '';
+    $('area').innerHTML = `
+      <div class="mix-swatches">
+        <div class="swatch-card target">
+          <span class="swatch-dot" style="background:${target.hex}"></span>
+          <div class="swatch-meta"><small>목표 색 · ${maxD}방울</small><strong>${target.name}</strong></div>
+        </div>
+        <span class="swatch-vs">≟</span>
+        <div class="swatch-card">
+          <span class="swatch-dot" style="background:${curHex}"></span>
+          <div class="swatch-meta"><small>지금 색</small><strong>${M.drops.length} / ${maxD}방울</strong></div>
+        </div>
+      </div>
+      <div class="beaker-stage${M.won ? ' win' : ''}" id="beaker-stage">
+        <svg class="beaker-svg" viewBox="0 0 260 205" aria-label="실험 비커">
+          <defs>
+            <clipPath id="beakerClip">
+              <path d="M68 42 L192 42 L192 162 Q192 186 168 186 L92 186 Q68 186 68 162 Z"/>
+            </clipPath>
+          </defs>
+          <!-- 떨어지는 물방울 -->
+          ${fallMarkup}
+          <!-- 비커 뒷면 -->
+          <path d="M64 34 L196 34 L196 164 Q196 190 170 190 L90 190 Q64 190 64 164 Z" fill="#FFFFFF" fill-opacity=".86" stroke="#85C1E9" stroke-width="5" stroke-linejoin="round"/>
+          <!-- 액체 -->
+          <g clip-path="url(#beakerClip)">
+            <g class="b-liquid-grp" style="transform:translateY(${yShift}px)">
+              <rect class="b-liquid-fill" x="58" y="42" width="144" height="165" fill="${curHex}"/>
+              <ellipse cx="130" cy="42" rx="68" ry="8" fill="#FFFFFF" fill-opacity=".28"/>
+              <circle class="b-bubble" cx="98" cy="126" r="5" fill="#fff" fill-opacity=".6"/>
+              <circle class="b-bubble b2" cx="144" cy="142" r="4" fill="#fff" fill-opacity=".55"/>
+              <circle class="b-bubble b3" cx="118" cy="158" r="6" fill="#fff" fill-opacity=".5"/>
+              <circle class="b-bubble b4" cx="164" cy="118" r="3.5" fill="#fff" fill-opacity=".6"/>
+            </g>
+          </g>
+          <!-- 눈금 -->
+          <g stroke="#6DA8CE" stroke-width="2.5" stroke-linecap="round" opacity=".7">
+            <line x1="78" y1="145" x2="94" y2="145"/><line x1="78" y1="112" x2="98" y2="112"/><line x1="78" y1="79" x2="94" y2="79"/>
+          </g>
+          <g font-family="Jua, sans-serif" font-size="13" fill="#5D8EB0">
+            <text x="102" y="149">1</text><text x="104" y="116">2</text><text x="100" y="83">3</text>
+          </g>
+          <!-- 유리 반사 -->
+          <path d="M80 54 L80 156 Q80 172 94 176" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+          <!-- 비커 주둥이 -->
+          <path d="M54 32 L206 32" stroke="#85C1E9" stroke-width="8" stroke-linecap="round"/>
+          <path d="M64 34 L196 34 L196 164 Q196 190 170 190 L90 190 Q64 190 64 164 Z" fill="none" stroke="#5DA9DC" stroke-width="4" stroke-linejoin="round"/>
+          ${M.won ? `<text x="130" y="128" text-anchor="middle" font-size="40">✨</text>` : ''}
+        </svg>
+        <div class="mix-formula">${chips.join('')}</div>
+      </div>
+      ${factHtml}
+    `;
+
+    const palCls = M.droppers.length === 4 ? ' n4' : M.droppers.length === 5 ? ' n5' : '';
+    $('brain-ctrl').innerHTML = `
+      <div class="drop-palette${palCls}">
+        ${M.droppers.map(k => {
+          const d = DROPPERS[k];
+          const isW = k === 'W';
+          const glow = M.hintKey === k ? ' hint-glow' : '';
+          return `<button type="button" class="dropper-btn${isW ? ' white' : ''}${glow}" data-drop="${k}" style="background:${d.hex};box-shadow:0 5px 0 ${d.dark}" ${state.locked || M.drops.length >= maxD ? 'disabled' : ''}>
+            <span class="de">${d.emoji}</span><span>${d.name}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="sci-actions">
+        <button type="button" class="sci-btn clear" id="mix-clear" ${state.locked || !M.drops.length ? 'disabled' : ''}>🧹 비우기</button>
+        <button type="button" class="sci-btn hint" id="mix-hint" ${state.locked ? 'disabled' : ''}>💡 힌트</button>
+        <button type="button" class="sci-btn check" id="mix-check" ${state.locked || !M.drops.length ? 'disabled' : ''}>✨ 확인하기</button>
+      </div>
+    `;
+  }
+  function addMixDrop(k) {
+    const M = state.mix;
+    if (state.locked || M.drops.length >= M.recipe.drops.length) return;
+    M.drops.push(k);
+    M.hintKey = null;
+    M.fact = ''; M.factCls = '';
+    M.fallColor = DROPPERS[k].hex;
+    tone(360 + M.drops.length * 95, 0, .14, 'sine', .16);
+    renderMix();
+    later(() => { if (state && state.mix === M) { M.fallColor = null; } }, 390);
+    if (M.drops.length === M.recipe.drops.length) {
+      state.locked = true;
+      later(() => { if (state && state.mix === M) checkMix(true); }, 420);
+    }
+  }
+  function removeMixDrop(idx) {
+    const M = state.mix;
+    if (state.locked || idx < 0 || idx >= M.drops.length) return;
+    M.drops.splice(idx, 1);
+    M.fact = ''; M.factCls = '';
+    sndTap();
+    renderMix();
+  }
+  function clearMix() {
+    const M = state.mix;
+    if (state.locked) return;
+    M.drops = []; M.hintKey = null; M.fact = ''; M.factCls = '';
+    sndTap();
+    renderMix();
+  }
+  function hintMix() {
+    const M = state.mix;
+    if (state.locked) return;
+    const need = countMap(M.recipe.drops);
+    const have = countMap(M.drops);
+    for (const k of Object.keys(have)) {
+      if ((have[k] || 0) > (need[k] || 0)) {
+        M.fact = `앗, ${DROPPERS[k].name} ${DROPPERS[k].emoji} 방울이 다른 것 같아요! 눌러서 빼 보아요.`;
+        M.factCls = 'warn';
+        sndTap();
+        renderMix();
+        return;
+      }
+    }
+    const missing = M.recipe.drops.find(k => (need[k] || 0) > (have[k] || 0));
+    if (missing) {
+      M.hintKey = missing;
+      M.fact = `힌트: ${DROPPERS[missing].name} ${DROPPERS[missing].emoji} 방울을 떨어뜨려 보세요!`;
+      M.factCls = '';
+      sndTap();
+      renderMix();
+    }
+  }
+  function checkMix() {
+    const M = state.mix;
+    if (sameMultiset(M.drops, M.recipe.drops)) {
+      M.won = true;
+      state.locked = true;
+      M.fact = '🧪 ' + M.recipe.fact;
+      M.factCls = 'good';
+      if (!state.tried) { state.score++; praise(); } else { say('이번엔 딱 맞췄어요! 🌟', true); sndGood(); confetti(20); }
+      renderStars();
+      renderMix();
+      advance(nextMix, 1700);
+    } else {
+      state.tried = true;
+      state.locked = false;
+      onMiss();
+      sndBad();
+      if (M.drops.length < M.recipe.drops.length) {
+        M.fact = `아직 ${M.recipe.drops.length - M.drops.length}방울이 더 필요해요!`;
+        M.factCls = 'warn';
+        say('방울을 더 떨어뜨려 보세요! 💧');
+      } else {
+        M.fact = '조금 다른 색이 나왔어요! 칩을 눌러 빼거나 비우고 다시 섞어 볼까요?';
+        M.factCls = 'warn';
+        say('다시 섞어 볼까요? 🍀');
+      }
+      renderMix();
+      const bs = $('beaker-stage');
+      if (bs) { bs.classList.remove('shake'); void bs.offsetWidth; bs.classList.add('shake'); }
+    }
+  }
+
+  /* ═══════════════════════════════════════════
+     2. 양팔 저울 맞추기 (scale)
+     ═══════════════════════════════════════════ */
+  function makeScaleProblem() {
+    if (DIFF === -1) {
+      const u = pick(SCALE_UNITS);
+      const target = 2 + rnd(5); // 2..6
+      const leftItems = Array.from({ length: target }, () => ({ ico: u.unit, w: 1, label: '' }));
+      return {
+        tier: -1, u, target, leftItems,
+        rightItems: [],
+        rules: [`${u.unit} 하나씩 똑같이 올려요`],
+        buttons: [{ kind: 'add', ico: u.unit, label: '+ ' + u.unit, w: 1, cls: '' }],
+        eqText: () => `${u.unit} × ${target} = ${u.unit} × ${target}!`,
+      };
+    }
+    if (DIFF === 0) {
+      const u = pick(SCALE_UNITS);
+      const target = 4 + rnd(7); // 4..10
+      const useHuge = target >= u.hugeW + 1 && Math.random() < 0.65;
+      const leftItems = [];
+      let rem = target;
+      if (useHuge) {
+        leftItems.push({ ico: u.huge, w: u.hugeW, label: '' });
+        rem -= u.hugeW;
+      }
+      while (rem >= u.bigW && Math.random() < 0.55) {
+        leftItems.push({ ico: u.big, w: u.bigW, label: '' });
+        rem -= u.bigW;
+      }
+      while (rem > 0) {
+        leftItems.push({ ico: u.unit, w: 1, label: '' });
+        rem -= 1;
+      }
+      return {
+        tier: 0, u, target, leftItems,
+        rightItems: [],
+        rules: [`${u.huge} = ${u.unit}×${u.hugeW}`, `${u.big} = ${u.unit}×${u.bigW}`],
+        buttons: [
+          { kind: 'add', ico: u.big,  label: `+ ${u.big} (${u.bigW})`, w: u.bigW, cls: 'alt' },
+          { kind: 'add', ico: u.unit, label: `+ ${u.unit} (1)`,        w: 1,      cls: '' },
+        ],
+        eqText: () => `${target} = ${state.sc.rightItems.map(x => `${x.ico}(${x.w})`).join(' + ')}`,
+      };
+    }
+    // tier 1: multi-weight blocks (+1g, +2g, +5g)
+    const obj = pick(WEIGHT_OBJECTS);
+    const target = 5 + rnd(11); // 5..15
+    return {
+      tier: 1, obj, target,
+      leftItems: [{ ico: obj.ico, w: target, label: target + 'g', big: true }],
+      rightItems: [],
+      rules: [`${obj.ico} ${obj.name} = ${target}g`, '무게추로 똑같이 맞춰요!'],
+      buttons: [
+        { kind: 'add', ico: '1g', label: '+1g', w: 1, cls: 'w1', isBlock: true },
+        { kind: 'add', ico: '2g', label: '+2g', w: 2, cls: 'w2', isBlock: true },
+        { kind: 'add', ico: '5g', label: '+5g', w: 5, cls: 'w5', isBlock: true },
+      ],
+      eqText: () => `${obj.name} ${target}g = ${state.sc.rightItems.map(x => x.w + 'g').join(' + ')}`,
+    };
+  }
+  function nextScale() {
+    clearTimers();
+    state.tried = false;
+    state.locked = false;
+    state.sc = { ...makeScaleProblem(), won: false, fact: '', factCls: '' };
+    setRound();
+    ask(DIFF === 1 ? '무게추를 올려 양팔 저울을 똑바르게 맞춰요!' : '오른쪽에 올려 저울이 똑바르게 되도록 맞춰요!');
+    say('');
+    renderScale();
+  }
+  function panItemsSVG(items, cx, baseY) {
+    if (!items.length) return '';
+    // block mode or emoji items
+    const isBlockMode = items.some(x => x.isBlock);
+    if (isBlockMode) {
+      const cols = items.length > 8 ? 5 : Math.min(4, items.length);
+      const cellW = cols === 5 ? 21 : 28;
+      const bw = cols === 5 ? 19 : 24;
+      const bh = cols === 5 ? 18 : 20;
+      const rowH = cols === 5 ? 20 : 24;
+      const fsz = cols === 5 ? 9.5 : 11;
+      return items.map((it, i) => {
+        const col = i % cols, row = Math.floor(i / cols);
+        const rowLen = Math.min(cols, items.length - row * cols);
+        const x = cx - (rowLen * cellW) / 2 + col * cellW + (cellW - bw) / 2;
+        const y = baseY - (bh + 2) - row * rowH;
+        const fill = it.w === 5 ? '#B57EDC' : it.w === 2 ? '#5DADE2' : '#7ED957';
+        const stroke = it.w === 5 ? '#7E4AA6' : it.w === 2 ? '#347BA9' : '#4E9A32';
+        return `<g><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="2"/><text x="${x + bw / 2}" y="${y + bh * 0.68}" text-anchor="middle" font-family="Jua,sans-serif" font-size="${fsz}" fill="#fff">${it.w}g</text></g>`;
+      }).join('');
+    }
+    if (items.length === 1 && items[0].big) {
+      const it = items[0];
+      return `<text x="${cx}" y="${baseY - 12}" text-anchor="middle" font-size="40">${it.ico}</text>
+              <rect x="${cx - 26}" y="${baseY - 64}" width="52" height="22" rx="10" fill="#FFE66D" stroke="#D9A624" stroke-width="2"/>
+              <text x="${cx}" y="${baseY - 49}" text-anchor="middle" font-family="Jua,sans-serif" font-size="13" fill="#5B2A4E">${it.label}</text>`;
+    }
+    const cols = items.length <= 3 ? items.length : items.length <= 6 ? 3 : 4;
+    const step = items.length <= 4 ? 26 : 22;
+    const fsize = items.length <= 4 ? 26 : 21;
+    return items.map((it, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      const rowLen = Math.min(cols, items.length - row * cols);
+      const x = cx - ((rowLen - 1) * step) / 2 + col * step;
+      const y = baseY - 10 - row * 24;
+      return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${fsize}">${it.ico}</text>`;
+    }).join('');
+  }
+  function renderScale() {
+    const S = state.sc;
+    const leftW = S.target;
+    const rightW = S.rightItems.reduce((a, b) => a + b.w, 0);
+    const deg = Math.max(-24, Math.min(24, (rightW - leftW) * 5));
+    const statusTxt = S.won
+      ? '⚖️ 완벽하게 똑같아요!'
+      : rightW === 0
+        ? '오른쪽 접시가 비어 있어요'
+        : rightW < leftW
+          ? '오른쪽이 더 가벼워요'
+          : rightW > leftW
+            ? '오른쪽이 더 무거워요'
+            : '오! 똑바른 것 같아요! 확인을 눌러 보세요!';
+    const rBadge = S.tier === 1 ? `${rightW}g` : `${rightW}`;
+    const lBadge = S.tier === 1 ? `${leftW}g` : `?`;
+    const factHtml = S.fact ? `<div class="fact-card ${S.factCls}">${S.fact}</div>` : '';
+    $('area').innerHTML = `
+      <div class="scale-rule">${S.rules.map(r => `<span class="rule-pill">${r}</span>`).join('')}</div>
+      <div class="scale-stage${S.won ? ' win' : ''}" id="scale-stage">
+        <svg class="scale-svg" viewBox="0 0 360 232" aria-label="양팔 저울">
+          <!-- 황금 빛 (균형 달성 시) -->
+          <circle class="sc-glow" cx="180" cy="76" r="34" fill="#FFE66D" opacity=".55"/>
+          <circle class="sc-glow" cx="180" cy="76" r="20" fill="#FFF8CC" opacity=".8"/>
+          <!-- 받침대 -->
+          <rect x="116" y="206" width="128" height="18" rx="9" fill="#8C6D8A"/>
+          <rect x="171" y="76" width="18" height="132" rx="8" fill="#A889A6"/>
+          <polygon points="180,54 162,84 198,84" fill="#FFB347" stroke="#D9902E" stroke-width="3" stroke-linejoin="round"/>
+          <!-- 기울어지는 저울대 -->
+          <g class="sc-beam-grp" style="transform:rotate(${deg}deg)">
+            <rect x="66" y="69" width="228" height="14" rx="7" fill="${S.won ? '#5FC97A' : '#5DADE2'}" stroke="${S.won ? '#3D9E55' : '#3A87BD'}" stroke-width="3"/>
+            <circle cx="180" cy="76" r="10" fill="#FFE66D" stroke="#D9902E" stroke-width="3"/>
+            <!-- 왼쪽 접시 -->
+            <g transform="translate(76,76)">
+              <g class="sc-pan-hang" style="transform:rotate(${-deg}deg)">
+                <line x1="0" y1="0" x2="-36" y2="78" stroke="#8C97A4" stroke-width="3"/>
+                <line x1="0" y1="0" x2="36" y2="78" stroke="#8C97A4" stroke-width="3"/>
+                <path d="M-50 78 Q0 100 50 78 Z" fill="#FFE0EC" stroke="#E08AAD" stroke-width="3" stroke-linejoin="round"/>
+                ${panItemsSVG(S.leftItems, 0, 82)}
+                <rect x="-24" y="96" width="48" height="21" rx="10" fill="#fff" stroke="#E08AAD" stroke-width="2"/>
+                <text x="0" y="111" text-anchor="middle" font-family="Jua,sans-serif" font-size="12" fill="#7C3C5A">${S.won ? (S.tier === 1 ? leftW + 'g' : leftW) : lBadge}</text>
+              </g>
+            </g>
+            <!-- 오른쪽 접시 -->
+            <g transform="translate(284,76)">
+              <g class="sc-pan-hang" style="transform:rotate(${-deg}deg)">
+                <line x1="0" y1="0" x2="-36" y2="78" stroke="#8C97A4" stroke-width="3"/>
+                <line x1="0" y1="0" x2="36" y2="78" stroke="#8C97A4" stroke-width="3"/>
+                <path d="M-50 78 Q0 100 50 78 Z" fill="#E3F3FF" stroke="#6FAFE0" stroke-width="3" stroke-linejoin="round"/>
+                ${panItemsSVG(S.rightItems, 0, 82)}
+                <rect x="-24" y="96" width="48" height="21" rx="10" fill="#fff" stroke="#6FAFE0" stroke-width="2"/>
+                <text x="0" y="111" text-anchor="middle" font-family="Jua,sans-serif" font-size="12" fill="#2A6592">${rBadge}</text>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <p class="scale-status${S.won || rightW === leftW ? ' eq' : ''}">${statusTxt}</p>
+      </div>
+      ${factHtml}
+    `;
+    $('brain-ctrl').innerHTML = `
+      <div class="scale-btns">
+        ${S.buttons.map((b, i) => `<button type="button" class="sc-add-btn ${b.cls}" data-sc-add="${i}" ${state.locked || S.rightItems.length >= 15 ? 'disabled' : ''}>${b.label}</button>`).join('')}
+      </div>
+      <div class="sci-actions">
+        <button type="button" class="sci-btn sub" id="sc-pop" ${state.locked || !S.rightItems.length ? 'disabled' : ''}>↩ 하나 빼기</button>
+        <button type="button" class="sci-btn clear" id="sc-clear" ${state.locked || !S.rightItems.length ? 'disabled' : ''}>🧹 비우기</button>
+        <button type="button" class="sci-btn check" id="sc-check" ${state.locked ? 'disabled' : ''}>⚖️ 확인!</button>
+      </div>
+    `;
+  }
+  function addScaleItem(idx) {
+    const S = state.sc;
+    if (state.locked || S.rightItems.length >= 15) return;
+    const b = S.buttons[idx];
+    if (!b) return;
+    S.rightItems.push({ ico: b.ico, w: b.w, isBlock: !!b.isBlock });
+    S.fact = ''; S.factCls = '';
+    const rw = S.rightItems.reduce((a, x) => a + x.w, 0);
+    tone(rw === S.target ? 659 : 380 + Math.min(280, rw * 18), 0, .1, 'triangle', .14);
+    renderScale();
+  }
+  function popScaleItem() {
+    const S = state.sc;
+    if (state.locked || !S.rightItems.length) return;
+    S.rightItems.pop(); S.fact = ''; S.factCls = '';
+    sndTap(); renderScale();
+  }
+  function clearScale() {
+    const S = state.sc;
+    if (state.locked) return;
+    S.rightItems = []; S.fact = ''; S.factCls = '';
+    sndTap(); renderScale();
+  }
+  function checkScale() {
+    const S = state.sc;
+    if (state.locked) return;
+    const rw = S.rightItems.reduce((a, x) => a + x.w, 0);
+    if (rw === S.target) {
+      S.won = true;
+      state.locked = true;
+      S.fact = '⚖️ 똑같아요! ' + S.eqText();
+      S.factCls = 'good';
+      if (!state.tried) { state.score++; praise(); } else { say('똑바로 맞췄어요! 🌟', true); sndGood(); confetti(20); }
+      renderStars(); renderScale();
+      advance(nextScale, 1650);
+    } else {
+      state.tried = true;
+      onMiss(); sndBad();
+      if (rw < S.target) {
+        S.fact = '오른쪽이 더 가벼워요! 조금 더 올려 볼까요?';
+        say('오른쪽이 더 가벼워요! ⬆️');
+      } else {
+        S.fact = '조금 더 무거워요! 오른쪽에서 덜어 볼까요?';
+        say('오른쪽이 조금 더 무거워요! ⬇️');
+      }
+      S.factCls = 'warn';
+      renderScale();
+    }
+  }
+
+  /* ═══════════════════════════════════════════
+     3. 자라는 순서 — 생명·자연 주기 (cycle)
+     ═══════════════════════════════════════════ */
+  function nextCycle() {
+    clearTimers();
+    const pool = DIFF === 1 ? [...CYCLES.filter(c => c.tier === 1), ...CYCLES.filter(c => c.tier === 0)] : CYCLES;
+    const cycle = drawFromDeck('cycleDeck', pool, state.lastId);
+    state.lastId = cycle.id;
+    state.tried = false;
+    state.locked = false;
+    let stages = cycle.stages.map((s, idx) => ({ ...s, id: idx }));
+    if (DIFF === -1) {
+      const start = Math.random() < 0.5 ? 0 : 1;
+      stages = stages.slice(start, start + 3);
+    }
+    state.cy = {
+      cycle,
+      answer: stages,
+      tray: shuffle(stages.map((s, i) => ({ ...s, trayIdx: i }))),
+      slots: Array(stages.length).fill(null),
+      slotState: Array(stages.length).fill(''),
+      won: false,
+      fact: '',
+      factCls: '',
+    };
+    setRound();
+    ask(DIFF === 1 ? '그림을 보고 일어나는 순서대로 배열해요!' : `「${cycle.title}」 순서대로 놓아 보아요!`);
+    say('');
+    renderCycle();
+  }
+  function renderCycle() {
+    const C = state.cy;
+    const n = C.answer.length;
+    const headHtml = DIFF < 1 ? `<div class="cyc-head-wrap"><span class="cyc-head">${C.cycle.ico} ${C.cycle.title}</span></div>` : '';
+    const slotParts = [];
+    for (let i = 0; i < n; i++) {
+      if (i > 0) slotParts.push('<span class="cyc-arrow" aria-hidden="true">➔</span>');
+      const it = C.slots[i];
+      const st = C.slotState[i] || '';
+      if (it) {
+        slotParts.push(`<button type="button" class="cyc-slot filled ${st}" data-slot="${i}" aria-label="${i + 1}번 ${it.label} 빼기">
+          <span class="num">${st === 'ok' ? '✓' : i + 1}</span>
+          <span class="ico">${renderIcon(it.ico)}</span>
+          <span class="lbl">${it.label}</span>
+        </button>`);
+      } else {
+        slotParts.push(`<div class="cyc-slot empty"><span class="num">${i + 1}</span><span class="ico" style="opacity:.28">?</span></div>`);
+      }
+    }
+    const usedIds = new Set(C.slots.filter(Boolean).map(x => x.id));
+    const allFilled = C.slots.every(Boolean);
+    const factHtml = C.fact ? `<div class="fact-card ${C.factCls}">${C.fact}</div>` : '';
+    $('area').innerHTML = `${headHtml}<div class="cyc-slots">${slotParts.join('')}</div>${factHtml}`;
+    $('brain-ctrl').innerHTML = `
+      <div class="cyc-tray${n === 3 ? ' n3' : ''}">
+        ${C.tray.map((it, i) => `
+          <button type="button" class="cyc-card" data-card="${i}" ${state.locked || usedIds.has(it.id) ? 'disabled' : ''}>
+            <span class="ico">${renderIcon(it.ico)}</span>
+            <span class="lbl">${it.label}</span>
+          </button>`).join('')}
+      </div>
+      <div class="sci-actions">
+        <button type="button" class="sci-btn clear" id="cyc-clear" ${state.locked || C.slots.every(x => !x) ? 'disabled' : ''}>🧹 다시 놓기</button>
+        <button type="button" class="sci-btn check" id="cyc-check" ${state.locked || !allFilled ? 'disabled' : ''}>✔ 확인하기</button>
+      </div>
+    `;
+  }
+  function pickCycleCard(trayIdx) {
+    const C = state.cy;
+    if (state.locked) return;
+    const it = C.tray[trayIdx];
+    const emptyIdx = C.slots.findIndex(x => !x);
+    if (!it || emptyIdx === -1) return;
+    C.slots[emptyIdx] = it;
+    C.slotState[emptyIdx] = '';
+    C.fact = ''; C.factCls = '';
+    tone(400 + emptyIdx * 80, 0, .09, 'sine', .12);
+    renderCycle();
+  }
+  function removeCycleSlot(slotIdx) {
+    const C = state.cy;
+    if (state.locked || !C.slots[slotIdx]) return;
+    C.slots[slotIdx] = null;
+    C.slotState[slotIdx] = '';
+    C.fact = ''; C.factCls = '';
+    sndTap();
+    renderCycle();
+  }
+  function clearCycle() {
+    const C = state.cy;
+    if (state.locked) return;
+    C.slots = Array(C.answer.length).fill(null);
+    C.slotState = Array(C.answer.length).fill('');
+    C.fact = ''; C.factCls = '';
+    sndTap(); renderCycle();
+  }
+  function checkCycle() {
+    const C = state.cy;
+    if (state.locked || !C.slots.every(Boolean)) return;
+    state.locked = true;
+    const n = C.answer.length;
+    let allOk = true;
+    C.slotState = Array(n).fill('');
+    for (let i = 0; i < n; i++) {
+      later(() => {
+        if (!state || state.cy !== C) return;
+        const ok = C.slots[i].id === C.answer[i].id;
+        if (!ok) allOk = false;
+        C.slotState[i] = ok ? 'ok' : 'bad';
+        tone(ok ? 523 + i * 70 : 220, 0, .13, ok ? 'sine' : 'triangle', .14);
+        renderCycle();
+      }, i * 240);
+    }
+    later(() => {
+      if (!state || state.cy !== C) return;
+      if (allOk) {
+        C.won = true;
+        C.fact = `${C.cycle.ico} ${C.cycle.fact}`;
+        C.factCls = 'good';
+        if (!state.tried) { state.score++; praise(); } else { say('순서를 완벽하게 맞췄어요! 🌟', true); sndGood(); confetti(22); }
+        renderStars();
+        renderCycle();
+        advance(nextCycle, 1850);
+      } else {
+        state.tried = true;
+        state.locked = false;
+        onMiss();
+        sndBad();
+        C.fact = '빨간 칸을 눌러 빼고 순서를 바꿔 볼까요?';
+        C.factCls = 'warn';
+        say('조금만 바꿔 보면 맞아요! 🍀');
+        renderCycle();
+      }
+    }, n * 240 + 180);
+  }
+
+  /* ═══════════════════════════════════════════
+     4. 과학 실험 탐정 (lab)
+     ═══════════════════════════════════════════ */
+  function nextLab() {
+    clearTimers();
+    const kinds = DIFF === -1 ? ['water', 'magnet'] : ['water', 'magnet', 'recycle'];
+    if (!state.labDeck || !state.labDeck.length) {
+      const wPool = shuffle(LAB_WATER).map(it => ({ kind: 'water', ...it }));
+      const mPool = shuffle(LAB_MAGNET).map(it => ({ kind: 'magnet', ...it }));
+      const rPool = shuffle(LAB_RECYCLE).map(it => ({ kind: 'recycle', ...it }));
+      const pools = { water: wPool, magnet: mPool, recycle: rPool };
+      const mixed = [];
+      let i = 0;
+      while (mixed.length < 36) {
+        const k = kinds[i % kinds.length];
+        if (pools[k].length) mixed.push(pools[k].shift());
+        i++;
+        if (kinds.every(x => !pools[x].length)) break;
+      }
+      state.labDeck = mixed;
+    }
+    const item = state.labDeck.shift();
+    state.tried = false;
+    state.locked = false;
+    state.lab = { item, result: null, picked: null, openBin: null, fact: '', factCls: '' };
+    setRound();
+    if (item.kind === 'water') ask('이 물건은 물에 뜰까요, 가라앉을까요?');
+    else if (item.kind === 'magnet') ask('이 물건은 자석에 붙을까요?');
+    else ask('어느 분리수거함에 넣어야 할까요?');
+    say('');
+    renderLab();
+  }
+  function svgItemNode(ico, x, y, size) {
+    if (MINI_SVG[ico]) {
+      return `<g transform="translate(${x - size / 2}, ${y - size / 2}) scale(${size / 64})">${MINI_SVG[ico].replace(/<svg[^>]*>|<\/svg>/g, '')}</g>`;
+    }
+    return `<text x="${x}" y="${y + size * 0.32}" text-anchor="middle" font-size="${size}">${ico}</text>`;
+  }
+  function renderLabStageSVG() {
+    const L = state.lab, it = L.item;
+    if (it.kind === 'water') {
+      const done = L.result !== null;
+      const isFloat = it.ans === 'float';
+      const itemCls = done ? (isFloat ? 'w-item-grp float-pos bob' : 'w-item-grp sink-bob') : 'w-item-grp';
+      const splashCls = done && isFloat ? 'w-splash on' : 'w-splash';
+      const bubCls = done && !isFloat ? ' on' : '';
+      return `<svg class="lab-svg" viewBox="0 0 360 220" aria-label="물 실험 수조">
+        <rect x="0" y="0" width="360" height="220" fill="#F2FAFF"/>
+        <!-- 수조 배경 -->
+        <rect x="44" y="68" width="272" height="132" rx="14" fill="#CBEAFF" fill-opacity=".5"/>
+        <!-- 모래 바닥 -->
+        <path d="M44 178 Q180 168 316 178 L316 196 Q316 202 308 202 L52 202 Q44 202 44 196 Z" fill="#F3D9A4"/>
+        <circle cx="92" cy="189" r="5" fill="#DFBE81"/><circle cx="268" cy="190" r="6" fill="#DFBE81"/><circle cx="152" cy="192" r="4" fill="#E6C98E"/>
+        <!-- 물건 -->
+        <g class="${itemCls}">
+          ${svgItemNode(it.ico, 180, 42, 54)}
+        </g>
+        <!-- 물 파동 -->
+        <g class="wave-anim">
+          <path d="M30 98 Q75 90 120 98 T210 98 T300 98 T390 98 L390 184 L30 184 Z" fill="#4DB8F2" fill-opacity=".42"/>
+        </g>
+        <!-- 물보라 -->
+        <g class="${splashCls}" style="transform-origin:180px 96px">
+          <circle cx="148" cy="86" r="5" fill="#fff"/><circle cx="212" cy="84" r="6" fill="#fff"/>
+          <circle cx="164" cy="76" r="4" fill="#E0F4FF"/><circle cx="198" cy="74" r="4" fill="#E0F4FF"/>
+        </g>
+        <!-- 가라앉는 기포 -->
+        <circle class="w-sink-bubble${bubCls}" cx="166" cy="164" r="5" fill="#fff" fill-opacity=".8"/>
+        <circle class="w-sink-bubble b2${bubCls}" cx="194" cy="170" r="4" fill="#fff" fill-opacity=".75"/>
+        <circle class="w-sink-bubble b3${bubCls}" cx="180" cy="158" r="6" fill="#fff" fill-opacity=".7"/>
+        <!-- 수조 테두리 -->
+        <path d="M44 64 L44 192 Q44 202 54 202 L306 202 Q316 202 316 192 L316 64" fill="none" stroke="#5DADE2" stroke-width="6" stroke-linecap="round"/>
+        <path d="M60 80 L60 176" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+      </svg>`;
+    }
+    if (it.kind === 'magnet') {
+      const done = L.result !== null;
+      const isYes = it.ans === 'yes';
+      const itemCls = done ? (isYes ? 'm-item-grp snap' : 'm-item-grp repel') : 'm-item-grp';
+      const sparkCls = done && isYes ? 'm-spark on' : 'm-spark';
+      return `<svg class="lab-svg" viewBox="0 0 360 220" aria-label="자석 실험">
+        <rect x="0" y="0" width="360" height="220" fill="#FFF8F8"/>
+        <!-- 자기장 점선 -->
+        <g stroke="#FFB3B3" stroke-width="2.5" stroke-dasharray="6 6" fill="none" opacity=".75">
+          <path d="M138 92 Q178 92 204 92"/>
+          <path d="M138 128 Q178 128 204 128"/>
+        </g>
+        <!-- 말굽 자석 -->
+        <g>
+          <path d="M58 64 L126 64 L126 94 L88 94 L88 126 L126 126 L126 156 L58 156 Q40 156 40 138 L40 82 Q40 64 58 64 Z" fill="#FF5E5B" stroke="#C43B38" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="112" y="64" width="26" height="30" rx="4" fill="#FF6B6B" stroke="#C43B38" stroke-width="3"/>
+          <rect x="112" y="126" width="26" height="30" rx="4" fill="#5DADE2" stroke="#2F75A8" stroke-width="3"/>
+          <text x="125" y="84" text-anchor="middle" font-family="Jua,sans-serif" font-size="16" fill="#fff">N</text>
+          <text x="125" y="146" text-anchor="middle" font-family="Jua,sans-serif" font-size="16" fill="#fff">S</text>
+        </g>
+        <!-- 스파크 -->
+        <g class="${sparkCls}" style="transform-origin:148px 110px">
+          <text x="150" y="78" text-anchor="middle" font-size="24">✨</text>
+          <text x="152" y="156" text-anchor="middle" font-size="22">⚡</text>
+        </g>
+        <!-- 실험 물건 -->
+        <g class="${itemCls}">
+          <rect x="218" y="66" width="90" height="88" rx="22" fill="#fff" stroke="#FFD6E0" stroke-width="3"/>
+          ${svgItemNode(it.ico, 263, 110, 58)}
+        </g>
+      </svg>`;
+    }
+    // recycle
+    const bins = [
+      { k: 'plastic', cx: 66,  cls: 'toss-p' },
+      { k: 'paper',   cx: 142, cls: 'toss-r' },
+      { k: 'can',     cx: 218, cls: 'toss-c' },
+      { k: 'food',    cx: 294, cls: 'toss-f' },
+    ];
+    let itemCls = 'r-item-grp';
+    if (L.picked) {
+      if (L.result === 'good') itemCls += ' ' + (bins.find(b => b.k === L.picked)?.cls || '');
+      else itemCls += ' bounce';
+    }
+    return `<svg class="lab-svg" viewBox="0 0 360 220" aria-label="분리수거함">
+      <rect x="0" y="0" width="360" height="220" fill="#F4FCF6"/>
+      ${bins.map(b => {
+        const meta = BIN_META[b.k];
+        const open = L.openBin === b.k ? ' open' : '';
+        return `<g>
+          <rect x="${b.cx - 30}" y="138" width="60" height="62" rx="10" fill="${meta.color}" stroke="${meta.dark}" stroke-width="3"/>
+          <g class="r-lid${open}">
+            <rect x="${b.cx - 33}" y="128" width="66" height="12" rx="5" fill="${meta.color}" stroke="${meta.dark}" stroke-width="3"/>
+          </g>
+          <text x="${b.cx}" y="168" text-anchor="middle" font-size="22">${meta.ico}</text>
+          <text x="${b.cx}" y="191" text-anchor="middle" font-family="Jua,sans-serif" font-size="11.5" fill="#fff">${meta.label}</text>
+        </g>`;
+      }).join('')}
+      <g class="${itemCls}">
+        <rect x="140" y="20" width="80" height="72" rx="20" fill="#fff" stroke="#A6DFB4" stroke-width="4"/>
+        ${svgItemNode(it.ico, 180, 56, 50)}
+      </g>
+    </svg>`;
+  }
+  function renderLab() {
+    const L = state.lab, it = L.item;
+    const badge = it.kind === 'water'
+      ? '<span class="lab-badge">🌊 물에 뜰까? 가라앉을까?</span>'
+      : it.kind === 'magnet'
+        ? '<span class="lab-badge magnet">🧲 자석에 붙을까?</span>'
+        : '<span class="lab-badge recycle">♻️ 분리수거 박사</span>';
+    const note = (DIFF === 1 && LAB_TRICK_NOTES[it.name])
+      ? `<small>💡 ${LAB_TRICK_NOTES[it.name]}</small>`
+      : (it.note && DIFF >= 0 ? `<small>${it.note}</small>` : '');
+    const stCls = L.result === 'good' ? ' win' : L.result === 'miss' ? ' miss' : '';
+    const factHtml = L.fact ? `<div class="fact-card ${L.factCls}">${L.fact}</div>` : '';
+    $('area').innerHTML = `
+      <div class="lab-badge-wrap">${badge}</div>
+      <div class="lab-stage${stCls}">${renderLabStageSVG()}</div>
+      <p class="lab-item-cap">${it.name}${note}</p>
+      ${factHtml}
+    `;
+    let btns = '';
+    if (it.kind === 'water') {
+      btns = `
+        <button type="button" class="lab-btn float" data-lab="float" ${state.locked ? 'disabled' : ''}><span class="le">🛟</span><span>물에 떠요!</span></button>
+        <button type="button" class="lab-btn sink"  data-lab="sink"  ${state.locked ? 'disabled' : ''}><span class="le">⬇️</span><span>가라앉아요!</span></button>`;
+    } else if (it.kind === 'magnet') {
+      btns = `
+        <button type="button" class="lab-btn mag-y" data-lab="yes" ${state.locked ? 'disabled' : ''}><span class="le">🧲</span><span>찰싹 붙어요!</span></button>
+        <button type="button" class="lab-btn mag-n" data-lab="no"  ${state.locked ? 'disabled' : ''}><span class="le">🙅</span><span>안 붙어요!</span></button>`;
+    } else {
+      btns = Object.keys(BIN_META).map(k => {
+        const m = BIN_META[k];
+        return `<button type="button" class="lab-btn bin-${k}" data-lab="${k}" ${state.locked ? 'disabled' : ''}><span class="le">${m.ico}</span><span>${m.label}</span></button>`;
+      }).join('');
+    }
+    $('brain-ctrl').innerHTML = `<div class="lab-choices">${btns}</div>`;
+    if (L.result === 'good') {
+      const okBtn = $('brain-ctrl').querySelector(`button[data-lab="${it.ans}"]`);
+      if (okBtn) okBtn.classList.add('right');
+    }
+  }
+  function answerLab(val) {
+    const L = state.lab, it = L.item;
+    if (state.locked) return;
+    L.picked = val;
+    if (val === it.ans) {
+      L.result = 'good';
+      L.openBin = it.kind === 'recycle' ? val : null;
+      state.locked = true;
+      L.fact = '🔬 ' + it.fact;
+      L.factCls = 'good';
+      if (!state.tried) { state.score++; praise(); } else { say('정답이에요! 🌟', true); confetti(20); }
+      if (it.kind === 'water' && it.ans === 'sink') sndSplash();
+      else if (it.kind === 'water') tone(520, 0, .18, 'sine', .16);
+      else if (it.kind === 'magnet' && it.ans === 'yes') { tone(660, 0, .12, 'triangle', .18); tone(880, .06, .16, 'sine', .16); }
+      else sndGood();
+      renderStars();
+      renderLab();
+      advance(nextLab, 1900);
+    } else {
+      state.tried = true;
+      L.result = 'miss';
+      L.openBin = null;
+      onMiss();
+      sndBad();
+      L.fact = it.kind === 'water'
+        ? '다시 한 번 생각해 볼까요? 무거울까요, 가벼울까요?'
+        : it.kind === 'magnet'
+          ? '이 물건 안에 철이 들어 있을까요? 다시 골라 보아요!'
+          : '어떤 재료로 만들었는지 살펴보고 다시 넣어 보아요!';
+      L.factCls = 'warn';
+      say('다시 생각해 볼까요? 🍀');
+      renderLab();
+      later(() => {
+        if (!state || state.lab !== L || state.locked) return;
+        L.result = null; L.picked = null;
+        renderLab();
+      }, 650);
+    }
+  }
+
+  /* ── 결과 & 화면 전환 ── */
+  function finish() {
+    clearTimers();
+    saveBest();
+    const s = state.score;
+    $('result-score').textContent = '⭐ ' + s + ' / ' + TOTAL;
+    const g = gradeResult(s, TOTAL);
+    if (g === 'perfect') {
+      $('result-emoji').textContent = '🧑‍🔬';
+      $('result-title').textContent = '완벽해요! 무지개 과학 박사님!';
+      $('result-msg').textContent = `실험 별 ${TOTAL}개를 모두 모았어요! 정말 멋져요!`;
+    } else if (g === 'great') {
+      $('result-emoji').textContent = '🌈';
+      $('result-title').textContent = '정말 잘했어요!';
+      $('result-msg').textContent = '조금만 더 실험하면 별을 다 모을 수 있어요.';
+    } else {
+      $('result-emoji').textContent = '🌱';
+      $('result-title').textContent = '열심히 탐험했어요!';
+      $('result-msg').textContent = '천천히 다시 실험해 보면 더 잘 알 수 있어요.';
+    }
+    show('result');
+    sndWin();
+    confetti(g === 'perfect' ? 160 : 90);
+  }
+  function show(id) {
+    if (id !== 'game') clearTimers();
+    ['home', 'game', 'result', 'prestart'].forEach(x => $(x).hidden = x !== id);
+    if (window.rpFit) window.rpFit();
+    if (id === 'home') loadBest();
+    if (id === 'result') reportMission({ gameKey: GAME_KEY, level: state.level, mode: state.mode, score: state.score, total: TOTAL, diff: DIFF, onRaiseDiff: d => { DIFF = d; renderDiff(); } });
+  }
+  function setLevel(l) {
+    level = l;
+    document.querySelectorAll('.level button').forEach(b => b.setAttribute('aria-pressed', b.dataset.level === l ? 'true' : 'false'));
+    $('level-note').textContent = LEVEL_NOTE[l];
+    renderDiff();
+    for (const m of ALL_MODES) {
+      const [ico, title, small] = MODE_LABEL[l][m];
+      $('ico-' + m).textContent = ico;
+      $('label-' + m).innerHTML = title + '<small>' + small + '</small>';
+    }
+  }
+  function renderDiff() {
+    document.querySelectorAll('#diffrow button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.diff === DIFF ? 'true' : 'false'));
+    updatePsNote();
+  }
+
+  /* ── 이벤트 연결 ── */
+  document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => openPrestart(b.dataset.mode)));
+
+  $('area').addEventListener('click', e => {
+    if (!state) return;
+    const t = e.target;
+    if (state.mode === 'mix') {
+      const rm = t.closest('[data-rm]');
+      if (rm) return removeMixDrop(+rm.dataset.rm);
+    }
+    if (state.mode === 'cycle') {
+      const sl = t.closest('[data-slot]');
+      if (sl) return removeCycleSlot(+sl.dataset.slot);
+    }
+  });
+
+  $('brain-ctrl').addEventListener('click', e => {
+    if (!state) return;
+    const t = e.target;
+    if (state.mode === 'mix') {
+      const db = t.closest('[data-drop]'); if (db) return addMixDrop(db.dataset.drop);
+      if (t.closest('#mix-clear')) return clearMix();
+      if (t.closest('#mix-hint')) return hintMix();
+      if (t.closest('#mix-check')) return checkMix(false);
+    }
+    if (state.mode === 'scale') {
+      const sb = t.closest('[data-sc-add]'); if (sb) return addScaleItem(+sb.dataset.scAdd);
+      if (t.closest('#sc-pop')) return popScaleItem();
+      if (t.closest('#sc-clear')) return clearScale();
+      if (t.closest('#sc-check')) return checkScale();
+    }
+    if (state.mode === 'cycle') {
+      const cc = t.closest('[data-card]'); if (cc) return pickCycleCard(+cc.dataset.card);
+      if (t.closest('#cyc-clear')) return clearCycle();
+      if (t.closest('#cyc-check')) return checkCycle();
+    }
+    if (state.mode === 'lab') {
+      const lb = t.closest('[data-lab]'); if (lb) return answerLab(lb.dataset.lab);
+    }
+  });
+
+  document.querySelectorAll('#diffrow button').forEach(b => b.addEventListener('click', () => {
+    DIFF = saveDiff(GAME_KEY, pendingMode || (state && state.mode) || 'mix', +b.dataset.diff);
+    renderDiff();
+  }));
+  $('ps-start').addEventListener('click', () => { if (pendingMode) start(pendingMode); });
+  $('again').addEventListener('click', () => start(state.mode));
+  $('home-btn').addEventListener('click', () => { location.href = 'index.html'; });
+  $('quit').addEventListener('click', () => { location.href = 'index.html'; });
+
+  function launchFromUrl() {
+    const p = new URLSearchParams(location.search);
+    const m = p.get('mode');
+    if (!m || !MODE_LABEL.easy[m]) return false;
+    TOTAL = getParamN();
+    setLevel('easy');
+    openPrestart(m);
+    return true;
+  }
+  setLevel('easy');
+  if (!launchFromUrl()) show('home');
+})();
+</script>
+</body>
+</html>

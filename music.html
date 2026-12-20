@@ -1,0 +1,1773 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#FF5FA2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>무지개 음악·리듬</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+  /* 모드 버튼 색 */
+  .mode.compose { background: var(--r1); box-shadow: 0 7px 0 #D94E4E; } .mode.compose:active { box-shadow: 0 2px 0 #D94E4E; }
+  .mode.rhythm  { background: var(--r2); box-shadow: 0 7px 0 #D9902E; } .mode.rhythm:active  { box-shadow: 0 2px 0 #D9902E; }
+  .mode.ear     { background: var(--r6); box-shadow: 0 7px 0 #9560C0; } .mode.ear:active     { box-shadow: 0 2px 0 #9560C0; }
+
+  /* ── 1. 멜로디 작곡판 (Song Maker) ── */
+  .cmp-wrap {
+    width: 100%; max-width: 680px; margin: 0 auto;
+    background: #FFF9FC; border: 3px solid #FFD6E7; border-radius: 22px;
+    padding: 10px 10px 12px; box-shadow: 0 6px 0 #FFE0EC;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .cmp-grid {
+    display: grid; gap: 4px; align-items: center;
+  }
+  .cmp-head {
+    font-family: var(--display); font-size: 12px; color: #B47B96;
+    text-align: center; padding: 2px 0; border-radius: 8px;
+  }
+  .cmp-head.beat-on {
+    background: #FFE66D; color: var(--plum);
+    box-shadow: 0 0 0 2px #FFB347;
+  }
+  .cmp-head.measure { color: var(--pink-deep); font-weight: 700; }
+  .cmp-lbl {
+    font-family: var(--display); font-size: clamp(11px, 2.2vw, 14px);
+    color: var(--plum); text-align: center; white-space: nowrap;
+    padding: 3px 4px; border-radius: 10px;
+    background: #fff; border: 2px solid #FFE0EC;
+    cursor: pointer; line-height: 1.15;
+  }
+  .cmp-lbl:active { transform: scale(0.94); }
+  .cmp-lbl.drum { background: #FFF5E6; border-color: #FFD5A1; }
+  .cmp-sep {
+    grid-column: 1 / -1; height: 4px; margin: 2px 0;
+    border-radius: 4px; background: linear-gradient(90deg, #FFD6E7, #FFE66D, #C4F0FF);
+  }
+  .cmp-cell {
+    aspect-ratio: 1 / 0.88; min-height: 24px;
+    border: 2px solid #F2DCE6; border-radius: 9px;
+    background: #fff; padding: 0; cursor: pointer;
+    position: relative; transition: transform .08s, box-shadow .1s, background .1s;
+    touch-action: none;
+  }
+  .cmp-cell.beat-grp { background: #FFF7FB; }
+  .cmp-cell.drum { border-radius: 50%; aspect-ratio: 1 / 0.9; width: 92%; margin: 0 auto; background: #FFFBF2; border-color: #F4DEC0; }
+  .cmp-cell.on {
+    border-color: rgba(255,255,255,.75);
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), 0 0 10px rgba(255,95,162,.28);
+    transform: scale(1.03);
+  }
+  .cmp-cell.on::after {
+    content: ''; position: absolute; left: 22%; top: 18%; width: 32%; height: 22%;
+    border-radius: 50%; background: rgba(255,255,255,.55); pointer-events: none;
+  }
+  .cmp-cell.playing-col {
+    outline: 3px solid #FFE66D; outline-offset: -1px; z-index: 2;
+    box-shadow: 0 0 12px rgba(255, 195, 0, .65);
+  }
+  .cmp-cell.on.playing-col { transform: scale(1.12); }
+
+  /* 작곡 컨트롤 패널 (#brain-ctrl) */
+  .cmp-ctrl {
+    display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 440px; margin: 10px auto 0;
+  }
+  .cmp-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+  .cmp-status {
+    font-family: var(--display); font-size: 14px; color: var(--plum);
+    background: var(--ground-2); border: 2px solid #FFD6E7;
+    border-radius: 16px; padding: 4px 12px; text-align: center;
+  }
+  .mbtn {
+    font-family: var(--display); font-size: 15px; line-height: 1.1;
+    border: 0; border-radius: 16px; padding: 9px 12px; cursor: pointer;
+    color: var(--plum); background: #fff;
+    border: 2.5px solid #FFD6E7; box-shadow: 0 4px 0 #FFC2DB;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .mbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 #FFC2DB; }
+  .mbtn[aria-pressed="true"], .mbtn.active {
+    background: #FFE66D; border-color: #F2A93B; color: #5B2A4E;
+    box-shadow: 0 4px 0 #D9902E;
+  }
+  .mbtn.sm { font-size: 13px; padding: 7px 10px; border-radius: 13px; }
+  .mbtn.play {
+    background: var(--r4); color: #fff; border-color: #5FB25A;
+    box-shadow: 0 5px 0 #4D9E49; font-size: 18px; padding: 11px 22px; flex: 1; min-width: 112px;
+  }
+  .mbtn.play.stop {
+    background: var(--r1); border-color: #D94E4E; box-shadow: 0 5px 0 #C43D3D;
+  }
+  .mbtn.play:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+  .mbtn.done-btn {
+    background: linear-gradient(135deg, #FF5FA2, #FFB347); color: #fff;
+    border-color: #E04B8B; box-shadow: 0 5px 0 #C83B77;
+    font-size: 17px; padding: 11px 16px; flex: 1; min-width: 120px;
+  }
+  .mbtn.preset { background: #F0F8FF; border-color: #AED6F1; color: #2E6A9E; box-shadow: 0 3px 0 #8FC3E8; }
+  .mbtn.preset:active { box-shadow: 0 1px 0 #8FC3E8; }
+  .mbtn.rand { background: #F6EEFF; border-color: #D4B5F2; color: #6E3FA3; box-shadow: 0 3px 0 #B98EE6; }
+  .mbtn.clr  { background: #FFF0F0; border-color: #F7B7B7; color: #A63A3A; box-shadow: 0 3px 0 #E59898; }
+
+  /* ── 2. 리듬 톡톡 (Canvas) ── */
+  .rhy-wrap {
+    position: relative; width: 100%; max-width: 440px; margin: 0 auto;
+    border-radius: 24px; overflow: hidden;
+    background: #231942;
+    box-shadow: 0 8px 0 rgba(91,42,78,.22), 0 12px 26px rgba(35,25,66,.22);
+    touch-action: none;
+  }
+  #rhy-cv { display: block; width: 100%; height: auto; aspect-ratio: 440 / 500; touch-action: none; cursor: pointer; }
+  .rhy-ctrl {
+    display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 440px; margin: 10px auto 0;
+  }
+  .rhy-hud {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center;
+  }
+  .rhy-pill {
+    font-family: var(--display); font-size: 14px; color: var(--plum);
+    background: var(--ground-2); border: 2px solid #FFD6E7;
+    border-radius: 18px; padding: 4px 12px;
+  }
+  .rhy-pill.combo { background: #FFF8E1; border-color: #FFD54F; color: #795500; }
+  .rhy-pads {
+    display: grid; gap: 10px; width: 100%;
+  }
+  .rhy-pad {
+    border: 0; border-radius: 22px; padding: 16px 6px; min-height: 76px;
+    font-family: var(--display); font-size: clamp(19px, 4.5vw, 24px); color: #fff;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    box-shadow: 0 7px 0 rgba(0,0,0,.22);
+    transition: transform .06s, filter .08s;
+    touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  }
+  .rhy-pad small { font-size: 12px; opacity: .88; letter-spacing: .5px; }
+  .rhy-pad:active, .rhy-pad.hit {
+    transform: translateY(5px) scale(0.97);
+    box-shadow: 0 2px 0 rgba(0,0,0,.22), 0 0 18px rgba(255,255,255,.6);
+    filter: brightness(1.15);
+  }
+  .rhy-pad.l0 { background: linear-gradient(180deg, #FF7B7B, #FF5252); }
+  .rhy-pad.l1 { background: linear-gradient(180deg, #FFD95A, #F2A93B); color: #5B2A4E; }
+  .rhy-pad.l2 { background: linear-gradient(180deg, #6EC4FF, #3F8FC2); }
+  .rhy-pad.l3 { background: linear-gradient(180deg, #8AE864, #5FB25A); }
+
+  /* ── 3. 무슨 소리일까? (청음·음감 퀴즈) ── */
+  .ear-stage {
+    width: 100%; max-width: 380px; margin: 0 auto;
+    padding: 22px 16px 20px; border-radius: 30px;
+    background: linear-gradient(160deg, #FFF5FB 0%, #F0F8FF 55%, #FFFCE8 100%);
+    border: 4px solid #FFD6E7; box-shadow: 0 8px 0 #FFE0EC;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .ear-badge {
+    font-family: var(--display); font-size: 15px; color: #6E3FA3;
+    background: #F4EAFF; border: 2px solid #D9B8F7; border-radius: 20px;
+    padding: 4px 14px;
+  }
+  .ear-speaker {
+    font-size: 76px; line-height: 1; display: grid; place-items: center;
+    width: 118px; height: 118px; border-radius: 50%;
+    background: #fff; border: 4px solid #FFD6E7;
+    box-shadow: 0 6px 0 #FFE0EC; cursor: pointer;
+    transition: transform .15s;
+  }
+  .ear-speaker:active { transform: scale(0.92); }
+  .ear-waves {
+    display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px;
+  }
+  .ear-waves i {
+    display: block; width: 9px; height: 12px; border-radius: 99px;
+    background: linear-gradient(180deg, var(--r1), var(--r2), var(--r5));
+    transition: height .15s;
+  }
+  .ear-waves i:nth-child(2) { background: linear-gradient(180deg, var(--r2), var(--r3)); }
+  .ear-waves i:nth-child(3) { background: linear-gradient(180deg, var(--r4), var(--r5)); }
+  .ear-waves i:nth-child(4) { background: linear-gradient(180deg, var(--r5), var(--r6)); }
+  .ear-waves i:nth-child(5) { background: linear-gradient(180deg, var(--r6), var(--r1)); }
+  .ear-stage.playing .ear-speaker { animation: earbounce .45s infinite alternate; border-color: #FF5FA2; }
+  .ear-stage.playing .ear-waves i { animation: earwave .55s infinite ease-in-out alternate; }
+  .ear-stage.playing .ear-waves i:nth-child(2) { animation-delay: .12s; }
+  .ear-stage.playing .ear-waves i:nth-child(3) { animation-delay: .22s; }
+  .ear-stage.playing .ear-waves i:nth-child(4) { animation-delay: .08s; }
+  .ear-stage.playing .ear-waves i:nth-child(5) { animation-delay: .18s; }
+  @keyframes earbounce { from { transform: scale(1); } to { transform: scale(1.09); } }
+  @keyframes earwave { from { height: 10px; opacity: .55; } to { height: 38px; opacity: 1; } }
+
+  .ear-replay {
+    font-family: var(--display); font-size: 20px; color: #fff;
+    background: linear-gradient(135deg, #5DADE2, #9B72CF);
+    border: 0; border-radius: 24px; padding: 12px 26px; cursor: pointer;
+    box-shadow: 0 5px 0 #487FB8; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .ear-replay:active { transform: translateY(3px); box-shadow: 0 2px 0 #487FB8; }
+
+  .ear-choices {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    width: 100%; max-width: 440px; margin: 10px auto 0;
+  }
+  .ear-choices.three { grid-template-columns: repeat(3, 1fr); }
+  .ear-ch {
+    border: 3.5px solid #FFD6E7; border-radius: 22px; background: #fff;
+    padding: 16px 8px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    box-shadow: 0 6px 0 #FFC2DB; font-family: var(--display); color: var(--plum);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .ear-ch .eico { font-size: clamp(32px, 7vw, 44px); line-height: 1; }
+  .ear-ch .elbl { font-size: clamp(16px, 3.6vw, 20px); line-height: 1.15; }
+  .ear-ch.c0 { background: #FFF2F2; border-color: #FFB3B3; box-shadow: 0 6px 0 #F09494; }
+  .ear-ch.c1 { background: #FFF8E6; border-color: #FFD580; box-shadow: 0 6px 0 #EDBC5A; }
+  .ear-ch.c2 { background: #EDF8FF; border-color: #A6D8FA; box-shadow: 0 6px 0 #7BBDE8; }
+  .ear-ch.c3 { background: #F5EEFF; border-color: #D2B2F5; box-shadow: 0 6px 0 #B58BE6; }
+  .ear-ch:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .ear-ch:disabled { cursor: default; }
+  .ear-ch.right { background: var(--good) !important; border-color: #4DB369 !important; box-shadow: 0 6px 0 #4DB369 !important; color: #fff; animation: pop .35s; }
+  .ear-ch.wrong { background: #E9C8D6 !important; border-color: #C9A6B8 !important; box-shadow: 0 6px 0 #C9A6B8 !important; color: #fff; animation: shake .35s; }
+
+  @media (orientation: landscape) and (max-height: 960px) {
+    .cmp-wrap { max-width: min(100%, 720px); padding: 7px 8px 9px; }
+    .cmp-cell { min-height: 20px; }
+    .cmp-ctrl { margin-top: 0; gap: 7px; }
+    .rhy-wrap { max-width: min(100%, 62vh); }
+    #rhy-cv { width: 100%; height: auto; max-height: calc(100dvh - 125px); object-fit: contain; }
+    .rhy-ctrl { margin-top: 0; }
+    .rhy-pad { min-height: 68px; padding: 12px 4px; }
+    .ear-stage { padding: 16px 14px; }
+    .ear-choices { margin-top: 0; }
+    .ear-choices.three { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ear-stage.playing .ear-speaker, .ear-stage.playing .ear-waves i, .ear-ch.right, .ear-ch.wrong { animation: none; }
+  }
+  @media (max-width: 420px) {
+    .cmp-wrap { padding: 7px 5px 9px; }
+    .cmp-grid { gap: 2.5px; }
+    .cmp-lbl { font-size: 10px; padding: 2px 2px; }
+    .ear-choices.three { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .ear-ch { padding: 12px 4px; }
+  }
+</style>
+<link rel="stylesheet" href="layout.css">
+<script src="voice.js"></script>
+<script src="chars.js"></script>
+<script src="common.js"></script>
+<script src="layout.js"></script>
+<script src="fit.js"></script>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <div class="arch" aria-hidden="true">
+    <svg viewBox="0 0 520 130" preserveAspectRatio="xMidYMax meet">
+      <path d="M20 130 A240 240 0 0 1 500 130" fill="none" stroke="#FF6B6B" stroke-width="16"/>
+      <path d="M36 130 A224 224 0 0 1 484 130" fill="none" stroke="#FFB347" stroke-width="16"/>
+      <path d="M52 130 A208 208 0 0 1 468 130" fill="none" stroke="#FFE66D" stroke-width="16"/>
+      <path d="M68 130 A192 192 0 0 1 452 130" fill="none" stroke="#7ED957" stroke-width="16"/>
+      <path d="M84 130 A176 176 0 0 1 436 130" fill="none" stroke="#5DADE2" stroke-width="16"/>
+      <path d="M100 130 A160 160 0 0 1 420 130" fill="none" stroke="#B57EDC" stroke-width="16"/>
+    </svg>
+    <div class="letters">
+      <span style="left:25%;top:42%">🎹</span><span style="left:43%;top:14%">🎵</span>
+      <span style="left:60%;top:20%">🥁</span><span style="left:73%;top:44%">🎶</span>
+    </div>
+    <div class="cloud l"></div>
+    <div class="cloud r"></div>
+  </div>
+
+  <h1>무지개 음악·리듬</h1>
+  <p class="sub">연주하고, 박자를 타고, 소리를 맞혀요 🎵</p>
+
+  <section class="card" id="home">
+    <a class="hublink" href="index.html">🏠 놀이터로 돌아가기</a>
+    <p class="sub">몇 살 놀이로 할까요?</p>
+    <div class="level" role="group" aria-label="난이도">
+      <button type="button" id="level-easy" data-level="easy" aria-pressed="true">🌸 6살</button>
+    </div>
+    <p class="level-note" id="level-note"></p>
+    <div class="modes">
+      <button class="btn mode compose" id="mode-compose" data-mode="compose"><span class="ico" id="ico-compose">🎹</span><span id="label-compose"></span></button>
+      <button class="btn mode rhythm" id="mode-rhythm" data-mode="rhythm"><span class="ico" id="ico-rhythm">🥁</span><span id="label-rhythm"></span></button>
+      <button class="btn mode ear" id="mode-ear" data-mode="ear"><span class="ico" id="ico-ear">🎻</span><span id="label-ear"></span></button>
+    </div>
+    <p class="best" id="best"></p>
+  </section>
+
+  <!-- 시작 전 -->
+  <section class="card" id="prestart" hidden>
+    <a class="hublink" href="index.html">🏠 놀이터로 돌아가기</a>
+    <div class="ps">
+      <div class="ps-ico" id="ps-ico"></div>
+      <h2 class="ps-title" id="ps-title"></h2>
+      <p class="ps-desc" id="ps-desc"></p>
+      <p class="ps-level" id="ps-level"></p>
+      <div class="diffrow" id="diffrow"><span>난이도</span><button type="button" data-diff="-1">🌱 쉬움</button><button type="button" data-diff="0">⭐ 보통</button><button type="button" data-diff="1">🔥 도전</button></div>
+      <p class="ps-note" id="ps-note"></p>
+      <button class="btn ps-start" id="ps-start">시작! ▶</button>
+    </div>
+  </section>
+
+  <section class="card" id="game" hidden>
+    <div class="topbar">
+      <span id="round">1 / 10</span>
+      <span class="tag" id="tag"></span>
+      <button id="quit" type="button">처음으로</button>
+    </div>
+    <div class="stars" id="stars" aria-label="모은 별"></div>
+    <p class="ask" id="ask"></p>
+    <div id="area"></div>
+    <div id="brain-ctrl" hidden></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+  </section>
+
+  <section class="card result" id="result" hidden>
+    <div class="big" id="result-emoji">🎉</div>
+    <h2 id="result-title">참 잘했어요!</h2>
+    <p class="score" id="result-score"></p>
+    <p id="result-msg"></p>
+    <div class="actions">
+      <button class="btn again" id="again">한 번 더! 🌟</button>
+      <button class="btn home" id="home-btn">처음으로 🏠</button>
+      <a class="btn hub" id="to-hub" href="index.html" hidden>🏠 놀이터로 돌아가기</a>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const { $, rnd, pick, shuffle, PRAISE, sndGood, sndBad, sndTap, sndWin, sndCombo, confetti, getParamN, loadDiff, saveDiff, initBuddy, onHit, onMiss, gradeResult, reportMission } = RP;
+  const GAME_KEY = 'music';
+  const ALL_MODES = ['compose', 'rhythm', 'ear'];
+  let TOTAL = getParamN();
+
+  const LEVEL_NAME = { easy: '6살' };
+  const LEVEL_NOTE = { easy: '멜로디 작곡 · 리듬 톡톡 · 무슨 소리일까?' };
+  const MODE_LABEL = {
+    easy: {
+      compose: ['🎹', '멜로디 작곡', '무지개 칸을 눌러 내 노래를 만들어요'],
+      rhythm:  ['🥁', '리듬 톡톡', '박자에 맞춰 떨어지는 음표를 쳐요'],
+      ear:     ['🎻', '무슨 소리일까?', '소리만 듣고 악기와 음을 맞혀요'],
+    },
+  };
+  const modeName = (m, l) => MODE_LABEL[l][m][1];
+
+  const DIFF_DESC = {
+    compose: {
+      '-1': '8박자 무지개 칸 · 느긋한 템포로 내 멜로디를 만들어요',
+      '0':  '8박자 무지개 칸 · 악기와 드럼으로 신나게 작곡해요',
+      '1':  '12박자 긴 악보 · 더 멋진 나만의 노래에 도전해요',
+    },
+    rhythm: {
+      '-1': '3줄(도·미·솔) · 느리고 넉넉한 박자로 톡톡!',
+      '0':  '3줄(도·미·솔) · 신나는 보통 속도로 도전해요',
+      '1':  '4줄(도·미·솔·라) · 빠른 박자의 리듬 마스터!',
+    },
+    ear: {
+      '-1': '높낮이 · 악기 4종 · 보기 3개로 쉽게 맞혀요',
+      '0':  '높낮이 · 악기 6종 · 음의 흐름 · 동요 전주 · 보기 4개',
+      '1':  '가까운 음정 · 악기 6종 · 짧은 동요 전주 도전!',
+    },
+  };
+
+  /* ── 공통 타이머·RAF 관리 ── */
+  let DIFF = 0, level = 'easy', pendingMode = null, state = null;
+  let timers = [], intervals = [];
+  let seqTimers = [];
+  let earTimers = [];
+  let rhythmRaf = null;
+  const DIFF_TXT = () => ' · ' + RP.diffLabel(DIFF);
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  function clearSeqTimers() { seqTimers.forEach(clearTimeout); seqTimers = []; }
+  function clearEarTimers() { earTimers.forEach(clearTimeout); earTimers = []; }
+  function stopRhythmRaf() { if (rhythmRaf) { cancelAnimationFrame(rhythmRaf); rhythmRaf = null; } }
+  function clearTimers() {
+    timers.forEach(clearTimeout); intervals.forEach(clearInterval);
+    timers = []; intervals = [];
+    clearSeqTimers();
+    clearEarTimers();
+    stopRhythmRaf();
+    if (state && state.cmp) state.cmp.playing = false;
+  }
+
+  /* ── 순수 WebAudio 합성 엔진 (100% 오프라인) ── */
+  const MusicAudio = (function () {
+    let ctx = null, noiseBuf = null;
+    function ensure() {
+      try {
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+        if (!noiseBuf && ctx) {
+          const len = Math.floor(ctx.sampleRate * 0.6);
+          noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
+      } catch (e) {}
+      return ctx;
+    }
+
+    function playNote(inst, freq, opts) {
+      const ac = ensure();
+      if (!ac) return;
+      const o = opts || {};
+      const t = ac.currentTime + (o.delay || 0);
+      const dur = o.dur || 0.45;
+      const vol = o.vol == null ? 0.2 : o.vol;
+
+      try {
+        if (inst === 'piano') {
+          const lp = ac.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(Math.min(4800, freq * 6), t);
+          lp.frequency.exponentialRampToValueAtTime(Math.max(700, freq * 1.8), t + dur);
+          const master = ac.createGain();
+          master.gain.setValueAtTime(0.0001, t);
+          master.gain.linearRampToValueAtTime(vol, t + 0.012);
+          master.gain.exponentialRampToValueAtTime(vol * 0.42, t + 0.14);
+          master.gain.exponentialRampToValueAtTime(0.0008, t + dur + 0.18);
+          lp.connect(master).connect(ac.destination);
+
+          [[1, 'triangle', 1.0], [2, 'sine', 0.34], [3, 'sine', 0.12]].forEach(([mul, type, amp]) => {
+            const osc = ac.createOscillator(), g = ac.createGain();
+            osc.type = type; osc.frequency.setValueAtTime(freq * mul, t);
+            g.gain.value = amp;
+            osc.connect(g).connect(lp);
+            osc.start(t); osc.stop(t + dur + 0.22);
+          });
+        } else if (inst === 'xylo') {
+          const master = ac.createGain();
+          master.gain.setValueAtTime(0.0001, t);
+          master.gain.linearRampToValueAtTime(vol * 1.05, t + 0.004);
+          master.gain.exponentialRampToValueAtTime(0.0008, t + Math.min(dur, 0.34));
+          master.connect(ac.destination);
+
+          const o1 = ac.createOscillator();
+          o1.type = 'sine'; o1.frequency.setValueAtTime(freq, t);
+          const g1 = ac.createGain(); g1.gain.value = 1.0;
+          o1.connect(g1).connect(master);
+          o1.start(t); o1.stop(t + 0.38);
+
+          const o2 = ac.createOscillator();
+          o2.type = 'sine'; o2.frequency.setValueAtTime(freq * 3.98, t);
+          const g2 = ac.createGain();
+          g2.gain.setValueAtTime(0.38, t);
+          g2.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+          o2.connect(g2).connect(master);
+          o2.start(t); o2.stop(t + 0.12);
+        } else if (inst === 'bell') {
+          const master = ac.createGain();
+          master.gain.setValueAtTime(0.0001, t);
+          master.gain.linearRampToValueAtTime(vol * 0.85, t + 0.005);
+          master.gain.exponentialRampToValueAtTime(0.0006, t + dur + 0.55);
+          master.connect(ac.destination);
+
+          [[1, 1.0, 1.0], [2.0, 0.42, 0.72], [3.0, 0.24, 0.5], [4.02, 0.16, 0.32]].forEach(([mul, amp, tail]) => {
+            const osc = ac.createOscillator(), g = ac.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(freq * mul, t);
+            g.gain.setValueAtTime(amp, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + (dur + 0.45) * tail);
+            osc.connect(g).connect(master);
+            osc.start(t); osc.stop(t + dur + 0.6);
+          });
+        } else if (inst === 'synth') {
+          const lp = ac.createBiquadFilter();
+          lp.type = 'lowpass'; lp.Q.value = 3.2;
+          lp.frequency.setValueAtTime(Math.max(400, freq * 1.4), t);
+          lp.frequency.exponentialRampToValueAtTime(Math.min(5200, freq * 6.5), t + 0.05);
+          lp.frequency.exponentialRampToValueAtTime(Math.max(500, freq * 2.1), t + dur);
+
+          const master = ac.createGain();
+          master.gain.setValueAtTime(0.0001, t);
+          master.gain.linearRampToValueAtTime(vol * 0.62, t + 0.018);
+          master.gain.exponentialRampToValueAtTime(vol * 0.35, t + dur * 0.55);
+          master.gain.exponentialRampToValueAtTime(0.0008, t + dur + 0.12);
+          lp.connect(master).connect(ac.destination);
+
+          const o1 = ac.createOscillator(), o2 = ac.createOscillator();
+          o1.type = 'sawtooth'; o1.frequency.setValueAtTime(freq, t);
+          o2.type = 'square'; o2.frequency.setValueAtTime(freq * 1.006, t);
+          const g1 = ac.createGain(), g2 = ac.createGain();
+          g1.gain.value = 0.62; g2.gain.value = 0.3;
+          o1.connect(g1).connect(lp); o2.connect(g2).connect(lp);
+          o1.start(t); o2.start(t);
+          o1.stop(t + dur + 0.16); o2.stop(t + dur + 0.16);
+        } else if (inst === 'flute') {
+          const master = ac.createGain();
+          master.gain.setValueAtTime(0.0001, t);
+          master.gain.linearRampToValueAtTime(vol * 0.9, t + 0.08);
+          master.gain.setValueAtTime(vol * 0.8, t + Math.max(0.1, dur - 0.09));
+          master.gain.exponentialRampToValueAtTime(0.0008, t + dur + 0.12);
+          master.connect(ac.destination);
+
+          const o1 = ac.createOscillator(), o2 = ac.createOscillator();
+          o1.type = 'sine'; o1.frequency.setValueAtTime(freq, t);
+          o2.type = 'triangle'; o2.frequency.setValueAtTime(freq * 2, t);
+          const g2 = ac.createGain(); g2.gain.value = 0.14;
+
+          const lfo = ac.createOscillator(), lg = ac.createGain();
+          lfo.frequency.setValueAtTime(5.4, t);
+          lg.gain.setValueAtTime(freq * 0.012, t);
+          lfo.connect(lg).connect(o1.frequency);
+
+          o1.connect(master); o2.connect(g2).connect(master);
+          if (noiseBuf) {
+            const ns = ac.createBufferSource(); ns.buffer = noiseBuf;
+            const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = Math.min(4000, freq * 2.2); bp.Q.value = 1.6;
+            const ng = ac.createGain();
+            ng.gain.setValueAtTime(vol * 0.16, t);
+            ng.gain.exponentialRampToValueAtTime(0.0008, t + 0.14);
+            ns.connect(bp).connect(ng).connect(ac.destination);
+            ns.start(t); ns.stop(t + 0.16);
+          }
+          o1.start(t); o2.start(t); lfo.start(t);
+          o1.stop(t + dur + 0.16); o2.stop(t + dur + 0.16); lfo.stop(t + dur + 0.16);
+        } else if (inst === 'trumpet') {
+          const lp = ac.createBiquadFilter();
+          lp.type = 'lowpass'; lp.Q.value = 2.0;
+          lp.frequency.setValueAtTime(Math.max(500, freq * 1.5), t);
+          lp.frequency.exponentialRampToValueAtTime(Math.min(4600, freq * 6.2), t + 0.045);
+          lp.frequency.exponentialRampToValueAtTime(Math.min(2800, freq * 3.4), t + dur);
+
+          const master = ac.createGain();
+          master.gain.setValueAtTime(0.0001, t);
+          master.gain.linearRampToValueAtTime(vol * 0.85, t + 0.032);
+          master.gain.setValueAtTime(vol * 0.68, t + Math.max(0.08, dur - 0.07));
+          master.gain.exponentialRampToValueAtTime(0.0008, t + dur + 0.09);
+          lp.connect(master).connect(ac.destination);
+
+          const o1 = ac.createOscillator(), o2 = ac.createOscillator();
+          o1.type = 'sawtooth'; o1.frequency.setValueAtTime(freq, t);
+          o2.type = 'triangle'; o2.frequency.setValueAtTime(freq * 1.002, t);
+          const lfo = ac.createOscillator(), lg = ac.createGain();
+          lfo.frequency.setValueAtTime(5.8, t);
+          lg.gain.setValueAtTime(freq * 0.008, t);
+          lfo.connect(lg).connect(o1.frequency);
+
+          const g1 = ac.createGain(), g2 = ac.createGain();
+          g1.gain.value = 0.72; g2.gain.value = 0.35;
+          o1.connect(g1).connect(lp); o2.connect(g2).connect(lp);
+          o1.start(t); o2.start(t); lfo.start(t);
+          o1.stop(t + dur + 0.14); o2.stop(t + dur + 0.14); lfo.stop(t + dur + 0.14);
+        }
+      } catch (e) {}
+    }
+
+    function playDrum(kind, vol = 0.28) {
+      const ac = ensure();
+      if (!ac) return;
+      const t = ac.currentTime;
+      try {
+        if (kind === 'kick') {
+          const osc = ac.createOscillator(), g = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(160, t);
+          osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+          g.gain.setValueAtTime(vol * 1.25, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+          osc.connect(g).connect(ac.destination);
+          osc.start(t); osc.stop(t + 0.26);
+        } else if (kind === 'snare') {
+          if (noiseBuf) {
+            const ns = ac.createBufferSource(); ns.buffer = noiseBuf;
+            const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1850; bp.Q.value = 0.9;
+            const ng = ac.createGain();
+            ng.gain.setValueAtTime(vol * 0.9, t);
+            ng.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+            ns.connect(bp).connect(ng).connect(ac.destination);
+            ns.start(t); ns.stop(t + 0.16);
+          }
+          const body = ac.createOscillator(), bg = ac.createGain();
+          body.type = 'triangle';
+          body.frequency.setValueAtTime(210, t);
+          body.frequency.exponentialRampToValueAtTime(95, t + 0.08);
+          bg.gain.setValueAtTime(vol * 0.55, t);
+          bg.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+          body.connect(bg).connect(ac.destination);
+          body.start(t); body.stop(t + 0.12);
+        }
+      } catch (e) {}
+    }
+
+    return { ensure, playNote, playDrum };
+  })();
+
+  /* ── 음계 데이터 ── */
+  const NOTE_FREQ = {
+    G4: 392.00, A4: 440.00, B4: 493.88,
+    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77, C6: 1046.50,
+  };
+  const SCALE_ROWS = [
+    { id: 'C6', label: '도↑', freq: 1046.50, color: '#FF5E7E' },
+    { id: 'B5', label: '시',  freq: 987.77,  color: '#FF7E5F' },
+    { id: 'A5', label: '라',  freq: 880.00,  color: '#FFB347' },
+    { id: 'G5', label: '솔',  freq: 783.99,  color: '#F6D743' },
+    { id: 'F5', label: '파',  freq: 698.46,  color: '#7ED957' },
+    { id: 'E5', label: '미',  freq: 659.25,  color: '#4FD1C5' },
+    { id: 'D5', label: '레',  freq: 587.33,  color: '#5DADE2' },
+    { id: 'C5', label: '도',  freq: 523.25,  color: '#B57EDC' },
+  ];
+  const DRUM_ROWS = [
+    { id: 'kick',  label: '🥁 킥',    color: '#FF8C42' },
+    { id: 'snare', label: '👏 스네어', color: '#FF5FA2' },
+  ];
+  const P = { C6: 0, B5: 1, A5: 2, G5: 3, F5: 4, E5: 5, D5: 6, C5: 7 };
+
+  const COMPOSE_INSTS = [
+    { id: 'piano', ico: '🎹', label: '피아노' },
+    { id: 'xylo',  ico: '🪵', label: '실로폰' },
+    { id: 'bell',  ico: '🔔', label: '오르골' },
+    { id: 'synth', ico: '🎸', label: '신디' },
+  ];
+  const TEMPOS = [
+    { id: 'slow', label: '느리게', ms: 420 },
+    { id: 'mid',  label: '보통',   ms: 300 },
+    { id: 'fast', label: '빠르게', ms: 215 },
+  ];
+
+  // 4개 작곡 프리셋 (notes: [row, col], drums: [drumRow, col])
+  const COMPOSE_PRESETS = [
+    {
+      id: 'twinkle', name: '반짝별', ico: '⭐', inst: 'bell',
+      notes8:  [[P.C5,0],[P.C5,1],[P.G5,2],[P.G5,3],[P.A5,4],[P.A5,5],[P.G5,6]],
+      drums8:  [[0,0],[0,4],[1,2],[1,6]],
+      notes12: [[P.C5,0],[P.C5,1],[P.G5,2],[P.G5,3],[P.A5,4],[P.A5,5],[P.G5,6],[P.F5,8],[P.F5,9],[P.E5,10],[P.E5,11]],
+      drums12: [[0,0],[0,4],[0,8],[1,2],[1,6],[1,10]],
+    },
+    {
+      id: 'butterfly', name: '나비야', ico: '🦋', inst: 'xylo',
+      notes8:  [[P.G5,0],[P.E5,1],[P.E5,2],[P.F5,3],[P.D5,4],[P.D5,5],[P.C5,6]],
+      drums8:  [[0,0],[1,2],[0,4],[1,6]],
+      notes12: [[P.G5,0],[P.E5,1],[P.E5,2],[P.F5,4],[P.D5,5],[P.D5,6],[P.C5,8],[P.D5,9],[P.E5,10],[P.F5,11]],
+      drums12: [[0,0],[0,4],[0,8],[1,2],[1,6],[1,10]],
+    },
+    {
+      id: 'airplane', name: '비행기', ico: '✈️', inst: 'piano',
+      notes8:  [[P.E5,0],[P.D5,1],[P.C5,2],[P.D5,3],[P.E5,4],[P.E5,5],[P.E5,6]],
+      drums8:  [[0,0],[0,3],[0,4],[1,2],[1,6]],
+      notes12: [[P.E5,0],[P.D5,1],[P.C5,2],[P.D5,3],[P.E5,4],[P.E5,5],[P.E5,6],[P.D5,8],[P.D5,9],[P.D5,10]],
+      drums12: [[0,0],[0,4],[0,8],[1,2],[1,6],[1,10]],
+    },
+    {
+      id: 'groove', name: '신나는 비트', ico: '🔥', inst: 'synth',
+      notes8:  [[P.C5,0],[P.E5,1],[P.G5,2],[P.C6,3],[P.G5,4],[P.E5,5],[P.C5,6],[P.G5,7]],
+      drums8:  [[0,0],[0,2],[0,4],[0,6],[1,1],[1,3],[1,5],[1,7]],
+      notes12: [[P.C5,0],[P.E5,1],[P.G5,2],[P.C6,3],[P.A5,4],[P.G5,5],[P.E5,6],[P.C5,7],[P.G5,8],[P.A5,9],[P.C6,10],[P.G5,11]],
+      drums12: [[0,0],[0,3],[0,6],[0,9],[1,2],[1,5],[1,8],[1,11]],
+    },
+  ];
+
+  /* ── 리듬 톡톡 5곡 데이터 ── */
+  // note: 계이름 키, beat: 박 위치(상대값), lane3: 3줄 매핑, lane4: 4줄 매핑
+  const RHYTHM_SONGS = [
+    {
+      id: 'twinkle', title: '반짝별', ico: '⭐',
+      seq: [
+        ['C5',0],['C5',1],['G5',2],['G5',3],['A5',4],['A5',5],['G5',6],
+        ['F5',8],['F5',9],['E5',10],['E5',11],['D5',12],['D5',13],['C5',14],
+      ],
+    },
+    {
+      id: 'butterfly', title: '나비야', ico: '🦋',
+      seq: [
+        ['G5',0],['E5',1],['E5',2],['F5',4],['D5',5],['D5',6],
+        ['C5',8],['D5',9],['E5',10],['F5',11],['G5',12],['G5',13],['G5',14],
+      ],
+    },
+    {
+      id: 'schoolbell', title: '학교종', ico: '🔔',
+      seq: [
+        ['G5',0],['G5',1],['A5',2],['A5',3],['G5',4],['G5',5],['E5',6],
+        ['G5',8],['G5',9],['E5',10],['E5',11],['D5',12],['C5',14],
+      ],
+    },
+    {
+      id: 'threebears', title: '곰 세 마리', ico: '🐻',
+      seq: [
+        ['C5',0],['C5',1],['C5',2],['C5',3],['E5',4],['G5',5],['E5',6],['C5',7],
+        ['G5',9],['G5',10],['E5',11],['E5',12],['G5',13],['E5',14],['C5',15],
+      ],
+    },
+    {
+      id: 'jingle', title: '징글벨', ico: '🎄',
+      seq: [
+        ['E5',0],['E5',1],['E5',2],['E5',4],['E5',5],['E5',6],
+        ['E5',8],['G5',9],['C5',10],['D5',11],['E5',12],['F5',14],['E5',15],
+      ],
+    },
+  ];
+  const LANE3_META = [
+    { label: '도', ico: '🔴', key: 'A', color: '#FF5E5E', glow: '#FF9E9E' },
+    { label: '미', ico: '🟡', key: 'S', color: '#FFD23F', glow: '#FFF0A0' },
+    { label: '솔', ico: '🔵', key: 'D', color: '#4DA8EC', glow: '#A3D8FF' },
+  ];
+  const LANE4_META = [
+    ...LANE3_META,
+    { label: '라', ico: '🟢', key: 'F', color: '#6CD44C', glow: '#B8F2A6' },
+  ];
+  function mapNoteToLane(note, numLanes) {
+    if (numLanes === 3) {
+      if (note === 'C5' || note === 'D5') return 0;
+      if (note === 'E5' || note === 'F5') return 1;
+      return 2;
+    }
+    if (note === 'C5' || note === 'D5') return 0;
+    if (note === 'E5' || note === 'F5') return 1;
+    if (note === 'G5') return 2;
+    return 3;
+  }
+
+  /* ── 청음·음감 퀴즈 데이터 ── */
+  const EAR_INSTS = [
+    { id: 'piano',   ico: '🎹', label: '피아노', easy: true },
+    { id: 'xylo',    ico: '🪵', label: '실로폰', easy: true },
+    { id: 'drum',    ico: '🥁', label: '드럼',   easy: true },
+    { id: 'bell',    ico: '🔔', label: '종소리', easy: true },
+    { id: 'flute',   ico: '🪈', label: '플루트', easy: false },
+    { id: 'trumpet', ico: '🎺', label: '트럼펫', easy: false },
+  ];
+  const EAR_SONGS = [
+    { id: 'twinkle',    ico: '⭐', label: '반짝별',   inst: 'bell',  full: [['C5',1],['C5',1],['G5',1],['G5',1],['A5',1],['A5',1],['G5',1.6]], short: [['C5',.85],['C5',.85],['G5',.85],['G5',1.2]] },
+    { id: 'butterfly',  ico: '🦋', label: '나비야',   inst: 'xylo',  full: [['G5',1],['E5',1],['E5',1.5],['F5',1],['D5',1],['D5',1.6]], short: [['G5',.85],['E5',.85],['E5',1.1],['F5',.85]] },
+    { id: 'schoolbell', ico: '🔔', label: '학교종',   inst: 'piano', full: [['G5',1],['G5',1],['A5',1],['A5',1],['G5',1],['G5',1],['E5',1.6]], short: [['G5',.8],['G5',.8],['A5',.8],['A5',1.1]] },
+    { id: 'airplane',   ico: '✈️', label: '비행기',   inst: 'piano', full: [['E5',1],['D5',.6],['C5',.8],['D5',.8],['E5',1],['E5',1],['E5',1.6]], short: [['E5',.85],['D5',.55],['C5',.75],['D5',.75],['E5',1.0]] },
+    { id: 'rabbit',     ico: '🐰', label: '산토끼',   inst: 'xylo',  full: [['G5',1],['E5',.55],['E5',.55],['G5',1],['E5',.55],['C5',.55],['D5',1.3]], short: [['G5',.85],['E5',.5],['E5',.5],['G5',.85]] },
+    { id: 'threebears', ico: '🐻', label: '곰 세 마리', inst: 'piano', full: [['C5',.9],['C5',.5],['C5',.5],['C5',.9],['C5',.9],['E5',.9],['G5',.5],['G5',.5],['E5',.9],['C5',1.3]], short: [['C5',.75],['C5',.45],['C5',.45],['C5',.75],['E5',.85]] },
+    { id: 'birthday',   ico: '🎂', label: '생일축하', inst: 'bell',  full: [['G4',.65],['G4',.4],['A4',1],['G4',1],['C5',1],['B4',1.6]], short: [['G4',.6],['G4',.35],['A4',.85],['G4',.85],['C5',1.0]] },
+    { id: 'jingle',     ico: '🎄', label: '징글벨',   inst: 'bell',  full: [['E5',.8],['E5',.8],['E5',1.4],['E5',.8],['E5',.8],['E5',1.4],['E5',.8],['G5',.8],['C5',1.0],['D5',.5],['E5',1.5]], short: [['E5',.7],['E5',.7],['E5',1.1],['E5',.7],['E5',.7],['E5',1.1]] },
+  ];
+
+  /* ── 공통 UI 유틸 ── */
+  function updatePsNote() {
+    const m = pendingMode || (state && state.mode);
+    const el = $('ps-note');
+    if (el && m && DIFF_DESC[m]) el.textContent = DIFF_DESC[m][String(DIFF)] || DIFF_DESC[m]['0'];
+  }
+  function openPrestart(m) {
+    pendingMode = m; DIFF = loadDiff(GAME_KEY, m); renderDiff();
+    const [ico, title, small] = MODE_LABEL[level][m];
+    $('ps-ico').textContent = ico; $('ps-title').textContent = title; $('ps-desc').textContent = small;
+    $('ps-level').textContent = LEVEL_NAME[level] + ' 놀이';
+    updatePsNote();
+    show('prestart');
+  }
+  const bestKey = (l, m) => 'rainbow-music-best-' + l + '-' + m;
+  function loadBest() {
+    try {
+      const parts = ALL_MODES.map(m => { const v = localStorage.getItem(bestKey(level, m)); return v ? modeName(m, level) + ' ' + v + '점' : null; }).filter(Boolean);
+      $('best').innerHTML = parts.length ? '🏆 ' + parts.join(' · ') : '';
+    } catch (e) { $('best').textContent = ''; }
+  }
+  function saveBest() {
+    try { const k = bestKey(state.level, state.mode), prev = +(localStorage.getItem(k) || 0); if (state.score > prev) localStorage.setItem(k, state.score); } catch (e) {}
+  }
+  function renderStars(n = state.score) {
+    $('stars').innerHTML = Array.from({ length: TOTAL }, (_, i) => `<span class="${i < n ? 'on' : ''}">⭐</span>`).join('');
+  }
+  function setRound(text) { $('round').textContent = text || ((state.round + 1) + ' / ' + TOTAL); }
+  function say(text, good) { $('feedback').textContent = text; $('feedback').className = 'feedback' + (good ? ' good' : ''); }
+  function ask(text) { $('ask').textContent = text; }
+  function praise() {
+    const combo = onHit();
+    say(pick(PRAISE) + ' 🌟', true);
+    if (combo >= 2) sndCombo(combo); else sndGood();
+    confetti(28);
+  }
+  function advance(nextFn, delay = 1200) {
+    state.round++;
+    if (state.round >= TOTAL) return later(finish, delay);
+    later(nextFn, delay);
+  }
+
+  function start(mode) {
+    clearTimers();
+    MusicAudio.ensure();
+    state = { mode, level, age: level, round: 0, score: 0, locked: false, tried: false };
+    $('tag').textContent = LEVEL_NAME[level] + DIFF_TXT() + ' · ' + modeName(mode, level);
+    $('brain-ctrl').hidden = true; $('brain-ctrl').innerHTML = '';
+    say('');
+    initBuddy();
+    show('game');
+    renderStars(0);
+    ({ compose: setupCompose, rhythm: setupRhythm, ear: setupEar })[mode]();
+  }
+
+  /* ══════════════════════════════════════════════
+   * 1. 멜로디 작곡판 (compose)
+   * ══════════════════════════════════════════════ */
+  function makeEmptyGrid(beats) {
+    return {
+      notes: Array.from({ length: 8 }, () => Array(beats).fill(false)),
+      drums: Array.from({ length: 2 }, () => Array(beats).fill(false)),
+    };
+  }
+  function countComposeActive(c) {
+    let n = 0;
+    for (let r = 0; r < 8; r++) for (let col = 0; col < c.beats; col++) if (c.notes[r][col]) n++;
+    for (let d = 0; d < 2; d++) for (let col = 0; col < c.beats; col++) if (c.drums[d][col]) n++;
+    return n;
+  }
+  function setupCompose() {
+    const beats = DIFF === 1 ? 12 : 8;
+    const tempo = DIFF === -1 ? 'slow' : DIFF === 0 ? 'mid' : 'fast';
+    const g = makeEmptyGrid(beats);
+    state.cmp = {
+      beats, notes: g.notes, drums: g.drums,
+      inst: 'piano', tempo, playing: false, playCol: -1,
+      painting: false, paintVal: true, lastKey: '',
+    };
+    setRound('자유 작곡');
+    ask('무지개 칸을 톡톡 눌러 내 노래를 만들어요!');
+    renderComposeDOM();
+    applyComposePreset(COMPOSE_PRESETS[0], true);
+  }
+  function renderComposeDOM() {
+    const c = state.cmp;
+    const colsStyle = `grid-template-columns: 54px repeat(${c.beats}, minmax(0, 1fr));`;
+    let html = `<div class="cmp-wrap" id="cmp-wrap"><div class="cmp-grid" id="cmp-grid" style="${colsStyle}">`;
+    html += `<div class="cmp-head">음</div>`;
+    for (let col = 0; col < c.beats; col++) {
+      const mCls = (col % 4 === 0) ? ' measure' : '';
+      html += `<div class="cmp-head${mCls}" id="cmp-hd-${col}">${col + 1}</div>`;
+    }
+    for (let r = 0; r < 8; r++) {
+      const sr = SCALE_ROWS[r];
+      html += `<button type="button" class="cmp-lbl" data-preview-note="${r}" style="border-color:${sr.color}88">${sr.label}</button>`;
+      for (let col = 0; col < c.beats; col++) {
+        const grp = Math.floor(col / 4) % 2 === 1 ? ' beat-grp' : '';
+        html += `<button type="button" class="cmp-cell${grp}" id="cc-${r}-${col}" data-r="${r}" data-c="${col}" aria-label="${sr.label} ${col + 1}박"></button>`;
+      }
+    }
+    html += `<div class="cmp-sep" aria-hidden="true"></div>`;
+    for (let d = 0; d < 2; d++) {
+      const dr = DRUM_ROWS[d];
+      html += `<button type="button" class="cmp-lbl drum" data-preview-drum="${d}">${dr.label}</button>`;
+      for (let col = 0; col < c.beats; col++) {
+        const grp = Math.floor(col / 4) % 2 === 1 ? ' beat-grp' : '';
+        html += `<button type="button" class="cmp-cell drum${grp}" id="cd-${d}-${col}" data-d="${d}" data-c="${col}" aria-label="${dr.label} ${col + 1}박"></button>`;
+      }
+    }
+    html += `</div></div>`;
+    $('area').innerHTML = html;
+
+    const ctrl = $('brain-ctrl');
+    ctrl.hidden = false;
+    ctrl.innerHTML = `<div class="cmp-ctrl">
+      <div class="cmp-status" id="cmp-status">음표 0개 · 칸을 눌러 추가해요</div>
+      <div class="cmp-row">
+        <button type="button" class="mbtn play" id="cmp-play">▶ 재생</button>
+        <button type="button" class="mbtn done-btn" id="cmp-finish">⭐ 연주 완성!</button>
+      </div>
+      <div class="cmp-row" role="group" aria-label="악기 고르기">
+        ${COMPOSE_INSTS.map(it => `<button type="button" class="mbtn sm" data-inst="${it.id}" aria-pressed="${it.id === c.inst}">${it.ico} ${it.label}</button>`).join('')}
+      </div>
+      <div class="cmp-row" role="group" aria-label="빠르기">
+        ${TEMPOS.map(tp => `<button type="button" class="mbtn sm" data-tempo="${tp.id}" aria-pressed="${tp.id === c.tempo}">${tp.label}</button>`).join('')}
+      </div>
+      <div class="cmp-row">
+        ${COMPOSE_PRESETS.map(p => `<button type="button" class="mbtn sm preset" data-preset="${p.id}">${p.ico} ${p.name}</button>`).join('')}
+      </div>
+      <div class="cmp-row">
+        <button type="button" class="mbtn sm rand" id="cmp-rand">🎲 랜덤</button>
+        <button type="button" class="mbtn sm clr" id="cmp-clear">🧹 지우기</button>
+      </div>
+    </div>`;
+
+    bindComposeDrag();
+    syncComposeVisuals();
+  }
+  function syncComposeVisuals() {
+    const c = state.cmp;
+    if (!c) return;
+    for (let r = 0; r < 8; r++) {
+      const color = SCALE_ROWS[r].color;
+      for (let col = 0; col < c.beats; col++) {
+        const el = $('cc-' + r + '-' + col);
+        if (!el) continue;
+        const on = c.notes[r][col];
+        el.classList.toggle('on', on);
+        el.style.background = on ? color : '';
+        el.classList.toggle('playing-col', c.playing && col === c.playCol);
+      }
+    }
+    for (let d = 0; d < 2; d++) {
+      const color = DRUM_ROWS[d].color;
+      for (let col = 0; col < c.beats; col++) {
+        const el = $('cd-' + d + '-' + col);
+        if (!el) continue;
+        const on = c.drums[d][col];
+        el.classList.toggle('on', on);
+        el.style.background = on ? color : '';
+        el.classList.toggle('playing-col', c.playing && col === c.playCol);
+      }
+    }
+    for (let col = 0; col < c.beats; col++) {
+      const hd = $('cmp-hd-' + col);
+      if (hd) hd.classList.toggle('beat-on', c.playing && col === c.playCol);
+    }
+    const cnt = countComposeActive(c);
+    const st = $('cmp-status');
+    if (st) st.textContent = `음표 ${cnt}개 · ${cnt >= 4 ? '연주 완성! 버튼을 눌러 보세요 🌟' : '4개 이상 찍으면 완성할 수 있어요'}`;
+    renderStars(Math.min(TOTAL, Math.round(cnt / Math.max(8, c.beats) * TOTAL)));
+    const pb = $('cmp-play');
+    if (pb) {
+      pb.textContent = c.playing ? '⏹ 정지' : '▶ 재생';
+      pb.classList.toggle('stop', c.playing);
+    }
+  }
+  function setComposeCell(cell, val, preview) {
+    const c = state.cmp;
+    if (!c || !cell) return;
+    if (cell.dataset.r !== undefined) {
+      const r = +cell.dataset.r, col = +cell.dataset.c;
+      if (c.notes[r][col] === val) return;
+      c.notes[r][col] = val;
+      if (preview && val) MusicAudio.playNote(c.inst, SCALE_ROWS[r].freq, { dur: 0.34, vol: 0.19 });
+    } else if (cell.dataset.d !== undefined) {
+      const d = +cell.dataset.d, col = +cell.dataset.c;
+      if (c.drums[d][col] === val) return;
+      c.drums[d][col] = val;
+      if (preview && val) MusicAudio.playDrum(DRUM_ROWS[d].id, 0.28);
+    }
+    syncComposeVisuals();
+  }
+  function bindComposeDrag() {
+    const grid = $('cmp-grid');
+    if (!grid) return;
+    const cellKey = el => el ? (el.dataset.r !== undefined ? `n${el.dataset.r}-${el.dataset.c}` : el.dataset.d !== undefined ? `d${el.dataset.d}-${el.dataset.c}` : '') : '';
+    grid.addEventListener('pointerdown', e => {
+      if (!state || state.mode !== 'compose' || state.locked) return;
+      const cell = e.target.closest('.cmp-cell');
+      if (!cell) return;
+      e.preventDefault();
+      MusicAudio.ensure();
+      const c = state.cmp;
+      const isOn = cell.dataset.r !== undefined ? c.notes[+cell.dataset.r][+cell.dataset.c] : c.drums[+cell.dataset.d][+cell.dataset.c];
+      c.painting = true;
+      c.paintVal = !isOn;
+      c.lastKey = cellKey(cell);
+      setComposeCell(cell, c.paintVal, true);
+    });
+    grid.addEventListener('pointermove', e => {
+      const c = state && state.cmp;
+      if (!c || !c.painting || state.locked) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = el && el.closest && el.closest('.cmp-cell');
+      if (!cell) return;
+      const k = cellKey(cell);
+      if (k && k !== c.lastKey) {
+        c.lastKey = k;
+        setComposeCell(cell, c.paintVal, true);
+      }
+    });
+    const stopPaint = () => { if (state && state.cmp) { state.cmp.painting = false; state.cmp.lastKey = ''; } };
+    grid.addEventListener('pointerup', stopPaint);
+    grid.addEventListener('pointercancel', stopPaint);
+    grid.addEventListener('pointerleave', stopPaint);
+  }
+  function playComposeColumn(col) {
+    const c = state.cmp;
+    if (!c) return;
+    c.playCol = col;
+    const activeNotes = [];
+    for (let r = 0; r < 8; r++) if (c.notes[r][col]) activeNotes.push(r);
+    const volEach = Math.min(0.2, 0.24 / Math.max(1, Math.sqrt(activeNotes.length)));
+    const tp = TEMPOS.find(t => t.id === c.tempo) || TEMPOS[1];
+    activeNotes.forEach(r => MusicAudio.playNote(c.inst, SCALE_ROWS[r].freq, { dur: tp.ms / 1000 * 1.15, vol: volEach }));
+    if (c.drums[0][col]) MusicAudio.playDrum('kick', 0.28);
+    if (c.drums[1][col]) MusicAudio.playDrum('snare', 0.24);
+    syncComposeVisuals();
+  }
+  function toggleComposePlay() {
+    const c = state.cmp;
+    if (!c || state.locked) return;
+    if (c.playing) return stopComposePlay();
+    MusicAudio.ensure();
+    c.playing = true;
+    c.playCol = -1;
+    say('신나게 연주 중이에요! 🎶', true);
+    const step = (col) => {
+      if (!state || state.mode !== 'compose' || !state.cmp || !state.cmp.playing) return;
+      playComposeColumn(col);
+      const tp = TEMPOS.find(t => t.id === state.cmp.tempo) || TEMPOS[1];
+      const t = setTimeout(() => step((col + 1) % state.cmp.beats), tp.ms);
+      seqTimers.push(t);
+    };
+    step(0);
+  }
+  function stopComposePlay() {
+    clearSeqTimers();
+    if (!state || !state.cmp) return;
+    state.cmp.playing = false;
+    state.cmp.playCol = -1;
+    syncComposeVisuals();
+  }
+  function applyComposePreset(preset, silent) {
+    const c = state.cmp;
+    if (!c) return;
+    stopComposePlay();
+    const g = makeEmptyGrid(c.beats);
+    c.notes = g.notes; c.drums = g.drums;
+    const notes = c.beats === 12 ? preset.notes12 : preset.notes8;
+    const drums = c.beats === 12 ? preset.drums12 : preset.drums8;
+    notes.forEach(([r, col]) => { if (r >= 0 && r < 8 && col >= 0 && col < c.beats) c.notes[r][col] = true; });
+    drums.forEach(([d, col]) => { if (d >= 0 && d < 2 && col >= 0 && col < c.beats) c.drums[d][col] = true; });
+    c.inst = preset.inst;
+    document.querySelectorAll('[data-inst]').forEach(b => b.setAttribute('aria-pressed', b.dataset.inst === c.inst ? 'true' : 'false'));
+    syncComposeVisuals();
+    if (!silent) {
+      say(`${preset.ico} ${preset.name} 악보를 불러왔어요!`, true);
+      sndTap();
+    }
+  }
+  function randomCompose() {
+    const c = state.cmp;
+    if (!c) return;
+    stopComposePlay();
+    const g = makeEmptyGrid(c.beats);
+    c.notes = g.notes; c.drums = g.drums;
+    const penta = [P.C5, P.D5, P.E5, P.G5, P.A5, P.C6];
+    let prev = pick(penta);
+    for (let col = 0; col < c.beats; col++) {
+      if (col === 0 || col === c.beats - 1 || Math.random() < 0.72) {
+        const candidates = penta.filter(x => Math.abs(x - prev) <= 3);
+        const r = pick(candidates.length ? candidates : penta);
+        c.notes[r][col] = true;
+        prev = r;
+      }
+      if (col % 4 === 0 || (Math.random() < 0.3 && col % 2 === 0)) c.drums[0][col] = true;
+      if (col % 4 === 2) c.drums[1][col] = true;
+    }
+    syncComposeVisuals();
+    say('짜잔! 랜덤 멜로디가 완성됐어요 🎲', true);
+    sndTap();
+  }
+  function clearCompose() {
+    const c = state.cmp;
+    if (!c) return;
+    stopComposePlay();
+    const g = makeEmptyGrid(c.beats);
+    c.notes = g.notes; c.drums = g.drums;
+    syncComposeVisuals();
+    say('깨끗하게 지웠어요! 새로 만들어 봐요 🧹');
+    sndTap();
+  }
+  function finishCompose() {
+    const c = state.cmp;
+    if (!c || state.locked) return;
+    const cnt = countComposeActive(c);
+    if (cnt < 4) {
+      say('음표를 4개 이상 찍어 주세요! 🎵');
+      sndBad();
+      return;
+    }
+    stopComposePlay();
+    state.locked = true;
+    // 점수: 음표 수 + 리듬·음높이 다양성 반영 (완성 시 최소 7점 이상 보상)
+    const usedRows = new Set();
+    let drumCount = 0;
+    for (let r = 0; r < 8; r++) for (let col = 0; col < c.beats; col++) if (c.notes[r][col]) usedRows.add(r);
+    for (let d = 0; d < 2; d++) for (let col = 0; col < c.beats; col++) if (c.drums[d][col]) drumCount++;
+    const richness = Math.min(1, (cnt / Math.max(8, c.beats)) * 0.55 + (usedRows.size / 4) * 0.25 + (drumCount / 3) * 0.2);
+    state.score = Math.max(Math.min(TOTAL, Math.ceil(TOTAL * 0.7)), Math.min(TOTAL, Math.round(TOTAL * Math.max(0.75, richness))));
+    state.composeStats = { cnt, rows: usedRows.size, drums: drumCount };
+    renderStars(state.score);
+    onHit(); confetti(90);
+    say('우와! 멋진 노래가 완성됐어요! 🌟', true);
+    // 짧게 멜로디 스니펫 들려주기 후 결과 화면
+    const snippetCols = Math.min(c.beats, 6);
+    const stepMs = 220;
+    c.playing = true;
+    for (let col = 0; col < snippetCols; col++) {
+      later(() => playComposeColumn(col), col * stepMs);
+    }
+    later(() => {
+      c.playing = false; c.playCol = -1;
+      finish();
+    }, snippetCols * stepMs + 550);
+  }
+
+  /* ══════════════════════════════════════════════
+   * 2. 리듬 톡톡 (falling notes on DPR canvas)
+   * ══════════════════════════════════════════════ */
+  const RHY_W = 440, RHY_H = 500, RHY_HIT_Y = 418;
+  const RHY_PERFECT = 34, RHY_GOOD = 68;
+  function setupRhythm() {
+    const numLanes = DIFF === 1 ? 4 : 3;
+    const laneMeta = numLanes === 4 ? LANE4_META : LANE3_META;
+    const song = pick(RHYTHM_SONGS);
+    const speed = DIFF === -1 ? 158 : DIFF === 0 ? 202 : 252;
+    const beatSec = DIFF === -1 ? 0.90 : DIFF === 0 ? 0.68 : 0.54;
+    const leadIn = 1.65;
+    const notes = song.seq.map(([noteId, beat], idx) => ({
+      idx,
+      noteId,
+      freq: NOTE_FREQ[noteId],
+      lane: mapNoteToLane(noteId, numLanes),
+      time: leadIn + beat * beatSec,
+      judged: false,
+      result: '',
+    }));
+    state.rhy = {
+      song, numLanes, laneMeta, speed, beatSec, notes,
+      t: 0, lastTs: 0,
+      hits: 0, perfects: 0, goods: 0, misses: 0,
+      combo: 0, maxCombo: 0,
+      laneFlash: Array(numLanes).fill(0),
+      fx: [], // 버스트 & 판정 텍스트
+      doneAt: null,
+      starsBg: Array.from({ length: 26 }, () => ({
+        x: Math.random() * RHY_W, y: Math.random() * RHY_H,
+        r: 1 + Math.random() * 2, p: Math.random() * Math.PI * 2,
+      })),
+    };
+    setRound(`${song.ico} ${song.title}`);
+    ask('음표가 동그란 선에 오면 톡톡 눌러요!');
+    $('area').innerHTML = `<div class="rhy-wrap"><canvas id="rhy-cv"></canvas></div>`;
+    const ctrl = $('brain-ctrl');
+    ctrl.hidden = false;
+    ctrl.innerHTML = `<div class="rhy-ctrl">
+      <div class="rhy-hud">
+        <span class="rhy-pill" id="rhy-prog">0 / ${notes.length}</span>
+        <span class="rhy-pill combo" id="rhy-combo">콤보 0</span>
+      </div>
+      <div class="rhy-pads" style="grid-template-columns:repeat(${numLanes}, 1fr)">
+        ${laneMeta.map((lm, i) => `<button type="button" class="rhy-pad l${i}" id="rhy-pad-${i}" data-lane="${i}">${lm.ico} ${lm.label}<small>키 ${lm.key}</small></button>`).join('')}
+      </div>
+    </div>`;
+
+    bindRhythmCanvas();
+    const cv = $('rhy-cv');
+    if (cv) {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = RHY_W * dpr;
+      cv.height = RHY_H * dpr;
+    }
+    startRhythmLoop();
+  }
+  function bindRhythmCanvas() {
+    const cv = $('rhy-cv');
+    if (!cv) return;
+    cv.addEventListener('pointerdown', e => {
+      if (!state || state.mode !== 'rhythm' || !state.rhy) return;
+      e.preventDefault();
+      MusicAudio.ensure();
+      const rect = cv.getBoundingClientRect();
+      const lx = (e.clientX - rect.left) / rect.width * RHY_W;
+      const laneW = RHY_W / state.rhy.numLanes;
+      const lane = Math.max(0, Math.min(state.rhy.numLanes - 1, Math.floor(lx / laneW)));
+      hitRhythmLane(lane);
+    });
+  }
+  function hitRhythmLane(lane) {
+    const R = state && state.rhy;
+    if (!R || state.mode !== 'rhythm' || state.locked) return;
+    MusicAudio.ensure();
+    R.laneFlash[lane] = 1;
+    const pad = $('rhy-pad-' + lane);
+    if (pad) {
+      pad.classList.add('hit');
+      setTimeout(() => pad.classList.remove('hit'), 110);
+    }
+
+    // 가장 가까운 미판정 음표 탐색
+    let best = null, bestDy = Infinity;
+    for (const n of R.notes) {
+      if (n.judged || n.lane !== lane) continue;
+      const y = RHY_HIT_Y - (n.time - R.t) * R.speed;
+      const dy = Math.abs(y - RHY_HIT_Y);
+      if (dy < bestDy) { bestDy = dy; best = n; }
+    }
+
+    const laneW = RHY_W / R.numLanes;
+    const cx = laneW * (lane + 0.5);
+
+    if (best && bestDy <= RHY_GOOD) {
+      best.judged = true;
+      const isPerf = bestDy <= RHY_PERFECT;
+      best.result = isPerf ? 'perfect' : 'good';
+      R.hits++;
+      if (isPerf) R.perfects++; else R.goods++;
+      R.combo++;
+      R.maxCombo = Math.max(R.maxCombo, R.combo);
+      onHit();
+      // 실제 멜로디 음 재생!
+      MusicAudio.playNote('xylo', best.freq, { dur: 0.42, vol: 0.24 });
+      MusicAudio.playNote('bell', best.freq, { dur: 0.36, vol: 0.09 });
+      R.fx.push({
+        type: 'text', x: cx, y: RHY_HIT_Y - 36,
+        text: isPerf ? 'PERFECT! ✨' : 'GOOD! 👍',
+        color: isPerf ? '#FFE66D' : '#8AE864',
+        life: 0.72, maxLife: 0.72,
+      });
+      R.fx.push({
+        type: 'ring', x: cx, y: RHY_HIT_Y,
+        color: R.laneMeta[lane].glow,
+        life: 0.38, maxLife: 0.38,
+      });
+      for (let i = 0; i < (isPerf ? 10 : 6); i++) {
+        const ang = (Math.PI * 2 * i) / (isPerf ? 10 : 6) + Math.random() * 0.4;
+        const spd = 75 + Math.random() * 110;
+        R.fx.push({
+          type: 'dot', x: cx, y: RHY_HIT_Y,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 35,
+          r: 4 + Math.random() * 4, color: isPerf ? '#FFE66D' : R.laneMeta[lane].glow,
+          life: 0.46, maxLife: 0.46,
+        });
+      }
+      say(isPerf ? 'PERFECT! ✨' : 'GOOD! 👍', true);
+      updateRhythmHud();
+    } else {
+      // 빈 탭도 살짝 계이름 소리 들려주어 악기처럼 즐겁게!
+      const fallbackFreq = [523.25, 659.25, 783.99, 880.00][lane] || 523.25;
+      MusicAudio.playNote('piano', fallbackFreq, { dur: 0.16, vol: 0.11 });
+    }
+  }
+  function updateRhythmHud() {
+    const R = state && state.rhy;
+    if (!R) return;
+    const judgedCount = R.notes.filter(n => n.judged).length;
+    const pEl = $('rhy-prog'); if (pEl) pEl.textContent = `${judgedCount} / ${R.notes.length}`;
+    const cEl = $('rhy-combo'); if (cEl) cEl.textContent = `콤보 ${R.combo}`;
+    const weighted = R.perfects * 1.0 + R.goods * 0.85;
+    state.score = Math.min(TOTAL, Math.round((weighted / Math.max(1, R.notes.length)) * TOTAL));
+    renderStars(state.score);
+  }
+  function startRhythmLoop() {
+    stopRhythmRaf();
+    const tick = (ts) => {
+      if (!state || state.mode !== 'rhythm' || !state.rhy) return;
+      const R = state.rhy;
+      if (!R.lastTs) R.lastTs = ts;
+      const dt = Math.min(0.05, Math.max(0, (ts - R.lastTs) / 1000));
+      R.lastTs = ts;
+      R.t += dt;
+
+      // 놓친 음표 체크
+      const laneW = RHY_W / R.numLanes;
+      for (const n of R.notes) {
+        if (!n.judged) {
+          const y = RHY_HIT_Y - (n.time - R.t) * R.speed;
+          if (y > RHY_HIT_Y + RHY_GOOD + 12) {
+            n.judged = true;
+            n.result = 'miss';
+            R.misses++;
+            R.combo = 0;
+            onMiss();
+            R.fx.push({
+              type: 'text', x: laneW * (n.lane + 0.5), y: RHY_HIT_Y - 12,
+              text: '아쉬워요~', color: '#FFB3C6',
+              life: 0.65, maxLife: 0.65,
+            });
+            updateRhythmHud();
+          }
+        }
+      }
+
+      // 이펙트 업데이트
+      for (let i = 0; i < R.numLanes; i++) R.laneFlash[i] = Math.max(0, R.laneFlash[i] - dt * 4.2);
+      R.fx = R.fx.filter(f => {
+        f.life -= dt;
+        if (f.type === 'dot') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 260 * dt; }
+        else if (f.type === 'text') { f.y -= 36 * dt; }
+        return f.life > 0;
+      });
+
+      drawRhythmFrame();
+
+      const allDone = R.notes.every(n => n.judged);
+      if (allDone && R.doneAt === null) R.doneAt = R.t + 0.72;
+      if (R.doneAt !== null && R.t >= R.doneAt) {
+        stopRhythmRaf();
+        state.locked = true;
+        const weighted = R.perfects * 1.0 + R.goods * 0.85;
+        state.score = Math.min(TOTAL, Math.round((weighted / Math.max(1, R.notes.length)) * TOTAL));
+        if (R.hits > 0 && state.score === 0) state.score = 1;
+        return finish();
+      }
+      rhythmRaf = requestAnimationFrame(tick);
+    };
+    rhythmRaf = requestAnimationFrame(tick);
+  }
+  function drawRhythmFrame() {
+    const cv = $('rhy-cv');
+    const R = state && state.rhy;
+    if (!cv || !R) return;
+    const ctx = cv.getContext('2d');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // 배경 그라데이션
+    const bg = ctx.createLinearGradient(0, 0, 0, RHY_H);
+    bg.addColorStop(0, '#2B2157');
+    bg.addColorStop(0.65, '#3A2C6B');
+    bg.addColorStop(1, '#231942');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, RHY_W, RHY_H);
+
+    // 반짝이는 별 배경
+    for (const s of R.starsBg) {
+      const tw = 0.35 + 0.65 * Math.abs(Math.sin(R.t * 1.8 + s.p));
+      ctx.fillStyle = `rgba(255,245,200,${tw * 0.55})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const laneW = RHY_W / R.numLanes;
+
+    // 레인 배경 & 터치 플래시
+    for (let i = 0; i < R.numLanes; i++) {
+      const x = i * laneW;
+      const lm = R.laneMeta[i];
+      if (i > 0) {
+        ctx.strokeStyle = 'rgba(255,255,255,.16)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, RHY_H); ctx.stroke();
+      }
+      if (R.laneFlash[i] > 0) {
+        const fg = ctx.createLinearGradient(0, RHY_HIT_Y - 120, 0, RHY_H);
+        fg.addColorStop(0, 'rgba(255,255,255,0)');
+        fg.addColorStop(1, lm.glow);
+        ctx.globalAlpha = R.laneFlash[i] * 0.38;
+        ctx.fillStyle = fg;
+        ctx.fillRect(x + 2, RHY_HIT_Y - 120, laneW - 4, RHY_H - (RHY_HIT_Y - 120));
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // 상단 진행 바
+    const judgedCount = R.notes.filter(n => n.judged).length;
+    const prog = judgedCount / Math.max(1, R.notes.length);
+    ctx.fillStyle = 'rgba(255,255,255,.16)';
+    roundRect(ctx, 18, 14, RHY_W - 36, 12, 6); ctx.fill();
+    if (prog > 0) {
+      const pg = ctx.createLinearGradient(18, 0, RHY_W - 18, 0);
+      pg.addColorStop(0, '#FF6B6B'); pg.addColorStop(0.5, '#FFE66D'); pg.addColorStop(1, '#7ED957');
+      ctx.fillStyle = pg;
+      roundRect(ctx, 18, 14, Math.max(12, (RHY_W - 36) * prog), 12, 6); ctx.fill();
+    }
+
+    // 타깃 판정 바
+    ctx.fillStyle = 'rgba(255,255,255,.1)';
+    ctx.fillRect(0, RHY_HIT_Y - 6, RHY_W, 12);
+    ctx.strokeStyle = 'rgba(255,230,109,.72)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, RHY_HIT_Y); ctx.lineTo(RHY_W, RHY_HIT_Y); ctx.stroke();
+
+    // 레인별 타깃 링
+    for (let i = 0; i < R.numLanes; i++) {
+      const cx = laneW * (i + 0.5);
+      const lm = R.laneMeta[i];
+      const f = R.laneFlash[i];
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, RHY_HIT_Y, 34 + f * 7, 0, Math.PI * 2);
+      ctx.fillStyle = f > 0 ? lm.color : 'rgba(255,255,255,.12)';
+      ctx.globalAlpha = f > 0 ? 0.55 : 0.9;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = f > 0 ? '#fff' : lm.glow;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255,255,255,.88)';
+      ctx.font = 'bold 18px Jua, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(lm.label, cx, RHY_HIT_Y + 52);
+      ctx.restore();
+    }
+
+    // 떨어지는 음표
+    for (const n of R.notes) {
+      if (n.judged) continue;
+      const y = RHY_HIT_Y - (n.time - R.t) * R.speed;
+      if (y < -50 || y > RHY_H + 40) continue;
+      const cx = laneW * (n.lane + 0.5);
+      const lm = R.laneMeta[n.lane];
+      const near = Math.abs(y - RHY_HIT_Y) <= RHY_GOOD;
+
+      ctx.save();
+      if (near) {
+        ctx.shadowColor = '#FFE66D';
+        ctx.shadowBlur = 18;
+      }
+      ctx.beginPath(); ctx.arc(cx, y, near ? 31 : 28, 0, Math.PI * 2);
+      ctx.fillStyle = lm.color;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // 하이라이트 광택
+      ctx.beginPath(); ctx.arc(cx - 8, y - 9, 8, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,.4)';
+      ctx.fill();
+
+      // 음표 글자
+      ctx.fillStyle = n.lane === 1 ? '#5B2A4E' : '#fff';
+      ctx.font = 'bold 21px Jua, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(lm.label, cx, y + 1);
+      ctx.restore();
+    }
+
+    // 이펙트 (링, 파티클, 판정 텍스트)
+    for (const f of R.fx) {
+      const a = Math.max(0, f.life / f.maxLife);
+      ctx.save();
+      ctx.globalAlpha = a;
+      if (f.type === 'ring') {
+        const rad = 34 + (1 - a) * 46;
+        ctx.strokeStyle = f.color; ctx.lineWidth = 6 * a;
+        ctx.beginPath(); ctx.arc(f.x, f.y, rad, 0, Math.PI * 2); ctx.stroke();
+      } else if (f.type === 'dot') {
+        ctx.fillStyle = f.color;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * a, 0, Math.PI * 2); ctx.fill();
+      } else if (f.type === 'text') {
+        ctx.font = 'bold 22px Jua, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(35,25,66,.85)';
+        ctx.strokeText(f.text, f.x, f.y);
+        ctx.fillStyle = f.color;
+        ctx.fillText(f.text, f.x, f.y);
+      }
+      ctx.restore();
+    }
+
+    // 곡 제목 표시 (캔버스 상단 중앙)
+    ctx.fillStyle = 'rgba(255,255,255,.88)';
+    ctx.font = 'bold 17px Jua, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${R.song.ico} ${R.song.title}`, RHY_W / 2, 46);
+
+    ctx.restore();
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* ══════════════════════════════════════════════
+   * 3. 무슨 소리일까? (청음·음감 퀴즈)
+   * ══════════════════════════════════════════════ */
+  function setupEar() {
+    state.earDeck = [];
+    nextEar();
+  }
+  function pickEarType() {
+    if (DIFF === -1) return pick(['pitch', 'inst']);
+    if (!state.earDeck || !state.earDeck.length) {
+      state.earDeck = shuffle(['pitch', 'inst', 'dir', 'song', 'inst', 'song']);
+    }
+    return state.earDeck.pop();
+  }
+  function makeEarQuestion() {
+    const type = pickEarType();
+    if (type === 'pitch') {
+      // 음높이 비교 (태블릿·폰 스피커에서도 또렷한 음역대 유지: 약 220Hz ~ 1046Hz)
+      let dir = pick(['up', 'down', 'same']);
+      if (DIFF === -1 && Math.random() < 0.8) dir = pick(['up', 'down']);
+      const semi = dir === 'same' ? 0 : (DIFF === -1 ? (12 + rnd(4)) : DIFF === 0 ? (5 + rnd(5)) : (2 + rnd(3)));
+      const baseMidi = dir === 'down' ? (69 + rnd(7)) : (60 + rnd(8));
+      const f1 = 440 * Math.pow(2, (baseMidi - 69) / 12);
+      const f2 = 440 * Math.pow(2, (baseMidi + (dir === 'up' ? semi : dir === 'down' ? -semi : 0) - 69) / 12);
+      const ans = dir === 'up' ? 'up' : dir === 'down' ? 'down' : 'same';
+      const choices = [
+        { id: 'up',   ico: '🔼', label: '높은 소리' },
+        { id: 'down', ico: '🔽', label: '낮은 소리' },
+        { id: 'same', ico: '➡️', label: '똑같은 소리' },
+      ];
+      return {
+        type, badge: '🎵 음높이 비교', ask: '두 번째 소리가 첫 번째보다 어때요?',
+        ans, choices,
+        play: () => {
+          scheduleEar(() => MusicAudio.playNote('piano', f1, { dur: 0.48, vol: 0.22 }), 0);
+          scheduleEar(() => MusicAudio.playNote('piano', f2, { dur: 0.56, vol: 0.22 }), 580);
+          return 1250;
+        },
+      };
+    }
+    if (type === 'inst') {
+      const pool = DIFF === -1 ? EAR_INSTS.filter(i => i.easy) : EAR_INSTS;
+      const target = pick(pool);
+      const nChoices = DIFF === -1 ? 3 : 4;
+      const others = shuffle(pool.filter(i => i.id !== target.id)).slice(0, nChoices - 1);
+      const choices = shuffle([target, ...others]).map(i => ({ id: i.id, ico: i.ico, label: i.label }));
+      const riff = DIFF === 1 ? [523.25, 659.25] : [523.25, 659.25, 783.99];
+      return {
+        type, badge: '🎺 악기 소리 맞히기', ask: '어떤 악기 소리일까요?',
+        ans: target.id, choices,
+        play: () => {
+          if (target.id === 'drum') {
+            scheduleEar(() => MusicAudio.playDrum('kick', 0.3), 0);
+            scheduleEar(() => MusicAudio.playDrum('snare', 0.26), 240);
+            scheduleEar(() => MusicAudio.playDrum('kick', 0.3), 480);
+            if (DIFF !== 1) scheduleEar(() => MusicAudio.playDrum('snare', 0.28), 720);
+            return DIFF === 1 ? 820 : 1050;
+          }
+          const gap = DIFF === 1 ? 260 : 300;
+          const dur = target.id === 'flute' || target.id === 'trumpet' ? 0.46 : 0.42;
+          riff.forEach((f, i) => scheduleEar(() => MusicAudio.playNote(target.id, f, { dur, vol: 0.22 }), i * gap));
+          return riff.length * gap + 480;
+        },
+      };
+    }
+    if (type === 'dir') {
+      // 3음 멜로디 방향
+      const patterns = DIFF === -1 ? ['up', 'down', 'same'] : ['up', 'down', 'same', 'hill'];
+      const kind = pick(patterns);
+      const step = DIFF === 1 ? 2 : 3;
+      const rootMidi = 60 + rnd(5);
+      const toF = m => 440 * Math.pow(2, (m - 69) / 12);
+      const semis = kind === 'up' ? [0, step, step * 2]
+        : kind === 'down' ? [step * 2, step, 0]
+        : kind === 'same' ? [step, step, step]
+        : [0, step * 2, 0]; // 산 모양 (올랐다가 내려가요)
+      const freqs = semis.map(s => toF(rootMidi + s));
+      const choices = [
+        { id: 'up',   ico: '📈', label: '올라가요' },
+        { id: 'down', ico: '📉', label: '내려가요' },
+        { id: 'same', ico: '➡️', label: '같아요' },
+        ...(DIFF !== -1 ? [{ id: 'hill', ico: '⛰️', label: '올랐다가 내려가요' }] : []),
+      ];
+      return {
+        type, badge: '🎼 소리의 방향', ask: '세 개의 음이 어떻게 움직일까요?',
+        ans: kind, choices,
+        play: () => {
+          const gap = DIFF === 1 ? 300 : 380;
+          freqs.forEach((f, i) => scheduleEar(() => MusicAudio.playNote('xylo', f, { dur: 0.36, vol: 0.22 }), i * gap));
+          return freqs.length * gap + 380;
+        },
+      };
+    }
+    // song: 동요 전주 맞히기
+    const target = pick(EAR_SONGS);
+    const others = shuffle(EAR_SONGS.filter(s => s.id !== target.id)).slice(0, 3);
+    const choices = shuffle([target, ...others]).map(s => ({ id: s.id, ico: s.ico, label: s.label }));
+    const seq = DIFF === 1 ? target.short : target.full;
+    const tempoUnit = DIFF === 1 ? 330 : 370;
+    return {
+      type: 'song', badge: '🎶 동요 전주 퀴즈', ask: '어떤 노래의 시작 부분일까요?',
+      ans: target.id, choices,
+      play: () => {
+        let cur = 0;
+        seq.forEach(([noteId, beats]) => {
+          const ms = beats * tempoUnit;
+          const freq = NOTE_FREQ[noteId];
+          scheduleEar(() => MusicAudio.playNote(target.inst, freq, { dur: ms / 1000 * 0.92, vol: 0.22 }), cur);
+          cur += ms;
+        });
+        return cur + 280;
+      },
+    };
+  }
+  function scheduleEar(fn, ms) {
+    const t = setTimeout(fn, ms);
+    earTimers.push(t);
+    return t;
+  }
+  function playEarQuestion() {
+    const q = state && state.eq;
+    if (!q) return;
+    clearEarTimers();
+    MusicAudio.ensure();
+    const stage = $('ear-stage');
+    if (stage) stage.classList.add('playing');
+    const totalMs = q.play();
+    scheduleEar(() => {
+      const st = $('ear-stage');
+      if (st) st.classList.remove('playing');
+    }, Math.max(400, totalMs));
+  }
+  function nextEar() {
+    clearEarTimers();
+    const q = makeEarQuestion();
+    state.eq = q;
+    state.tried = false;
+    state.locked = false;
+    setRound();
+    ask(q.ask);
+    say('');
+    $('area').innerHTML = `<div class="ear-stage" id="ear-stage">
+      <span class="ear-badge">${q.badge}</span>
+      <button type="button" class="ear-speaker" id="ear-spk" aria-label="소리 듣기">🔊</button>
+      <div class="ear-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <button type="button" class="ear-replay" id="ear-replay">🔊 다시 듣기</button>
+    </div>`;
+    const ctrl = $('brain-ctrl');
+    ctrl.hidden = false;
+    ctrl.innerHTML = `<div class="ear-choices${q.choices.length === 3 ? ' three' : ''}">
+      ${q.choices.map((c, i) => `<button type="button" class="ear-ch c${i}" data-eid="${c.id}" data-idx="${i}">
+        <span class="eico">${c.ico}</span>
+        <span class="elbl">${c.label}</span>
+      </button>`).join('')}
+    </div>`;
+    later(() => {
+      if (state && state.mode === 'ear' && state.eq === q) playEarQuestion();
+    }, 200);
+  }
+  function tapEarChoice(btn) {
+    if (!state || state.mode !== 'ear' || state.locked || !state.eq) return;
+    const q = state.eq;
+    const id = btn.dataset.eid;
+    if (id === q.ans) {
+      state.locked = true;
+      clearEarTimers();
+      const st = $('ear-stage'); if (st) st.classList.remove('playing');
+      btn.classList.add('right');
+      document.querySelectorAll('.ear-ch').forEach(b => b.disabled = true);
+      if (!state.tried) { state.score++; praise(); }
+      else { say('이번엔 맞았어요! 🌟', true); sndGood(); }
+      renderStars();
+      advance(nextEar, 1200);
+    } else {
+      state.tried = true;
+      onMiss();
+      btn.classList.add('wrong');
+      btn.disabled = true;
+      say('소리를 다시 들어 볼까요? 🍀');
+      sndBad();
+    }
+  }
+
+  /* ── 결과 & 화면 전환 ── */
+  function finish() {
+    clearTimers();
+    saveBest();
+    const s = state.score, m = state.mode;
+    $('result-score').textContent = '⭐ ' + s + ' / ' + TOTAL;
+    let extra = '';
+    if (m === 'compose' && state.composeStats) {
+      extra = `음표와 드럼 ${state.composeStats.cnt}개로 나만의 멋진 노래를 만들었어요!`;
+    } else if (m === 'rhythm' && state.rhy) {
+      extra = `${state.rhy.song.ico} ${state.rhy.song.title} · PERFECT ${state.rhy.perfects}개 · 최대 콤보 ${state.rhy.maxCombo}!`;
+    } else if (m === 'ear') {
+      extra = `소리만 듣고 ${TOTAL}문제 중 ${s}문제를 맞혔어요!`;
+    }
+    const g = gradeResult(s, TOTAL);
+    if (g === 'perfect') { $('result-emoji').textContent = '🦄'; $('result-title').textContent = '완벽해요! 무지개 음악가!'; $('result-msg').textContent = extra || `별 ${TOTAL}개를 모두 모았어요!`; }
+    else if (g === 'great') { $('result-emoji').textContent = '🌈'; $('result-title').textContent = '정말 잘했어요!'; $('result-msg').textContent = extra || '귀와 박자 감각이 정말 멋져요.'; }
+    else { $('result-emoji').textContent = '🎵'; $('result-title').textContent = '열심히 했어요!'; $('result-msg').textContent = extra || '신나게 다시 해 보면 더 잘할 수 있어요.'; }
+    show('result'); sndWin(); confetti(g === 'perfect' ? 160 : 90);
+  }
+
+  function show(id) {
+    if (id !== 'game') { clearTimers(); }
+    ['home', 'game', 'result', 'prestart'].forEach(x => $(x).hidden = x !== id);
+    if (window.rpFit) window.rpFit();
+    if (id === 'home') loadBest();
+    if (id === 'result') reportMission({ gameKey: GAME_KEY, level: state.level, mode: state.mode, score: state.score, total: TOTAL, diff: DIFF, onRaiseDiff: d => { DIFF = d; renderDiff(); } });
+  }
+  function setLevel(l) {
+    level = l;
+    document.querySelectorAll('.level button').forEach(b => b.setAttribute('aria-pressed', b.dataset.level === l ? 'true' : 'false'));
+    $('level-note').textContent = LEVEL_NOTE[l];
+    renderDiff();
+    for (const m of ALL_MODES) {
+      const [ico, title, small] = MODE_LABEL[l][m];
+      $('ico-' + m).textContent = ico;
+      $('label-' + m).innerHTML = title + '<small>' + small + '</small>';
+    }
+  }
+  function renderDiff() {
+    document.querySelectorAll('#diffrow button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.diff === DIFF ? 'true' : 'false'));
+    updatePsNote();
+  }
+
+  /* ── 이벤트 위임 ── */
+  document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => openPrestart(b.dataset.mode)));
+
+  $('area').addEventListener('click', e => {
+    if (!state) return;
+    const t = e.target;
+    if (state.mode === 'compose') {
+      const pn = t.closest('[data-preview-note]');
+      if (pn) { MusicAudio.ensure(); MusicAudio.playNote(state.cmp.inst, SCALE_ROWS[+pn.dataset.previewNote].freq, { dur: 0.4, vol: 0.22 }); return; }
+      const pd = t.closest('[data-preview-drum]');
+      if (pd) { MusicAudio.ensure(); MusicAudio.playDrum(DRUM_ROWS[+pd.dataset.previewDrum].id, 0.3); return; }
+    } else if (state.mode === 'ear') {
+      if (t.closest('#ear-replay') || t.closest('#ear-spk')) playEarQuestion();
+    }
+  });
+
+  $('brain-ctrl').addEventListener('click', e => {
+    if (!state) return;
+    const t = e.target;
+    if (state.mode === 'compose') {
+      if (t.closest('#cmp-play')) return toggleComposePlay();
+      if (t.closest('#cmp-finish')) return finishCompose();
+      if (t.closest('#cmp-rand')) return randomCompose();
+      if (t.closest('#cmp-clear')) return clearCompose();
+      const ib = t.closest('[data-inst]');
+      if (ib) {
+        state.cmp.inst = ib.dataset.inst;
+        document.querySelectorAll('[data-inst]').forEach(b => b.setAttribute('aria-pressed', b === ib ? 'true' : 'false'));
+        MusicAudio.ensure();
+        MusicAudio.playNote(state.cmp.inst, 523.25, { dur: 0.28, vol: 0.18 });
+        return;
+      }
+      const tb = t.closest('[data-tempo]');
+      if (tb) {
+        state.cmp.tempo = tb.dataset.tempo;
+        document.querySelectorAll('[data-tempo]').forEach(b => b.setAttribute('aria-pressed', b === tb ? 'true' : 'false'));
+        sndTap();
+        return;
+      }
+      const pb = t.closest('[data-preset]');
+      if (pb) {
+        const preset = COMPOSE_PRESETS.find(p => p.id === pb.dataset.preset);
+        if (preset) applyComposePreset(preset, false);
+        return;
+      }
+    } else if (state.mode === 'rhythm') {
+      const rp = t.closest('.rhy-pad');
+      if (rp) hitRhythmLane(+rp.dataset.lane);
+    } else if (state.mode === 'ear') {
+      const ec = t.closest('.ear-ch');
+      if (ec && !ec.disabled) tapEarChoice(ec);
+    }
+  });
+
+  addEventListener('keydown', e => {
+    if (!state || state.mode !== 'rhythm' || $('game').hidden || e.repeat) return;
+    const keyMap = { a: 0, s: 1, d: 2, f: 3 };
+    const lane = keyMap[e.key.toLowerCase()];
+    if (lane !== undefined && state.rhy && lane < state.rhy.numLanes) {
+      e.preventDefault();
+      hitRhythmLane(lane);
+    }
+  });
+
+  document.querySelectorAll('#diffrow button').forEach(b => b.addEventListener('click', () => {
+    DIFF = saveDiff(GAME_KEY, pendingMode || (state && state.mode) || 'x', +b.dataset.diff);
+    renderDiff();
+  }));
+  $('ps-start').addEventListener('click', () => { if (pendingMode) start(pendingMode); });
+  $('again').addEventListener('click', () => start(state.mode));
+  $('home-btn').addEventListener('click', () => { location.href = 'index.html'; });
+  $('quit').addEventListener('click', () => { location.href = 'index.html'; });
+
+  function launchFromUrl() {
+    const p = new URLSearchParams(location.search);
+    const m = p.get('mode');
+    if (!m || !MODE_LABEL.easy[m]) return false;
+    TOTAL = getParamN();
+    setLevel('easy'); openPrestart(m); return true;
+  }
+  setLevel('easy');
+  if (!launchFromUrl()) show('home');
+})();
+</script>
+</body>
+</html>

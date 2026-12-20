@@ -84,6 +84,7 @@
   .games { display: grid; gap: 10px; }
   .gcard h2 .ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; color: #fff; margin-right: 6px; }
   .gcard.math h2 .ico { background: var(--r4); } .gcard.hangul h2 .ico { background: var(--r2); } .gcard.brain h2 .ico { background: var(--r6); } .gcard.arcade h2 .ico { background: var(--r5); }
+  .gcard.logic h2 .ico { background: #52C2B8; } .gcard.coding h2 .ico { background: #6C7AE0; } .gcard.english h2 .ico { background: #FF6B6B; } .gcard.science h2 .ico { background: #4ECDC4; } .gcard.music h2 .ico { background: #FF85B3; }
   .gcard h2 span:first-child { display: flex; align-items: center; }
   .modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
   .modes a { display: flex; align-items: center; justify-content: space-between; gap: 4px; text-decoration: none; color: var(--plum); font-family: var(--display); font-size: 15px; padding: 8px 10px; border-radius: 14px; background: var(--ground-2); border: 3px solid #FFD6E7; box-shadow: 0 3px 0 #FFE0EC; min-height: 42px; }
@@ -218,13 +219,12 @@
 
   @keyframes pop { from { transform: scale(0); } 70% { transform: scale(1.2); } to { transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { .char.new, .reward .big, .egg, .t-epic, .t-legendary, .t-legendary::before, .t-mythic, .t-mythic::before, .t-mythic::after, .avatar.t-mythic, .avatar.hop { animation: none; } }
-  @media (min-width: 700px) { .games { grid-template-columns: 1fr 1fr; } .modes { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 700px) { .games { grid-template-columns: 1fr 1fr; } .modes { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) { .games { grid-template-columns: repeat(3, 1fr); } .modes { grid-template-columns: repeat(2, 1fr); } }
 
-  /* 태블릿 가로 화면: 놀이터 탭(main)만 스크롤 없이 한 화면에 */
+  /* 태블릿 가로 화면: 카드 9장(3×3)이 잘리지 않고 시원하게 스크롤되도록 */
   @media (orientation: landscape) and (max-height: 960px) {
-    body:not(.scroll-tab) { height: 100dvh; overflow: hidden; }
-    body.scroll-tab { height: auto; overflow-y: auto; }
-    body { padding-block: 6px 68px; }
+    body { height: auto; overflow-y: auto; padding-block: 6px 84px; }
     .wrap { max-width: min(1500px, 100vw); gap: 6px; }
     .hero { padding: 0 4px; gap: 8px; }
     .hero .avatar { width: 46px; height: 46px; font-size: 26px; }
@@ -235,9 +235,9 @@
     .mission-bar { padding: 5px 12px; margin-bottom: 7px; border-radius: 16px; }
     .card { padding: 8px 12px 10px; border-radius: 18px; }
     .card h2 { font-size: 17px; margin-bottom: 6px; }
-    .games { grid-template-columns: 1fr 1fr; gap: 8px; }
-    .modes { grid-template-columns: repeat(3, 1fr); gap: 5px; }
-    .modes a { font-size: 14px; padding: 5px 8px; min-height: 36px; border-radius: 12px; border-width: 2px; }
+    .games { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .modes { grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .modes a { font-size: 13px; padding: 5px 8px; min-height: 36px; border-radius: 12px; border-width: 2px; }
     .chars { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
     .char { font-size: 24px; border-radius: 12px; }
     .tier h3 { margin: 4px 0 5px; font-size: 15px; }
@@ -294,7 +294,7 @@
       </div>
     </header>
 
-    <!-- 메인: 오늘의 미션 + 모든 놀이 32개 -->
+    <!-- 메인: 오늘의 미션 + 모든 놀이 52개 (9개 카테고리) -->
     <section id="tab-main">
       <div class="mission-bar" id="daily-mission"></div>
       <div class="games" id="games"></div>
@@ -388,14 +388,24 @@
   const $ = id => document.getElementById(id);
   const AGES = { easy: "6살" };
   const GAMES = {
-    math:   { name: '산수 놀이', file: 'math.html', ico: '🔢', modes: ['a','b','c','d','e','f','clock','cmp','split'], labels: {
+    math:    { name: '산수 놀이',   file: 'math.html',    ico: '🔢', modes: ['a','b','c','d','e','f','clock','cmp','split'], labels: {
       easy: ['더하기 빼기','몇 개일까?','10 만들기','빠진 수 찾기','문장제','돈 세기','시계 보기','크기 비교','가르기 모으기']} },
-    hangul: { name: '한글 놀이', file: 'hangul.html', ico: '🍎', modes: ['word','syll','cons','order','e','f','chain','opp','trace'], labels: {
+    hangul:  { name: '한글 놀이',   file: 'hangul.html',  ico: '🍎', modes: ['word','syll','cons','order','e','f','chain','opp','trace'], labels: {
       easy: ['낱말 찾기','빠진 글자','글자 만들기','낱말 만들기','받아쓰기','흉내 내는 말','끝말잇기','반대말 찾기','글자 따라쓰기']} },
-    brain:  { name: '두뇌 놀이', file: 'brain.html', ico: '🧠', modes: ['memory','pattern','simon','odd','tap','shadow','group','maze'], labels: {
+    brain:   { name: '두뇌 놀이',   file: 'brain.html',   ico: '🧠', modes: ['memory','pattern','simon','odd','tap','shadow','group','maze'], labels: {
       easy: ['짝 맞추기','규칙 찾기','순서 기억','다른 그림 찾기','순서대로 누르기','그림자 찾기','다른 종류','미로 탈출']} },
-    arcade: { name: '아케이드', file: 'arcade.html', ico: '🕹️', modes: ['fall_math','fall_word','balloon','mole','catch','xylo'], labels: {
+    arcade:  { name: '아케이드',    file: 'arcade.html',  ico: '🕹️', modes: ['fall_math','fall_word','balloon','mole','catch','xylo'], labels: {
       easy: ['떨어지는 식','떨어지는 낱말','풍선 터뜨리기','두더지 잡기','바구니 받기','실로폰 연주']} },
+    logic:   { name: '공간·퍼즐',   file: 'logic.html',   ico: '📐', modes: ['rush','sudoku','mirror','blocks','tangram'], labels: {
+      easy: ['주차장 탈출','그림 스도쿠','거울 대칭','쌓기나무','칠교놀이']} },
+    coding:  { name: '블록 코딩',   file: 'coding.html',  ico: '🤖', modes: ['bot','light','loop','seq'], labels: {
+      easy: ['로봇 길 안내','불 켜기','반복 마법','순서 맞추기']} },
+    english: { name: '영어 파닉스', file: 'english.html', ico: '🔤', modes: ['pair','phonics','spell','atrace'], labels: {
+      easy: ['대소문자 짝꿍','파닉스 탐정','영어 단어 조립','알파벳 쓰기']} },
+    science: { name: '과학 실험',   file: 'science.html', ico: '🔬', modes: ['mix','scale','cycle','lab'], labels: {
+      easy: ['색깔 섞기','양팔 저울','자라는 순서','실험 탐정']} },
+    music:   { name: '음악·리듬',   file: 'music.html',   ico: '🎵', modes: ['compose','rhythm','ear'], labels: {
+      easy: ['멜로디 작곡','리듬 톡톡','무슨 소리?']} },
   };
   const THEMES = [
     { n: '무지개의 날', e: '🌈', c: '#FF5FA2', d: '#E8408A', msg: '일곱 빛깔처럼 신나게 놀아요!' },
@@ -494,7 +504,8 @@
       const G = GAMES[g], i = Math.floor(rng() * G.modes.length), m = G.modes[i];
       return { id: g + ':' + P.level + ':' + m, g, m, label: G.labels[P.level][i], ico: G.ico, file: G.file };
     };
-    const third = rng() < 0.5 ? 'brain' : 'arcade';
+    const thirdPool = ['brain','arcade','logic','coding','english','science','music'];
+    const third = thirdPool[Math.floor(rng() * thirdPool.length)];
     return [make('math'), make('hangul'), make(third)];
   }
   function calcStreak() {

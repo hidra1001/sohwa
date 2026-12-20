@@ -39,6 +39,24 @@
       a.play().catch(() => tts(text));
     } catch (e) { tts(text); }
   };
+  window.rpSpeakEn = function (text) {
+    if (!text) return;
+    try { if (cur) { cur.pause(); cur = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+    try {
+      if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(String(text));
+        u.lang = 'en-US'; u.rate = 0.86; u.pitch = 1.12;
+        const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith('en'));
+        const pref = vs.find(v => /en-us/i.test(v.lang) && /female|samantha|zira|google|natural/i.test(v.name)) || vs.find(v => /en-us/i.test(v.lang)) || vs[0];
+        if (pref) u.voice = pref;
+        speechSynthesis.speak(u);
+        return;
+      }
+    } catch (e) {}
+    if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
+      try { window.AndroidBridge.speak(String(text)); } catch (e) {}
+    }
+  };
   window.rpStopSpeak = function () {
     if (window.AndroidBridge && typeof window.AndroidBridge.stopSpeak === 'function') {
       try { window.AndroidBridge.stopSpeak(); } catch (e) {}

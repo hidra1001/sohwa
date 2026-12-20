@@ -71,7 +71,19 @@
     } catch (e) {}
   }
 
-  /* ── 색종이 ── */
+  function speakEn(text) {
+    if (!text) return;
+    if (window.rpSpeakEn) return window.rpSpeakEn(text);
+    try {
+      if (!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'en-US'; u.rate = 0.86; u.pitch = 1.12;
+      const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.replace('_', '-').toLowerCase().startsWith('en'));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
   let cv = null, cx = null, bits = [], raf = null;
   function ensureCanvas() {
     if (!cv) {
@@ -288,7 +300,7 @@
   window.RP = {
     $, rnd, rng, pick, shuffle, pad, dayKey, hasJong, josa, PRAISE, REDUCED,
     wakeAudio, tone, sndGood, sndBad, sndTap, sndPop, sndSplash, sndWin, sndCombo, sndNote, vibrate,
-    speak, confetti, loadJSON, saveJSON, getParamN,
+    speak, speakEn, confetti, loadJSON, saveJSON, getParamN,
     diffKey, loadDiff, saveDiff, diffLabel, getAvatar,
     initBuddy, onHit, onMiss, getCombo,
     gradeResult, reportMission,

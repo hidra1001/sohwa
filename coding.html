@@ -1,0 +1,1851 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#FF5FA2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>무지개 블록 코딩</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+  /* 홈 모드 버튼 */
+  .mode.bot { background: var(--r4); box-shadow: 0 7px 0 #5FB25A; } .mode.bot:active { box-shadow: 0 2px 0 #5FB25A; }
+  .mode.light { background: var(--r2); box-shadow: 0 7px 0 #D9902E; } .mode.light:active { box-shadow: 0 2px 0 #D9902E; }
+  .mode.loop { background: var(--r6); box-shadow: 0 7px 0 #9560C0; } .mode.loop:active { box-shadow: 0 2px 0 #9560C0; }
+  .mode.seq { background: var(--r5); box-shadow: 0 7px 0 #3F8FC2; } .mode.seq:active { box-shadow: 0 2px 0 #3F8FC2; }
+
+  /* 상태 배지 줄 */
+  .cd-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 0 auto 10px; }
+  .cd-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--ground-2); border: 2px solid #FFD6E7; border-radius: 20px; padding: 4px 12px; font-family: var(--display); font-size: 14px; color: var(--plum); }
+  .cd-pill.star { background: #FFF8E1; border-color: #FFD54F; color: #795500; }
+  .cd-pill.lit { background: #FFF3CD; border-color: #FFB347; color: #8A5300; }
+  .cd-pill.slot { background: #F3E8FF; border-color: #C792EA; color: #5C2E91; }
+  .cd-pill.slot.full { background: #FFE8EC; border-color: #FF6B6B; color: #A62E2E; }
+  .cd-pill.ok { background: #EAF9EE; border-color: var(--good); color: #2E7D32; }
+
+  /* 그리드 보드 (bot / light / loop) */
+  .cgrid-wrap {
+    position: relative; width: 100%; max-width: 420px; aspect-ratio: 1; margin: 0 auto;
+    padding: 8px; border-radius: 22px;
+    background: linear-gradient(145deg, #DDF5CE, #C5EBB4);
+    border: 4px solid #8FD175;
+    box-shadow: 0 8px 0 #6DB857, 0 12px 24px rgba(91,42,78,.12);
+    user-select: none;
+  }
+  .cgrid-wrap.theme-light {
+    background: linear-gradient(145deg, #DDF0FF, #C7E4FA);
+    border-color: #74B9E8;
+    box-shadow: 0 8px 0 #4B92C4, 0 12px 24px rgba(91,42,78,.12);
+  }
+  .cgrid-wrap.theme-loop {
+    background: linear-gradient(145deg, #EFE2FF, #E1CEFA);
+    border-color: #B98EE6;
+    box-shadow: 0 8px 0 #8E62BE, 0 12px 24px rgba(91,42,78,.12);
+  }
+  .cgrid-wrap.shake { animation: shake .38s; }
+  .cgrid {
+    position: relative; width: 100%; height: 100%;
+    display: grid; gap: 5px;
+  }
+  .ctile {
+    position: relative; border-radius: 11px; display: grid; place-items: center;
+    background: #F4FBEF; border: 2px solid #CDE8BD;
+    font-size: clamp(18px, 5vw, 30px); line-height: 1;
+    transition: background .2s, border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .ctile.alt { background: #EBF7E3; }
+  .theme-light .ctile { background: #F5FAFF; border-color: #C6DFF5; }
+  .theme-light .ctile.alt { background: #EBF5FE; }
+  .theme-loop .ctile { background: #FAF5FF; border-color: #DFCBF5; }
+  .theme-loop .ctile.alt { background: #F2E8FE; }
+
+  .ctile.obs-T { background: #B8E0A8; border-color: #82BF6F; }
+  .ctile.obs-R { background: #D7D9DE; border-color: #AEB3BC; }
+  .ctile.obs-W { background: #8ED0F6; border-color: #54ACE0; }
+  .ctile.start { background: #FFF8E1; border-color: #F4D06F; }
+  .ctile.goal { background: #FFE6EE; border-color: #FF94B8; box-shadow: inset 0 0 0 2px rgba(255,95,162,.18); }
+  .ctile.goal .tile-ico { animation: goalbob 1.2s ease-in-out infinite alternate; }
+  .ctile.target { background: #4DA6FF; border-color: #2176D2; box-shadow: inset 0 0 10px rgba(255,255,255,.35); }
+  .ctile.target.lit {
+    background: radial-gradient(circle, #FFF394 0%, #FFD54F 65%, #FFB300 100%);
+    border-color: #E09100;
+    box-shadow: 0 0 16px rgba(255,193,7,.75), inset 0 0 6px #fff;
+    animation: pop .35s;
+  }
+  .ctile .tile-star { font-size: 0.78em; animation: starfloat 1.4s ease-in-out infinite alternate; }
+  .ctile .tile-star.got { opacity: 0; transform: scale(0.2); transition: opacity .25s, transform .25s; }
+  .ctile.start-dot::after {
+    content: ''; width: 8px; height: 8px; border-radius: 50%; background: rgba(244,180,0,.55);
+  }
+  .ctile.goal .tile-ico, .ctile.target .tile-ico, .ctile.obs .tile-ico { pointer-events: none; }
+
+  @keyframes goalbob { from { transform: translateY(0) scale(1); } to { transform: translateY(-3px) scale(1.08); } }
+  @keyframes starfloat { from { transform: scale(0.92) rotate(-6deg); } to { transform: scale(1.08) rotate(6deg); } }
+
+  /* 로봇 스프라이트 오버레이 */
+  .bot-sprite {
+    position: absolute; top: 8px; left: 8px; z-index: 6;
+    display: grid; place-items: center; pointer-events: none;
+    transition: transform .24s cubic-bezier(.34, 1.45, .64, 1);
+    will-change: transform;
+  }
+  .bot-sprite .bot-in {
+    display: grid; place-items: center; width: 84%; height: 84%;
+    border-radius: 50%;
+    background: rgba(255,255,255,.9);
+    border: 3px solid var(--pink);
+    box-shadow: 0 4px 10px rgba(91,42,78,.22);
+    font-size: clamp(18px, 4.8vw, 30px);
+    line-height: 1;
+    transition: transform .18s;
+  }
+  .bot-sprite .bot-in svg { width: 82%; height: 82%; display: block; }
+  .bot-sprite.hop .bot-in { transform: scale(1.14) translateY(-4px); }
+  .bot-sprite.bump .bot-in { background: #FFE0DC; border-color: #E04F4F; animation: bumpjiggle .28s; }
+  .bot-sprite.flash .bot-in { background: #FFF8C4; border-color: #FFB300; transform: scale(1.18); box-shadow: 0 0 18px rgba(255,193,7,.85); }
+  .bot-sprite.win .bot-in { background: #E8FBE8; border-color: #4DB369; animation: winbounce .5s ease infinite alternate; }
+  @keyframes bumpjiggle { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  @keyframes winbounce { from { transform: translateY(0) scale(1.05); } to { transform: translateY(-7px) scale(1.15); } }
+
+  /* 코딩 제어 패널 (#brain-ctrl) */
+  .code-panel { display: flex; flex-direction: column; gap: 10px; }
+  .panel-sec {
+    background: #FFF9FC; border: 3px solid #FFD6E7; border-radius: 18px; padding: 10px;
+  }
+  .panel-sec.loop-box {
+    background: #F8F1FF; border-color: #D2B2F2;
+  }
+  .panel-lbl {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-family: var(--display); font-size: 14px; color: var(--plum); margin-bottom: 7px;
+  }
+  .panel-lbl small { font-family: var(--body); font-size: 12px; color: #8A6A82; font-weight: 400; }
+
+  /* 명령 블록 팔레트 */
+  .cmd-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .cmd-btn {
+    border: 0; border-radius: 15px; min-width: 52px; height: 48px; padding: 0 12px;
+    font-family: var(--display); font-size: 22px; color: #fff; cursor: pointer;
+    background: var(--r5); box-shadow: 0 5px 0 #3F8FC2;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .cmd-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #3F8FC2; }
+  .cmd-btn:disabled { opacity: .48; cursor: default; transform: none; }
+  .cmd-btn.dir-U { background: #5DADE2; box-shadow: 0 5px 0 #3B83B5; }
+  .cmd-btn.dir-D { background: #52C2B8; box-shadow: 0 5px 0 #34968D; }
+  .cmd-btn.dir-L { background: #FFB347; box-shadow: 0 5px 0 #D98A22; }
+  .cmd-btn.dir-R { background: #FF7BA9; box-shadow: 0 5px 0 #D45382; }
+  .cmd-btn.cmd-B { background: #FFD54F; color: #5C3D00; font-size: 17px; padding: 0 14px; box-shadow: 0 5px 0 #CFA013; }
+  .cmd-btn.mini { min-width: 44px; height: 40px; font-size: 19px; padding: 0 8px; border-radius: 12px; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+
+  /* 반복 빌더 */
+  .loop-builder { display: flex; flex-direction: column; gap: 8px; }
+  .loop-counts { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .lcnt-btn {
+    border: 3px solid #D2B2F2; background: #fff; color: #5C2E91;
+    border-radius: 14px; padding: 6px 12px; font-family: var(--display); font-size: 16px;
+    cursor: pointer; box-shadow: 0 4px 0 #DEC6F5;
+  }
+  .lcnt-btn[aria-pressed="true"] {
+    background: var(--r6); color: #fff; border-color: #8E56BD; box-shadow: 0 4px 0 #7C44A8;
+  }
+  .lcnt-btn:active { transform: translateY(2px); }
+  .loop-compose {
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+    background: #fff; border: 2px dashed #C792EA; border-radius: 14px; padding: 7px 10px;
+  }
+  .loop-badge-preview { font-family: var(--display); font-size: 15px; color: #6E3AA6; }
+  .loop-slot {
+    width: 38px; height: 38px; border-radius: 10px; border: 2px dashed #C792EA;
+    background: #FAF5FF; display: grid; place-items: center; font-size: 20px; cursor: pointer;
+    padding: 0; color: #9F74C7; font-family: var(--display);
+  }
+  .loop-slot.filled { border-style: solid; border-color: #9A63CF; background: #EFE2FF; color: var(--plum); }
+  .loop-add-btn {
+    border: 0; border-radius: 13px; background: var(--r6); color: #fff;
+    font-family: var(--display); font-size: 15px; padding: 7px 13px; cursor: pointer;
+    box-shadow: 0 4px 0 #8E56BD;
+  }
+  .loop-add-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8E56BD; }
+  .loop-add-btn:disabled { opacity: .45; cursor: default; transform: none; }
+
+  /* 프로그램 대기열 (큐) */
+  .queue {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    min-height: 54px; padding: 6px;
+    background: #fff; border: 2px dashed #F4B9D2; border-radius: 14px;
+  }
+  .queue-empty { font-size: 13px; color: #A6829B; width: 100%; text-align: center; padding: 8px 4px; font-family: var(--body); }
+  .qblk {
+    position: relative; border: 2px solid transparent; border-radius: 12px;
+    min-width: 42px; height: 42px; padding: 0 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    font-family: var(--display); font-size: 20px; cursor: pointer;
+    background: #E8F4FD; border-color: #90C8F0; color: var(--plum);
+    box-shadow: 0 3px 0 rgba(0,0,0,.1);
+    transition: transform .15s, box-shadow .15s, border-color .15s, background .15s;
+  }
+  .qblk.q-U { background: #E3F3FD; border-color: #6DB7E8; }
+  .qblk.q-D { background: #E1F7F4; border-color: #5EC9BF; }
+  .qblk.q-L { background: #FFF2DF; border-color: #FFB957; }
+  .qblk.q-R { background: #FFE6EF; border-color: #FF8DB7; }
+  .qblk.q-B { background: #FFF7D1; border-color: #F2C037; }
+  .qblk.q-loop {
+    background: #F4E8FF; border: 3px solid #A46EDE; border-radius: 15px;
+    padding: 4px 9px; height: auto; min-height: 44px; font-size: 15px; color: #53258A;
+  }
+  .qblk.q-loop .lp-item {
+    display: inline-grid; place-items: center; width: 26px; height: 26px;
+    border-radius: 8px; background: #fff; border: 1.5px solid #D2B2F2; font-size: 16px;
+  }
+  .qblk.q-loop .lp-item.inner-run {
+    background: #FFE66D; border-color: #E09F00; transform: scale(1.18);
+    box-shadow: 0 0 8px rgba(255,193,7,.8);
+  }
+  .qblk .lp-tick {
+    background: #6E3AA6; color: #fff; border-radius: 99px;
+    font-size: 11px; padding: 1px 6px; margin-left: 2px; line-height: 1.3;
+  }
+  .qblk.running {
+    transform: scale(1.1); border-color: #FF5FA2 !important;
+    box-shadow: 0 0 0 3px rgba(255,95,162,.35), 0 4px 10px rgba(255,95,162,.25);
+    z-index: 2;
+  }
+  .qblk.err {
+    background: #FFE0DC !important; border-color: #E04F4F !important;
+    animation: shake .35s;
+  }
+  .qblk.slot-empty {
+    border: 2px dashed #D8B4E2; background: #FAF5FF; color: #C2A0D4;
+    cursor: default; box-shadow: none; font-size: 14px;
+  }
+
+  /* 실행 버튼 줄 */
+  .run-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .act-btn {
+    border: 0; border-radius: 16px; padding: 10px 14px;
+    font-family: var(--display); font-size: 16px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .act-btn:active { transform: translateY(3px); }
+  .act-btn:disabled { opacity: .48; cursor: default; transform: none; }
+  .act-btn.go {
+    flex: 1 1 130px; background: #4CC96F; color: #fff; font-size: 19px; padding: 11px 18px;
+    box-shadow: 0 5px 0 #319C50;
+  }
+  .act-btn.go:active { box-shadow: 0 2px 0 #319C50; }
+  .act-btn.hint {
+    background: #FFF8E1; color: #795500; border: 3px solid #FFD54F; padding: 8px 12px;
+    box-shadow: 0 4px 0 #E0B200;
+  }
+  .act-btn.hint:active { box-shadow: 0 1px 0 #E0B200; }
+  .act-btn.clr {
+    background: #F4EFF4; color: var(--plum); border: 2px solid #DEC9DC; padding: 8px 12px;
+    box-shadow: 0 4px 0 #CDB2CA;
+  }
+  .act-btn.clr:active { box-shadow: 0 1px 0 #CDB2CA; }
+
+  /* 순서 맞추기 (seq) */
+  .seq-head {
+    text-align: center; background: #EEF7FF; border: 3px solid #A8D5F7; border-radius: 18px;
+    padding: 8px 12px; margin-bottom: 12px; font-family: var(--display); font-size: 20px; color: #265D8C;
+  }
+  .seq-slots { display: flex; flex-direction: column; gap: 8px; max-width: 400px; margin: 0 auto; }
+  .seq-slot-row { display: flex; align-items: center; gap: 8px; }
+  .seq-num {
+    flex: 0 0 36px; height: 36px; border-radius: 50%;
+    background: var(--r5); color: #fff; font-family: var(--display); font-size: 18px;
+    display: grid; place-items: center; box-shadow: 0 3px 0 #3F8FC2;
+  }
+  .seq-slot {
+    flex: 1; min-height: 52px; border-radius: 16px; padding: 6px 12px;
+    border: 3px dashed #BDDCF5; background: #F8FCFF;
+    display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+    font-family: var(--display); font-size: 17px; color: #8BA8C2; cursor: pointer;
+    text-align: left; transition: transform .15s, background .15s, border-color .15s;
+  }
+  .seq-slot.filled {
+    border-style: solid; border-color: #74B9E8; background: #fff; color: var(--plum);
+    box-shadow: 0 4px 0 #CBE4F7;
+  }
+  .seq-slot.filled .seq-ico { font-size: 28px; line-height: 1; }
+  .seq-slot.checking { transform: scale(1.03); border-color: #FFB347; background: #FFF8E1; }
+  .seq-slot.right { border-color: #4DB369; background: #E9FAEE; color: #246E39; box-shadow: 0 4px 0 #89D49E; }
+  .seq-slot.wrong { border-color: #E04F4F; background: #FFE4E1; color: #A12D2D; box-shadow: 0 4px 0 #F0A3A3; animation: shake .35s; }
+  .seq-slot .seq-mark { margin-left: auto; font-size: 20px; }
+  .seq-arrow { text-align: center; font-size: 13px; color: #80B7DF; line-height: .9; margin-left: 44px; }
+
+  .seq-cards { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .seq-card {
+    border: 3px solid #FFD6E7; background: #fff; border-radius: 16px; padding: 10px 12px;
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+    font-family: var(--display); font-size: 17px; color: var(--plum);
+    box-shadow: 0 5px 0 #FFC9DF; text-align: left;
+    transition: transform .08s, box-shadow .08s, opacity .15s;
+  }
+  .seq-card .seq-ico { font-size: 28px; line-height: 1; }
+  .seq-card:active { transform: translateY(3px); box-shadow: 0 2px 0 #FFC9DF; }
+  .seq-card.used { opacity: .35; pointer-events: none; border-style: dashed; box-shadow: none; }
+
+  .pulse-hint { animation: pulsehint .65s ease-in-out 3; }
+  @keyframes pulsehint { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); box-shadow: 0 0 0 4px rgba(255,213,79,.7); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ctile.goal .tile-ico, .ctile .tile-star, .bot-sprite.win .bot-in, .pulse-hint { animation: none; }
+    .bot-sprite { transition: transform .12s linear; }
+  }
+  @media (max-width: 400px) {
+    .card { padding: 20px 12px 22px; }
+    .cmd-btn { min-width: 46px; height: 44px; font-size: 20px; padding: 0 9px; }
+    .cgrid { gap: 4px; }
+    .seq-card, .seq-slot { font-size: 15px; }
+  }
+</style>
+<link rel="stylesheet" href="layout.css">
+<script src="voice.js"></script>
+<script src="chars.js"></script>
+<script src="common.js"></script>
+<script src="layout.js"></script>
+<script src="fit.js"></script>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <div class="arch" aria-hidden="true">
+    <svg viewBox="0 0 520 130" preserveAspectRatio="xMidYMax meet">
+      <path d="M20 130 A240 240 0 0 1 500 130" fill="none" stroke="#FF6B6B" stroke-width="16"/>
+      <path d="M36 130 A224 224 0 0 1 484 130" fill="none" stroke="#FFB347" stroke-width="16"/>
+      <path d="M52 130 A208 208 0 0 1 468 130" fill="none" stroke="#FFE66D" stroke-width="16"/>
+      <path d="M68 130 A192 192 0 0 1 452 130" fill="none" stroke="#7ED957" stroke-width="16"/>
+      <path d="M84 130 A176 176 0 0 1 436 130" fill="none" stroke="#5DADE2" stroke-width="16"/>
+      <path d="M100 130 A160 160 0 0 1 420 130" fill="none" stroke="#B57EDC" stroke-width="16"/>
+    </svg>
+    <div class="letters">
+      <span style="left:26%;top:40%">🧭</span><span style="left:44%;top:14%">💡</span>
+      <span style="left:60%;top:20%">🔁</span><span style="left:72%;top:44%">🚀</span>
+    </div>
+    <div class="cloud l"></div>
+    <div class="cloud r"></div>
+  </div>
+
+  <h1>무지개 블록 코딩</h1>
+  <p class="sub">블록을 차례대로 끼워 로봇을 움직여 보아요 🌈</p>
+
+  <section class="card" id="home">
+    <a class="hublink" href="index.html">🏠 놀이터로 돌아가기</a>
+    <p class="sub">몇 살 놀이로 할까요?</p>
+    <div class="level" role="group" aria-label="난이도">
+      <button type="button" id="level-easy" data-level="easy" aria-pressed="true">🌸 6살</button>
+    </div>
+    <p class="level-note" id="level-note"></p>
+    <div class="modes">
+      <button class="btn mode bot" id="mode-bot" data-mode="bot"><span class="ico" id="ico-bot">🧭</span><span id="label-bot"></span></button>
+      <button class="btn mode light" id="mode-light" data-mode="light"><span class="ico" id="ico-light">💡</span><span id="label-light"></span></button>
+      <button class="btn mode loop" id="mode-loop" data-mode="loop"><span class="ico" id="ico-loop">🔁</span><span id="label-loop"></span></button>
+      <button class="btn mode seq" id="mode-seq" data-mode="seq"><span class="ico" id="ico-seq">🚀</span><span id="label-seq"></span></button>
+    </div>
+    <p class="best" id="best"></p>
+  </section>
+
+  <!-- 시작 전 -->
+  <section class="card" id="prestart" hidden>
+    <a class="hublink" href="index.html">🏠 놀이터로 돌아가기</a>
+    <div class="ps">
+      <div class="ps-ico" id="ps-ico"></div>
+      <h2 class="ps-title" id="ps-title"></h2>
+      <p class="ps-desc" id="ps-desc"></p>
+      <p class="ps-level" id="ps-level"></p>
+      <div class="diffrow" id="diffrow"><span>난이도</span><button type="button" data-diff="-1">🌱 쉬움</button><button type="button" data-diff="0">⭐ 보통</button><button type="button" data-diff="1">🔥 도전</button></div>
+      <p class="ps-note" id="ps-note"></p>
+      <button class="btn ps-start" id="ps-start">시작! ▶</button>
+    </div>
+  </section>
+
+  <section class="card" id="game" hidden>
+    <div class="topbar">
+      <span id="round">1 / 3</span>
+      <span class="tag" id="tag"></span>
+      <button id="quit" type="button">처음으로</button>
+    </div>
+    <div class="stars" id="stars" aria-label="모은 별"></div>
+    <p class="ask" id="ask"></p>
+    <div id="area"></div>
+    <div id="brain-ctrl" hidden></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+  </section>
+
+  <section class="card result" id="result" hidden>
+    <div class="big" id="result-emoji">🎉</div>
+    <h2 id="result-title">참 잘했어요!</h2>
+    <p class="score" id="result-score"></p>
+    <p id="result-msg"></p>
+    <div class="actions">
+      <button class="btn again" id="again">한 번 더! 🌟</button>
+      <button class="btn home" id="home-btn">처음으로 🏠</button>
+      <a class="btn hub" id="to-hub" href="index.html" hidden>🏠 놀이터로 돌아가기</a>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const { $, rnd, pick, shuffle, PRAISE, tone, sndGood, sndBad, sndTap, sndWin, sndCombo, confetti, getParamN, loadDiff, saveDiff, getAvatar, initBuddy, onHit, onMiss, gradeResult, reportMission } = RP;
+  const GAME_KEY = 'coding';
+  const ALL_MODES = ['bot','light','loop','seq'];
+  let TOTAL = getParamN();
+
+  const LEVEL_NAME = { easy: '6살' };
+  const LEVEL_NOTE = { easy: '로봇 길 안내 · 불 켜기 · 반복 마법 · 순서 맞추기' };
+  const MODE_LABEL = {
+    easy: {
+      bot: ['🧭','로봇 길 안내','방향 블록을 끼워 보물을 찾아요'],
+      light: ['💡','불 켜기','파란 칸에 가서 불을 다 켜요'],
+      loop: ['🔁','반복 마법','반복 블록으로 짧게 만들어요'],
+      seq: ['🚀','순서 맞추기','일을 올바른 순서대로 놓아요'],
+    },
+  };
+  const modeName = (m, l) => MODE_LABEL[l][m][1];
+
+  const DIFF_DESC = {
+    bot: {
+      '-1': '5×5 숲길 · 장애물을 피해 보물 상자를 찾아요',
+      '0': '6×6 구불구불 길 · 별도 모으며 길을 찾아요',
+      '1': '7×7 큰 모험 지도 · 장애물을 피해 똑똑하게 이동해요',
+    },
+    light: {
+      '-1': '5×5 칸 · 파란 불 칸 2개를 모두 켜요',
+      '0': '5×5~6×6 칸 · 파란 불 칸 3개를 모두 켜요',
+      '1': '6×6~7×7 칸 · 파란 불 칸 4개를 모두 켜요',
+    },
+    loop: {
+      '-1': '반복 블록 2칸 안에 쏙! 직선·짧은 계단 길',
+      '0': '반복 블록 2~3칸! 계단과 ㄱ자 길에 도전해요',
+      '1': '반복 블록 2~4칸! 지그재그와 긴 길을 줄여 보아요',
+    },
+    seq: {
+      '-1': '3단계 · 시작·중간·끝 순서대로 놓아요',
+      '0': '4단계 · 생활·과학 일을 차례대로 맞혀요',
+      '1': '5단계 · 다섯 단계를 모두 올바르게 줄 세워요',
+    },
+  };
+
+  const DIRS = {
+    U: { dx: 0, dy: -1, ico: '⬆️', name: '위' },
+    D: { dx: 0, dy: 1, ico: '⬇️', name: '아래' },
+    L: { dx: -1, dy: 0, ico: '⬅️', name: '왼쪽' },
+    R: { dx: 1, dy: 0, ico: '➡️', name: '오른쪽' },
+  };
+  const DIR_KEYS = ['U','D','L','R'];
+  const OBS_ICO = { T: '🌲', R: '🪨', W: '🌊' };
+  const STEP_MS = 280;
+
+  /* ── 1. 로봇 길 안내 (bot): 15개 수제 맵 (단계별 5개) ── */
+  // '.' 길, 'S' 출발, 'G' 보물, 'T' 나무, 'R' 바위, 'W' 물, '*' 보너스 별
+  const BOT_LEVELS = {
+    '-1': [
+      { name: '첫걸음 숲', rows: [
+        'S..*.',
+        'TTT.T',
+        '..R..',
+        '.T.W.',
+        '...TG',
+      ]},
+      { name: '돌다리 건너기', rows: [
+        '..T..',
+        '.S.R.',
+        '.W.*.',
+        '..T..',
+        'G..W.',
+      ]},
+      { name: '물가 산책', rows: [
+        'S.WW.',
+        '..W..',
+        'T.*.R',
+        '..T..',
+        '..G..',
+      ]},
+      { name: '별빛 골목', rows: [
+        'G.T..',
+        '.T..*',
+        '...R.',
+        'W.T..',
+        'S..W.',
+      ]},
+      { name: '나무 사이 길', rows: [
+        'T.S.T',
+        '..R..',
+        '.*..W',
+        '.TT..',
+        'G...R',
+      ]},
+    ],
+    '0': [
+      { name: '연못 둘레길', rows: [
+        'S..T..',
+        '.W..*.',
+        '.W.RR.',
+        '....W.',
+        '.TT...',
+        '..*.TG',
+      ]},
+      { name: '바위 미로', rows: [
+        '..R.G.',
+        '.*..T.',
+        '.RR...',
+        '...WW.',
+        '.T..*.',
+        'S..R..',
+      ]},
+      { name: '구불구불 계곡', rows: [
+        'S.T.*.',
+        '..T.W.',
+        '....W.',
+        '.RR...',
+        '.*.TT.',
+        'W...TG',
+      ]},
+      { name: '무지개 섬', rows: [
+        'W.G..*',
+        '.TT.R.',
+        '....W.',
+        '.R..*.',
+        '.T.WW.',
+        '..S...',
+      ]},
+      { name: '비밀 보물창고', rows: [
+        '.*.T..',
+        '.R..S.',
+        '.WW.T.',
+        '...*..',
+        'T.R.W.',
+        'G...R.',
+      ]},
+    ],
+    '1': [
+      { name: '깊은 숲 모험', rows: [
+        'S..T..*',
+        '.W.R.T.',
+        '.W...W.',
+        '...*...',
+        'RR.T.W.',
+        '....*.T',
+        'W.TT..G',
+      ]},
+      { name: '쌍둥이 연못', rows: [
+        'S..W.*.',
+        'TT.W.R.',
+        '...*.T.',
+        '.RR.WW.',
+        '....*..',
+        '.TTTT..',
+        'G.....R',
+      ]},
+      { name: '지그재그 언덕', rows: [
+        'S...TT.',
+        '.RR..*.',
+        '....W..',
+        '.TT.W.R',
+        '.*....*',
+        '.W.RR..',
+        '...T..G',
+      ]},
+      { name: '별똥별 정원', rows: [
+        'G..T.*.',
+        '.R.W.T.',
+        '....*..',
+        '.WW.RR.',
+        '.*...W.',
+        '..T....',
+        'R...T.S',
+      ]},
+      { name: '요정의 섬', rows: [
+        'S.*..W.',
+        '.RR..R.',
+        'TWWW.T.',
+        '...*...',
+        '.R.WWW.',
+        'T...T*.',
+        'G..R..T',
+      ]},
+    ],
+  };
+
+  /* ── 2. 불 켜기 (light): 12개 수제 맵 (단계별 4개) ── */
+  // 'L' 파란 불 켜기 목표 칸
+  const LIGHT_LEVELS = {
+    '-1': [
+      { name: '나란히 반짝', rows: [
+        '.....',
+        '.S.L.',
+        '..T..',
+        '..L..',
+        '.....',
+      ]},
+      { name: '네모 정원', rows: [
+        '.L..T',
+        '..W..',
+        '.S..L',
+        '.R...',
+        '.....',
+      ]},
+      { name: '작은 등불길', rows: [
+        'S.L..',
+        'TT.R.',
+        '..W..',
+        '...L.',
+        '.....',
+      ]},
+      { name: '별 두 개', rows: [
+        'T...L',
+        '..R..',
+        '.L.W.',
+        '.....',
+        'S..T.',
+      ]},
+    ],
+    '0': [
+      { name: '세 개의 등대', rows: [
+        'S.L.T',
+        '.W..L',
+        '....R',
+        '.L.W.',
+        '.....',
+      ]},
+      { name: '징검다리 불빛', rows: [
+        'L..T..',
+        '.R..L.',
+        '..S...',
+        '.W..T.',
+        '...L..',
+        '..R...',
+      ]},
+      { name: '빙글빙글 마당', rows: [
+        '.L.W..',
+        '.T..R.',
+        '..L..S',
+        '.R.W..',
+        '..L...',
+        '......',
+      ]},
+      { name: '숲속 캠프파이어', rows: [
+        'S..R.L',
+        '.T....',
+        '..W.T.',
+        '.L...R',
+        '..R...',
+        '....L.',
+      ]},
+    ],
+    '1': [
+      { name: '네 귀퉁이 별빛', rows: [
+        'L..T.L',
+        '.W..R.',
+        '..S...',
+        '.R..W.',
+        'L..T.L',
+        '......',
+      ]},
+      { name: '반짝이는 마을', rows: [
+        'S.L.T..',
+        '.W...R.',
+        '...L...',
+        '.R.W.T.',
+        '..L..L.',
+        '.......',
+        '..T.R..',
+      ]},
+      { name: '파란 물결 등불', rows: [
+        '.L..W.L',
+        '..T..R.',
+        '.W.S...',
+        '...T.W.',
+        '.L..R..',
+        '....L..',
+        '..T....',
+      ]},
+      { name: '밤하늘 별자리', rows: [
+        'L...T.S',
+        '.R.W...',
+        '..L..T.',
+        '...R...',
+        '.L..W.L',
+        '..T....',
+        '.......',
+      ]},
+    ],
+  };
+
+  /* ── 3. 반복 마법 (loop): 12개 수제 맵 (단계별 4개, maxSlots 제한) ── */
+  const LOOP_LEVELS = {
+    '-1': [
+      {
+        name: '쭉쭉 직선길', maxSlots: 2,
+        hintText: '➡️를 4번 반복해 보세요!',
+        rows: [
+          'TTTTT',
+          'TTTTT',
+          'S..*G',
+          'TTTTT',
+          'TTTTT',
+        ],
+        solution: [{ t: 'loop', n: 4, body: ['R'] }],
+      },
+      {
+        name: '아래로 쭉!', maxSlots: 2,
+        hintText: '⬇️를 4번 반복해 보세요!',
+        rows: [
+          'TTSRR',
+          'TT.RR',
+          'TT*RR',
+          'TT.RR',
+          'TTGWW',
+        ],
+        solution: [{ t: 'loop', n: 4, body: ['D'] }],
+      },
+      {
+        name: 'ㄱ자 모퉁이', maxSlots: 2,
+        hintText: '➡️를 3번, 그다음 ⬇️를 3번 반복해 보세요!',
+        rows: [
+          'S..*T',
+          'TTT.T',
+          'TTT.T',
+          'TTTG.',
+          'TTTTT',
+        ],
+        solution: [{ t: 'loop', n: 3, body: ['R'] }, { t: 'loop', n: 3, body: ['D'] }],
+      },
+      {
+        name: '아기 계단', maxSlots: 2,
+        hintText: '➡️ ⬇️ 두 개를 2번 반복해 보세요!',
+        rows: [
+          'S.TTT',
+          'T*.TT',
+          'TTGTT',
+          'TTTTT',
+          'TTTTT',
+        ],
+        solution: [{ t: 'loop', n: 2, body: ['R', 'D'] }],
+      },
+    ],
+    '0': [
+      {
+        name: '토끼 계단', maxSlots: 2,
+        hintText: '➡️ ⬇️를 3번 반복해 보아요!',
+        rows: [
+          'S.TTTT',
+          'T.*TTT',
+          'TT..TT',
+          'TTTG.T',
+          'TTTTTT',
+          'TTTTTT',
+        ],
+        solution: [{ t: 'loop', n: 3, body: ['R', 'D'] }],
+      },
+      {
+        name: '올라가는 계단', maxSlots: 2,
+        hintText: '➡️ ⬆️를 3번 반복하면 보물에 닿아요!',
+        rows: [
+          'TTTTTT',
+          'TTTGTT',
+          'TT*.TT',
+          'T..TTT',
+          'S.TTTT',
+          'TTTTTT',
+        ],
+        solution: [{ t: 'loop', n: 3, body: ['R', 'U'] }],
+      },
+      {
+        name: '긴 ㄴ자 길', maxSlots: 2,
+        hintText: '⬇️를 4번, 다음엔 ➡️를 4번 반복해요!',
+        rows: [
+          'STTTTT',
+          '.TTTTT',
+          '*TTTTT',
+          '.TTTTT',
+          '...*G.',
+          'TTTTTT',
+        ],
+        solution: [{ t: 'loop', n: 4, body: ['D'] }, { t: 'loop', n: 4, body: ['R'] }],
+      },
+      {
+        name: 'ㄷ자 산책', maxSlots: 3,
+        hintText: '➡️ 4번 → ⬇️ 3번 → ⬅️ 4번으로 돌아가요!',
+        rows: [
+          'S..*.T',
+          'WWWW.T',
+          'WWWW.T',
+          'G..*.T',
+          'TTTTTT',
+          'TTTTTT',
+        ],
+        solution: [{ t: 'loop', n: 4, body: ['R'] }, { t: 'loop', n: 3, body: ['D'] }, { t: 'loop', n: 4, body: ['L'] }],
+      },
+    ],
+    '1': [
+      {
+        name: '무지개 큰 계단', maxSlots: 2,
+        hintText: '➡️ ⬇️를 4번 반복하면 한 번에 도착해요!',
+        rows: [
+          'S.TTTTT',
+          'T..TTTT',
+          'TT*.TTT',
+          'TTT..TT',
+          'TTTTGTT',
+          'TTTTTTT',
+          'TTTTTTT',
+        ],
+        solution: [{ t: 'loop', n: 4, body: ['R', 'D'] }],
+      },
+      {
+        name: '산 넘고 물 건너', maxSlots: 2,
+        hintText: '➡️ ⬆️ 3번 + ➡️ ⬇️ 3번! 산을 넘어 보아요!',
+        rows: [
+          'TTTTTTT',
+          'TTT..TT',
+          'TT*..*T',
+          'T..TT..',
+          'S.TTTTG',
+          'TTTTTTT',
+          'TTTTTTT',
+        ],
+        solution: [{ t: 'loop', n: 3, body: ['R', 'U'] }, { t: 'loop', n: 3, body: ['R', 'D'] }],
+      },
+      {
+        name: '지그재그 탑', maxSlots: 3,
+        hintText: '➡️ 4번 → ⬇️ 2번 → ⬅️ ⬇️ 2번을 써 보세요!',
+        rows: [
+          'S..*.TT',
+          'RRRR.TT',
+          'WWW..*T',
+          'TT.*.TT',
+          'TTG.TTT',
+          'TTTTTTT',
+          'TTTTTTT',
+        ],
+        solution: [{ t: 'loop', n: 4, body: ['R'] }, { t: 'loop', n: 2, body: ['D'] }, { t: 'loop', n: 2, body: ['L', 'D'] }],
+      },
+      {
+        name: '보물섬 크게 한 바퀴', maxSlots: 4,
+        hintText: '➡️ 4번 → ⬇️ 4번 → ⬅️ 2번 → ⬆️ 2번!',
+        rows: [
+          'S..*.TT',
+          'WWWW.TT',
+          'WWGW.TT',
+          'WW.W*TT',
+          'WW...TT',
+          'TTTTTTT',
+          'TTTTTTT',
+        ],
+        solution: [
+          { t: 'loop', n: 4, body: ['R'] },
+          { t: 'loop', n: 4, body: ['D'] },
+          { t: 'loop', n: 2, body: ['L'] },
+          { t: 'loop', n: 2, body: ['U'] },
+        ],
+      },
+    ],
+  };
+
+  /* ── 4. 순서 맞추기 (seq): 15개 생활·과학 절차 (각 5단계) ── */
+  const SEQ_LIST = [
+    { ico: '🦷', title: '양치하기', steps: [
+      ['🪥', '칫솔에 치약을 짜요'],
+      ['💧', '물에 살짝 적셔요'],
+      ['😁', '이를 쓱싹쓱싹 닦아요'],
+      ['🥤', '물로 입을 헹궈요'],
+      ['✨', '칫솔을 씻어 꽂아요'],
+    ]},
+    { ico: '🚀', title: '로켓 발사', steps: [
+      ['🧑‍🚀', '우주복을 입어요'],
+      ['🚪', '로켓 안에 타요'],
+      ['🔢', '카운트다운을 외쳐요'],
+      ['🔥', '엔진에 불이 붙어요'],
+      ['🌌', '우주로 슝 날아가요'],
+    ]},
+    { ico: '🎂', title: '케이크 굽기', steps: [
+      ['🥣', '밀가루와 달걀을 넣어요'],
+      ['🥄', '반죽을 골고루 저어요'],
+      ['🔥', '오븐에 넣고 구워요'],
+      ['🍓', '생크림과 딸기로 꾸며요'],
+      ['🎉', '초를 꽂고 축하해요'],
+    ]},
+    { ico: '🌱', title: '씨앗 심기', steps: [
+      ['🪴', '화분에 흙을 담아요'],
+      ['🌰', '씨앗을 쏙 심어요'],
+      ['💧', '물을 촉촉하게 줘요'],
+      ['☀️', '햇빛이 잘 드는 곳에 둬요'],
+      ['🌸', '새싹과 꽃이 피어나요'],
+    ]},
+    { ico: '🧼', title: '손 씻기', steps: [
+      ['🚰', '물로 손을 적셔요'],
+      ['🧼', '비누를 묻혀 거품을 내요'],
+      ['🤲', '손바닥과 사이사이를 문질러요'],
+      ['💧', '깨끗한 물로 헹궈요'],
+      ['🧻', '수건으로 물기를 닦아요'],
+    ]},
+    { ico: '⛄', title: '눈사람 만들기', steps: [
+      ['🧣', '따뜻한 옷과 장갑을 껴요'],
+      ['⚪', '큰 눈덩이를 굴려 몸통을 만들어요'],
+      ['❄️', '작은 눈덩이를 위에 올려요'],
+      ['🥕', '당근 코와 눈을 붙여요'],
+      ['🎩', '모자와 목도리를 씌워요'],
+    ]},
+    { ico: '🎨', title: '그림 그리기', steps: [
+      ['📄', '도화지를 책상에 펴요'],
+      ['✏️', '연필로 밑그림을 그려요'],
+      ['🖌️', '물감으로 알록달록 칠해요'],
+      ['💨', '물감이 마르길 기다려요'],
+      ['🖼️', '벽에 멋지게 전시해요'],
+    ]},
+    { ico: '🚲', title: '자전거 타기', steps: [
+      ['⛑️', '헬멧과 보호대를 차요'],
+      ['🚲', '자전거 안장에 올라타요'],
+      ['✋', '핸들을 꼭 잡아요'],
+      ['🦵', '페달을 밟아 달려요'],
+      ['🛑', '브레이크를 잡아 멈춰요'],
+    ]},
+    { ico: '🍜', title: '라면 끓이기', steps: [
+      ['💧', '냄비에 물을 부어요'],
+      ['🔥', '가스불을 켜고 물을 끓여요'],
+      ['🍜', '면과 수프를 넣어요'],
+      ['⏱️', '보글보글 3분 끓여요'],
+      ['😋', '그릇에 담아 맛있게 먹어요'],
+    ]},
+    { ico: '⛺', title: '캠핑 텐트 치기', steps: [
+      ['📍', '평평한 바닥을 골라요'],
+      ['🟦', '바닥에 방수 매트를 깔아요'],
+      ['🪵', '폴대를 연결해 세워요'],
+      ['⛺', '텐트 천을 덮고 고정해요'],
+      ['🛏️', '안에 침낭을 펼쳐요'],
+    ]},
+    { ico: '✉️', title: '편지 보내기', steps: [
+      ['📝', '마음을 담아 편지를 써요'],
+      ['✉️', '편지 봉투에 쏙 넣어요'],
+      ['📍', '받는 사람 주소를 적어요'],
+      ['📮', '우표를 붙이고 우체통에 넣어요'],
+      ['😊', '친구가 기쁘게 받아 봐요'],
+    ]},
+    { ico: '🛁', title: '목욕하기', steps: [
+      ['🚿', '욕조에 따뜻한 물을 받아요'],
+      ['🧼', '비누로 몸을 깨끗이 씻어요'],
+      ['🫧', '거품 놀이를 즐겨요'],
+      ['💧', '샤워기로 거품을 헹궈요'],
+      ['🧺', '수건으로 닦고 옷을 입어요'],
+    ]},
+    { ico: '🍱', title: '도시락 싸기', steps: [
+      ['🍚', '따뜻한 밥을 지어요'],
+      ['🍳', '계란말이 반찬을 만들어요'],
+      ['🍱', '도시락통에 예쁘게 담아요'],
+      ['🥢', '뚜껑을 닫고 수저를 챙겨요'],
+      ['🎒', '가방에 넣고 소풍 가요'],
+    ]},
+    { ico: '📚', title: '책 빌리기', steps: [
+      ['🏛️', '도서관에 들어가요'],
+      ['🔍', '읽고 싶은 책을 골라요'],
+      ['💳', '카운터에 책과 카드를 내요'],
+      ['🏠', '집에서 재미있게 읽어요'],
+      ['📅', '다 읽으면 제날짜에 반납해요'],
+    ]},
+    { ico: '🍕', title: '피자 만들기', steps: [
+      ['🫓', '도우를 동그랗게 펼쳐요'],
+      ['🍅', '토마토 소스를 골고루 발라요'],
+      ['🧀', '치즈와 토핑을 듬뿍 올려요'],
+      ['🔥', '오븐에서 노릇하게 구워요'],
+      ['🔪', '조각으로 나눠 함께 먹어요'],
+    ]},
+  ];
+
+  /* ── 맵 파서 & BFS 솔버 ── */
+  function parseLevel(lvl) {
+    const h = lvl.rows.length;
+    const w = lvl.rows[0].length;
+    const cells = [];
+    let sx = 0, sy = 0, gx = -1, gy = -1;
+    const stars = [];
+    const lights = [];
+    for (let y = 0; y < h; y++) {
+      const row = [];
+      for (let x = 0; x < w; x++) {
+        const ch = lvl.rows[y][x];
+        if (ch === 'S') { sx = x; sy = y; }
+        else if (ch === 'G') { gx = x; gy = y; }
+        else if (ch === '*') stars.push({ x, y });
+        else if (ch === 'L') lights.push({ x, y });
+        row.push(ch);
+      }
+      cells.push(row);
+    }
+    return { name: lvl.name, w, h, cells, sx, sy, gx, gy, stars, lights, maxSlots: lvl.maxSlots || 0, hintText: lvl.hintText || '', solution: lvl.solution || null };
+  }
+  const isBlocked = (p, x, y) => {
+    if (x < 0 || y < 0 || x >= p.w || y >= p.h) return true;
+    const c = p.cells[y][x];
+    return c === 'T' || c === 'R' || c === 'W';
+  };
+
+  function solveBot(p, sx = p.sx, sy = p.sy) {
+    if (sx === p.gx && sy === p.gy) return [];
+    const seen = new Set([sx + ',' + sy]);
+    const q = [{ x: sx, y: sy, path: [] }];
+    while (q.length) {
+      const cur = q.shift();
+      for (const dk of DIR_KEYS) {
+        const nx = cur.x + DIRS[dk].dx, ny = cur.y + DIRS[dk].dy;
+        if (isBlocked(p, nx, ny)) continue;
+        const k = nx + ',' + ny;
+        if (seen.has(k)) continue;
+        const np = [...cur.path, dk];
+        if (nx === p.gx && ny === p.gy) return np;
+        seen.add(k);
+        q.push({ x: nx, y: ny, path: np });
+      }
+    }
+    return null;
+  }
+
+  function solveLight(p, sx = p.sx, sy = p.sy, initMask = 0) {
+    const full = (1 << p.lights.length) - 1;
+    if (initMask === full) return [];
+    const lightIdx = {};
+    p.lights.forEach((pt, i) => { lightIdx[pt.x + ',' + pt.y] = i; });
+    const startKey = sx + ',' + sy + ',' + initMask;
+    const seen = new Set([startKey]);
+    const q = [{ x: sx, y: sy, mask: initMask, path: [] }];
+    while (q.length) {
+      const cur = q.shift();
+      // 현재 칸에 안 켜진 불이 있으면 켜기
+      const li = lightIdx[cur.x + ',' + cur.y];
+      if (li !== undefined && !(cur.mask & (1 << li))) {
+        const nm = cur.mask | (1 << li);
+        const np = [...cur.path, 'B'];
+        if (nm === full) return np;
+        const k = cur.x + ',' + cur.y + ',' + nm;
+        if (!seen.has(k)) { seen.add(k); q.push({ x: cur.x, y: cur.y, mask: nm, path: np }); }
+      }
+      for (const dk of DIR_KEYS) {
+        const nx = cur.x + DIRS[dk].dx, ny = cur.y + DIRS[dk].dy;
+        if (isBlocked(p, nx, ny)) continue;
+        const k = nx + ',' + ny + ',' + cur.mask;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        q.push({ x: nx, y: ny, mask: cur.mask, path: [...cur.path, dk] });
+      }
+    }
+    return null;
+  }
+
+  function expandProgram(prog) {
+    const steps = [];
+    prog.forEach((blk, bi) => {
+      if (blk.t === 'cmd') {
+        steps.push({ d: blk.d, bi, inner: -1, iter: 0, total: 1 });
+      } else if (blk.t === 'loop') {
+        for (let r = 1; r <= blk.n; r++) {
+          blk.body.forEach((d, ii) => {
+            steps.push({ d, bi, inner: ii, iter: r, total: blk.n });
+          });
+        }
+      }
+    });
+    return steps;
+  }
+
+  /* ── 공통 상태 & 유틸 ── */
+  let DIFF = 0, level = 'easy', pendingMode = null, state = null;
+  let timers = [], intervals = [];
+  const DIFF_TXT = () => ' · ' + RP.diffLabel(DIFF);
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const clearTimers = () => {
+    timers.forEach(clearTimeout); intervals.forEach(clearInterval);
+    timers = []; intervals = [];
+  };
+
+  function updatePsNote() {
+    const m = pendingMode || (state && state.mode);
+    const el = $('ps-note');
+    if (el && m && DIFF_DESC[m]) el.textContent = DIFF_DESC[m][String(DIFF)] || DIFF_DESC[m]['0'];
+  }
+  function openPrestart(m) {
+    pendingMode = m; DIFF = loadDiff(GAME_KEY, m); renderDiff();
+    const [ico, title, small] = MODE_LABEL[level][m];
+    $('ps-ico').textContent = ico; $('ps-title').textContent = title; $('ps-desc').textContent = small;
+    $('ps-level').textContent = LEVEL_NAME[level] + ' 놀이';
+    updatePsNote();
+    show('prestart');
+  }
+  const bestKey = (l, m) => 'rainbow-coding-best-' + l + '-' + m;
+  function loadBest() {
+    try {
+      const parts = ALL_MODES.map(m => { const v = localStorage.getItem(bestKey(level, m)); return v ? modeName(m, level) + ' ' + v + '점' : null; }).filter(Boolean);
+      $('best').innerHTML = parts.length ? '🏆 ' + parts.join(' · ') : '';
+    } catch (e) { $('best').textContent = ''; }
+  }
+  function saveBest() {
+    try { const k = bestKey(state.level, state.mode), prev = +(localStorage.getItem(k) || 0); if (state.score > prev) localStorage.setItem(k, state.score); } catch (e) {}
+  }
+
+  function renderStars(n = state.score) {
+    $('stars').innerHTML = Array.from({length: TOTAL}, (_, i) => `<span class="${i < n ? 'on' : ''}">⭐</span>`).join('');
+  }
+  function setRound(text) { $('round').textContent = text || ((state.round + 1) + ' / ' + state.rounds); }
+  function say(text, good) { $('feedback').textContent = text; $('feedback').className = 'feedback' + (good ? ' good' : ''); }
+  function ask(text) { $('ask').textContent = text; }
+  function praise() {
+    const combo = onHit();
+    say(pick(PRAISE) + ' 🌟', true);
+    if (combo >= 2) sndCombo(combo); else sndGood();
+    confetti(32);
+  }
+  function botAvatarHtml() {
+    const av = getAvatar();
+    if (!av) return '🤖';
+    return window.rpGlyph ? window.rpGlyph(av) : av;
+  }
+
+  function start(mode) {
+    clearTimers();
+    const rounds = mode === 'seq' ? (TOTAL === 5 ? 3 : Math.min(TOTAL, 5)) : (TOTAL === 5 ? 2 : 3);
+    state = {
+      mode, level, age: level, round: 0, rounds, score: 0, done: 0,
+      locked: false, running: false, deck: [], bonusStars: 0, bonusTotal: 0,
+      g: null, seq: null,
+    };
+    $('tag').textContent = LEVEL_NAME[level] + DIFF_TXT() + ' · ' + modeName(mode, level);
+    $('brain-ctrl').hidden = false; $('brain-ctrl').innerHTML = '';
+    say('');
+    initBuddy();
+    show('game');
+    renderStars(0);
+    if (mode === 'seq') {
+      state.deck = shuffle([...SEQ_LIST]);
+      nextSeq();
+    } else {
+      const bank = mode === 'bot' ? BOT_LEVELS : mode === 'light' ? LIGHT_LEVELS : LOOP_LEVELS;
+      const list = bank[String(DIFF)] || bank['0'];
+      state.deck = shuffle([...list]);
+      setupGridRound();
+    }
+  }
+
+  /* ── 그리드 게임 공통 (bot / light / loop) ── */
+  function setupGridRound() {
+    clearTimers();
+    if (!state.deck.length) {
+      const bank = state.mode === 'bot' ? BOT_LEVELS : state.mode === 'light' ? LIGHT_LEVELS : LOOP_LEVELS;
+      state.deck = shuffle([...(bank[String(DIFF)] || bank['0'])]);
+    }
+    const raw = state.deck.pop();
+    const p = parseLevel(raw);
+    const maxLen = state.mode === 'loop' ? p.maxSlots : state.mode === 'light' ? 32 : 24;
+    state.g = {
+      p, queue: [], x: p.sx, y: p.sy,
+      gotStars: new Set(), litMask: 0,
+      maxLen, errIdx: -1, runIdx: -1, runInner: -1, runTick: '',
+      loopCount: 2, loopBody: [],
+      won: false,
+    };
+    state.running = false;
+    state.locked = false;
+    setRound();
+    if (state.mode === 'bot') ask(`🎁 보물 상자까지 길을 이어 보아요! (${p.name})`);
+    if (state.mode === 'light') ask(`파란 칸 ${p.lights.length}곳에 가서 💡불을 다 켜요! (${p.name})`);
+    if (state.mode === 'loop') ask(`반복 마법으로 ${p.maxSlots}칸 안에 골인해요! (${p.name})`);
+    say('');
+    renderGridBoard();
+    renderCodeCtrl();
+    positionBot(p.sx, p.sy, true);
+  }
+
+  function renderGridBoard() {
+    const g = state.g, p = g.p;
+    const theme = state.mode === 'light' ? ' theme-light' : state.mode === 'loop' ? ' theme-loop' : '';
+    const lightIdx = {};
+    p.lights.forEach((pt, i) => { lightIdx[pt.x + ',' + pt.y] = i; });
+    const starIdx = {};
+    p.stars.forEach((pt, i) => { starIdx[pt.x + ',' + pt.y] = i; });
+
+    let pills = '';
+    if (p.stars.length) {
+      pills += `<span class="cd-pill star" id="cd-star-pill">⭐ ${g.gotStars.size} / ${p.stars.length}</span>`;
+    }
+    if (state.mode === 'light') {
+      const litCnt = countBits(g.litMask);
+      pills += `<span class="cd-pill lit${litCnt === p.lights.length ? ' ok' : ''}" id="cd-lit-pill">💡 ${litCnt} / ${p.lights.length}</span>`;
+    }
+    if (state.mode === 'loop') {
+      const full = g.queue.length >= p.maxSlots ? ' full' : '';
+      pills += `<span class="cd-pill slot${full}" id="cd-slot-pill">🧩 칸 ${g.queue.length} / ${p.maxSlots}</span>`;
+    } else {
+      pills += `<span class="cd-pill" id="cd-blk-pill">🧱 블록 ${g.queue.length}개</span>`;
+    }
+
+    let tiles = '';
+    for (let y = 0; y < p.h; y++) {
+      for (let x = 0; x < p.w; x++) {
+        const ch = p.cells[y][x];
+        const alt = (x + y) % 2 === 1 ? ' alt' : '';
+        const k = x + ',' + y;
+        let cls = 'ctile' + alt;
+        let inner = '';
+        if (ch === 'T' || ch === 'R' || ch === 'W') {
+          cls += ' obs obs-' + ch;
+          inner = `<span class="tile-ico">${OBS_ICO[ch]}</span>`;
+        } else if (ch === 'S') {
+          cls += ' start start-dot';
+        } else if (ch === 'G') {
+          cls += ' goal';
+          inner = '<span class="tile-ico">🎁</span>';
+        } else if (ch === 'L') {
+          const li = lightIdx[k];
+          const isLit = (g.litMask & (1 << li)) !== 0;
+          cls += ' target' + (isLit ? ' lit' : '');
+          inner = `<span class="tile-ico">${isLit ? '🌟' : '💡'}</span>`;
+        } else if (ch === '*') {
+          const si = starIdx[k];
+          const got = g.gotStars.has(si);
+          inner = `<span class="tile-star${got ? ' got' : ''}" id="tstar-${si}">⭐</span>`;
+        }
+        tiles += `<div class="${cls}" id="ct-${x}-${y}">${inner}</div>`;
+      }
+    }
+
+    $('area').innerHTML = `
+      <div class="cd-bar">${pills}</div>
+      <div class="cgrid-wrap${theme}" id="cgrid-wrap">
+        <div class="cgrid" id="cgrid" style="grid-template-columns:repeat(${p.w},1fr);grid-template-rows:repeat(${p.h},1fr)">${tiles}</div>
+        <div class="bot-sprite" id="bot-sprite"><div class="bot-in">${botAvatarHtml()}</div></div>
+      </div>`;
+  }
+
+  function updateGridPills() {
+    const g = state.g, p = g.p;
+    const sp = $('cd-star-pill'); if (sp) sp.textContent = `⭐ ${g.gotStars.size} / ${p.stars.length}`;
+    const lp = $('cd-lit-pill');
+    if (lp) {
+      const cnt = countBits(g.litMask);
+      lp.textContent = `💡 ${cnt} / ${p.lights.length}`;
+      lp.className = 'cd-pill lit' + (cnt === p.lights.length ? ' ok' : '');
+    }
+    const slp = $('cd-slot-pill');
+    if (slp) {
+      slp.textContent = `🧩 칸 ${g.queue.length} / ${p.maxSlots}`;
+      slp.className = 'cd-pill slot' + (g.queue.length >= p.maxSlots ? ' full' : '');
+    }
+    const bp = $('cd-blk-pill'); if (bp) bp.textContent = `🧱 블록 ${g.queue.length}개`;
+  }
+
+  function countBits(n) { let c = 0; while (n) { c += n & 1; n >>= 1; } return c; }
+
+  function positionBot(x, y, instant) {
+    const wrap = $('cgrid-wrap');
+    const sprite = $('bot-sprite');
+    const tile = $('ct-' + x + '-' + y);
+    if (!wrap || !sprite || !tile) return;
+    const wr = wrap.getBoundingClientRect();
+    const tr = tile.getBoundingClientRect();
+    if (!tr.width || !wr.width) {
+      // 레이아웃 직후 폴백 계산
+      requestAnimationFrame(() => positionBot(x, y, instant));
+      return;
+    }
+    const tx = tr.left - wr.left - 8;
+    const ty = tr.top - wr.top - 8;
+    sprite.style.width = tr.width + 'px';
+    sprite.style.height = tr.height + 'px';
+    if (instant) sprite.style.transition = 'none';
+    sprite.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+    if (instant) { void sprite.offsetWidth; sprite.style.transition = ''; }
+  }
+
+  function renderCodeCtrl() {
+    const g = state.g, p = g.p;
+    const dis = state.running || g.won ? ' disabled' : '';
+
+    // 명령 팔레트
+    let paletteHtml = '';
+    if (state.mode === 'bot' || state.mode === 'light') {
+      paletteHtml = `
+        <div class="panel-sec">
+          <div class="panel-lbl"><span>1. 블록 고르기</span><small>눌러서 줄에 끼워요</small></div>
+          <div class="cmd-row">
+            ${DIR_KEYS.map(dk => `<button type="button" class="cmd-btn dir-${dk}" data-cmd="${dk}" aria-label="${DIRS[dk].name}"${dis}>${DIRS[dk].ico}</button>`).join('')}
+            ${state.mode === 'light' ? `<button type="button" class="cmd-btn cmd-B" data-cmd="B" aria-label="불 켜기"${dis}>💡 켜기</button>` : ''}
+          </div>
+        </div>`;
+    } else if (state.mode === 'loop') {
+      const slot0 = g.loopBody[0] ? DIRS[g.loopBody[0]].ico : '+';
+      const slot1 = g.loopBody[1] ? DIRS[g.loopBody[1]].ico : '+';
+      const canAddLoop = !state.running && !g.won && g.loopBody.length > 0 && g.queue.length < p.maxSlots;
+      paletteHtml = `
+        <div class="panel-sec loop-box">
+          <div class="panel-lbl"><span>🔁 반복 블록 만들기</span><small>최대 2개 방향을 묶어요</small></div>
+          <div class="loop-builder">
+            <div class="loop-counts">
+              ${[2, 3, 4].map(n => `<button type="button" class="lcnt-btn" data-lcnt="${n}" aria-pressed="${g.loopCount === n ? 'true' : 'false'}"${dis}>🔁×${n}</button>`).join('')}
+            </div>
+            <div class="cmd-row">
+              ${DIR_KEYS.map(dk => `<button type="button" class="cmd-btn mini dir-${dk}" data-ldir="${dk}" aria-label="반복 안에 ${DIRS[dk].name} 넣기"${dis}>${DIRS[dk].ico}</button>`).join('')}
+            </div>
+            <div class="loop-compose">
+              <span class="loop-badge-preview">[×${g.loopCount}:</span>
+              <button type="button" class="loop-slot${g.loopBody[0] ? ' filled' : ''}" data-lslot="0" aria-label="첫 번째 방향 빼기"${dis}>${slot0}</button>
+              <button type="button" class="loop-slot${g.loopBody[1] ? ' filled' : ''}" data-lslot="1" aria-label="두 번째 방향 빼기"${dis}>${slot1}</button>
+              <span class="loop-badge-preview">]</span>
+              <button type="button" class="loop-add-btn" id="loop-add-btn"${canAddLoop ? '' : ' disabled'}>✨ 넣기</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel-sec">
+          <div class="panel-lbl"><span>한 칸씩 이동 (선택)</span><small>남은 칸에 끼워요</small></div>
+          <div class="cmd-row">
+            ${DIR_KEYS.map(dk => `<button type="button" class="cmd-btn mini dir-${dk}" data-cmd="${dk}" aria-label="${DIRS[dk].name}"${dis}>${DIRS[dk].ico}</button>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    // 대기열 (큐)
+    let queueInner = '';
+    if (!g.queue.length && state.mode !== 'loop') {
+      queueInner = '<div class="queue-empty">위 방향 블록을 눌러 여기에 차례로 끼워요!</div>';
+    } else {
+      queueInner = g.queue.map((blk, i) => {
+        const clsExtra = (i === g.runIdx ? ' running' : '') + (i === g.errIdx ? ' err' : '');
+        if (blk.t === 'cmd') {
+          const ico = blk.d === 'B' ? '💡' : DIRS[blk.d].ico;
+          return `<button type="button" class="qblk q-${blk.d}${clsExtra}" data-rm="${i}" aria-label="${i + 1}번 블록 빼기"${dis}>${ico}</button>`;
+        }
+        const items = blk.body.map((d, ii) => {
+          const ir = (i === g.runIdx && ii === g.runInner) ? ' inner-run' : '';
+          return `<span class="lp-item${ir}">${DIRS[d].ico}</span>`;
+        }).join('');
+        const tick = (i === g.runIdx && g.runTick) ? `<span class="lp-tick">${g.runTick}</span>` : '';
+        return `<button type="button" class="qblk q-loop${clsExtra}" data-rm="${i}" aria-label="${i + 1}번 반복 블록 빼기"${dis}><span>🔁×${blk.n}</span>${items}${tick}</button>`;
+      }).join('');
+      if (state.mode === 'loop') {
+        for (let i = g.queue.length; i < p.maxSlots; i++) {
+          queueInner += `<span class="qblk slot-empty">${i + 1}</span>`;
+        }
+      }
+    }
+
+    const qLabel = state.mode === 'loop'
+      ? `<span>내 프로그램 (${g.queue.length} / ${p.maxSlots}칸)</span><small>눌러서 빼기</small>`
+      : `<span>2. 내 프로그램 (${g.queue.length}개)</span><small>눌러서 빼기</small>`;
+
+    $('brain-ctrl').innerHTML = `
+      <div class="code-panel">
+        ${paletteHtml}
+        <div class="panel-sec">
+          <div class="panel-lbl">${qLabel}</div>
+          <div class="queue" id="cmd-queue">${queueInner}</div>
+        </div>
+        <div class="run-row">
+          <button type="button" class="act-btn clr" id="cd-clear"${dis}>🧹 비우기</button>
+          <button type="button" class="act-btn hint" id="cd-hint"${dis}>💡 힌트</button>
+          <button type="button" class="act-btn go" id="cd-run"${dis}>▶ 출발!</button>
+        </div>
+      </div>`;
+    updateGridPills();
+  }
+
+  function addCmd(d) {
+    const g = state.g;
+    if (!g || state.running || g.won) return;
+    if (g.queue.length >= g.maxLen) {
+      sndBad();
+      say(state.mode === 'loop' ? `칸이 꽉 찼어요! (${g.maxLen}칸) 반복 블록을 써 볼까요?` : `블록이 너무 많아요! (${g.maxLen}개까지)`);
+      return;
+    }
+    sndTap();
+    g.errIdx = -1;
+    g.queue.push({ t: 'cmd', d });
+    renderCodeCtrl();
+  }
+
+  function addLoopBody(dk) {
+    const g = state.g;
+    if (!g || state.running || g.won) return;
+    if (g.loopBody.length >= 2) g.loopBody.shift();
+    g.loopBody.push(dk);
+    sndTap();
+    renderCodeCtrl();
+  }
+  function removeLoopBody(idx) {
+    const g = state.g;
+    if (!g || state.running || g.won) return;
+    if (idx >= 0 && idx < g.loopBody.length) {
+      g.loopBody.splice(idx, 1);
+      sndTap();
+      renderCodeCtrl();
+    }
+  }
+  function commitLoop() {
+    const g = state.g;
+    if (!g || state.running || g.won) return;
+    if (!g.loopBody.length) { say('먼저 반복할 방향을 넣어 주세요!'); sndBad(); return; }
+    if (g.queue.length >= g.maxLen) { say(`칸이 꽉 찼어요! (${g.maxLen}칸) 블록을 빼 보세요.`); sndBad(); return; }
+    g.errIdx = -1;
+    g.queue.push({ t: 'loop', n: g.loopCount, body: [...g.loopBody] });
+    g.loopBody = [];
+    sndTap();
+    say('반복 블록이 쏙 들어갔어요! ✨');
+    renderCodeCtrl();
+  }
+
+  function removeBlock(idx) {
+    const g = state.g;
+    if (!g || state.running || g.won) return;
+    if (idx < 0 || idx >= g.queue.length) return;
+    g.queue.splice(idx, 1);
+    g.errIdx = -1;
+    sndTap();
+    renderCodeCtrl();
+  }
+  function clearQueue() {
+    const g = state.g;
+    if (!g || state.running || g.won) return;
+    g.queue = []; g.errIdx = -1;
+    sndTap(); say('깨끗하게 비웠어요!');
+    renderCodeCtrl();
+  }
+
+  /* 시뮬레이션 (힌트용) */
+  function simulateCurrent(g) {
+    const p = g.p;
+    const lightIdx = {};
+    p.lights.forEach((pt, i) => { lightIdx[pt.x + ',' + pt.y] = i; });
+    let x = p.sx, y = p.sy, mask = 0;
+    const steps = expandProgram(g.queue);
+    for (let i = 0; i < steps.length; i++) {
+      const s = steps[i];
+      if (s.d === 'B') {
+        const li = lightIdx[x + ',' + y];
+        if (li !== undefined) mask |= (1 << li);
+      } else {
+        const nx = x + DIRS[s.d].dx, ny = y + DIRS[s.d].dy;
+        if (isBlocked(p, nx, ny)) return { ok: false, badBlock: s.bi, x, y, mask };
+        x = nx; y = ny;
+      }
+    }
+    return { ok: true, x, y, mask };
+  }
+
+  function giveHint() {
+    const g = state.g;
+    if (!g || state.running || g.won) return;
+    if (state.mode === 'loop') {
+      say('💡 ' + g.p.hintText, true);
+      sndTap();
+      const first = g.p.solution && g.p.solution[0];
+      if (first && first.t === 'loop') {
+        const b = document.querySelector(`.lcnt-btn[data-lcnt="${first.n}"]`);
+        if (b) { b.classList.remove('pulse-hint'); void b.offsetWidth; b.classList.add('pulse-hint'); }
+      }
+      return;
+    }
+    const sim = simulateCurrent(g);
+    if (!sim.ok) {
+      g.errIdx = sim.badBlock;
+      renderCodeCtrl();
+      say('빨간 블록에서 부딪혀요! 눌러서 빼 보아요 🍀');
+      sndBad();
+      return;
+    }
+    if (state.mode === 'bot') {
+      if (sim.x === g.p.gx && sim.y === g.p.gy) {
+        say('이미 보물에 도착해요! ▶ 출발을 눌러요! 🎁', true); sndGood(); return;
+      }
+      const path = solveBot(g.p, sim.x, sim.y);
+      if (!path || !path.length) { say('지금 위치에서는 길 찾기 어려워요. 블록을 빼 보세요!'); sndBad(); return; }
+      const next = path[0];
+      if (g.queue.length < g.maxLen) {
+        g.queue.push({ t: 'cmd', d: next });
+        renderCodeCtrl();
+        sndTap();
+        say(`힌트: ${DIRS[next].ico} ${DIRS[next].name} 블록을 하나 끼워 줬어요!`, true);
+      } else {
+        say(`다음 방향은 ${DIRS[next].ico}이에요! 빈자리를 만들어 주세요.`);
+      }
+    } else if (state.mode === 'light') {
+      const full = (1 << g.p.lights.length) - 1;
+      if (sim.mask === full) {
+        say('불이 모두 켜져요! ▶ 출발을 눌러요! 🌟', true); sndGood(); return;
+      }
+      const path = solveLight(g.p, sim.x, sim.y, sim.mask);
+      if (!path || !path.length) { say('다른 길로 돌아가 볼까요? 블록을 빼 보세요!'); sndBad(); return; }
+      const next = path[0];
+      if (g.queue.length < g.maxLen) {
+        g.queue.push({ t: 'cmd', d: next });
+        renderCodeCtrl();
+        sndTap();
+        say(next === 'B' ? '힌트: 💡 켜기 블록을 끼워 줬어요!' : `힌트: ${DIRS[next].ico} ${DIRS[next].name} 블록을 끼워 줬어요!`, true);
+      }
+    }
+  }
+
+  /* 프로그램 실행 */
+  function runProgram() {
+    const g = state.g, p = g.p;
+    if (!g || state.running || g.won) return;
+    if (!g.queue.length) { say('먼저 블록을 하나 이상 끼워 주세요! 😊'); sndBad(); return; }
+
+    state.running = true;
+    g.errIdx = -1; g.runIdx = -1; g.runInner = -1; g.runTick = '';
+    g.x = p.sx; g.y = p.sy; g.gotStars = new Set(); g.litMask = 0;
+    renderGridBoard();
+    renderCodeCtrl();
+    positionBot(p.sx, p.sy, true);
+    say('출발~! 로봇이 블록대로 움직여요! 🚀');
+
+    const starIdx = {};
+    p.stars.forEach((pt, i) => { starIdx[pt.x + ',' + pt.y] = i; });
+    const lightIdx = {};
+    p.lights.forEach((pt, i) => { lightIdx[pt.x + ',' + pt.y] = i; });
+
+    const steps = expandProgram(g.queue);
+    const failAndReset = (badIdx, msg) => {
+      g.errIdx = badIdx;
+      const sprite = $('bot-sprite');
+      const wrap = $('cgrid-wrap');
+      if (sprite) { sprite.classList.remove('bump'); void sprite.offsetWidth; sprite.classList.add('bump'); }
+      if (wrap) { wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
+      sndBad(); onMiss();
+      say(msg);
+      renderCodeCtrl();
+      later(() => {
+        if (!state || state.g !== g) return;
+        g.x = p.sx; g.y = p.sy; g.gotStars = new Set(); g.litMask = 0;
+        g.runIdx = -1; g.runInner = -1; g.runTick = '';
+        state.running = false;
+        renderGridBoard();
+        renderCodeCtrl();
+        positionBot(p.sx, p.sy, true);
+      }, 650);
+    };
+
+    const execStep = (si) => {
+      if (!state || state.g !== g) return;
+      if (si >= steps.length) {
+        // 모든 명령 끝 — 성공 판정
+        const fullLit = (1 << p.lights.length) - 1;
+        const ok = state.mode === 'light' ? (g.litMask === fullLit) : (g.x === p.gx && g.y === p.gy);
+        if (ok) {
+          g.won = true;
+          g.runIdx = -1; g.runInner = -1; g.runTick = '';
+          state.running = false;
+          state.done++;
+          state.bonusStars += g.gotStars.size;
+          state.bonusTotal += p.stars.length;
+          state.score = Math.round(state.done / state.rounds * TOTAL);
+          renderStars();
+          const sprite = $('bot-sprite');
+          if (sprite) sprite.classList.add('win');
+          praise();
+          renderCodeCtrl();
+          if (state.done >= state.rounds) later(finish, 1250);
+          else { state.round++; later(setupGridRound, 1250); }
+        } else {
+          const msg = state.mode === 'light'
+            ? `불이 ${p.lights.length - countBits(g.litMask)}개 남았어요! 블록을 더 이어 보아요 💡`
+            : '조금 모자랐어요! 블록을 더 끼워 보아요 🍀';
+          failAndReset(-1, msg);
+        }
+        return;
+      }
+
+      const st = steps[si];
+      g.runIdx = st.bi;
+      g.runInner = st.inner;
+      g.runTick = st.total > 1 ? `${st.iter}/${st.total}` : '';
+      renderCodeCtrl();
+
+      const sprite = $('bot-sprite');
+      if (st.d === 'B') {
+        const li = lightIdx[g.x + ',' + g.y];
+        if (sprite) { sprite.classList.remove('flash'); void sprite.offsetWidth; sprite.classList.add('flash'); }
+        if (li !== undefined && !(g.litMask & (1 << li))) {
+          g.litMask |= (1 << li);
+          const tile = $('ct-' + g.x + '-' + g.y);
+          if (tile) { tile.classList.add('lit'); tile.innerHTML = '<span class="tile-ico">🌟</span>'; }
+          updateGridPills();
+          tone(784, 0, .12, 'triangle', .22); tone(1047, .07, .18, 'triangle', .2);
+          confetti(14);
+        } else {
+          tone(320, 0, .12, 'sine', .14);
+        }
+        later(() => execStep(si + 1), STEP_MS);
+        return;
+      }
+
+      const nx = g.x + DIRS[st.d].dx, ny = g.y + DIRS[st.d].dy;
+      if (isBlocked(p, nx, ny)) {
+        const msg = (nx < 0 || ny < 0 || nx >= p.w || ny >= p.h)
+          ? '앗, 지도 밖으로 나가요! 빨간 블록을 고쳐 보아요 🧱'
+          : '앗, 쿵! 장애물에 부딪혔어요! 빨간 블록을 빼 보아요 🌲';
+        failAndReset(st.bi, msg);
+        return;
+      }
+      g.x = nx; g.y = ny;
+      tone(340 + (si % 4) * 55, 0, .09, 'sine', .12);
+      if (sprite) { sprite.classList.remove('hop'); void sprite.offsetWidth; sprite.classList.add('hop'); }
+      positionBot(nx, ny, false);
+
+      // 보너스 별 수집
+      const sti = starIdx[nx + ',' + ny];
+      if (sti !== undefined && !g.gotStars.has(sti)) {
+        g.gotStars.add(sti);
+        const sel = $('tstar-' + sti); if (sel) sel.classList.add('got');
+        updateGridPills();
+        tone(880, 0, .12, 'triangle', .2); tone(1175, .07, .18, 'triangle', .18);
+        confetti(12);
+      }
+
+      // 봇/루프 모드에서 중간에 이미 골인했을 때
+      if (state.mode !== 'light' && nx === p.gx && ny === p.gy) {
+        later(() => execStep(steps.length), STEP_MS);
+      } else {
+        later(() => execStep(si + 1), STEP_MS);
+      }
+    };
+
+    later(() => execStep(0), 160);
+  }
+
+  /* ── 4. 순서 맞추기 (seq) ── */
+  function seqIndicesForDiff() {
+    if (DIFF === -1) return [0, 2, 4];
+    if (DIFF === 0) return [0, 1, 3, 4];
+    return [0, 1, 2, 3, 4];
+  }
+
+  function nextSeq() {
+    clearTimers();
+    if (!state.deck.length) state.deck = shuffle([...SEQ_LIST]);
+    const proc = state.deck.pop();
+    const idxs = seqIndicesForDiff();
+    const ordered = idxs.map((origIdx, order) => ({ order, ico: proc.steps[origIdx][0], label: proc.steps[origIdx][1] }));
+    const cards = shuffle([...ordered]);
+    // 이미 정답 순서대로 섞였으면 한 번 더 섞기
+    if (cards.length > 1 && cards.every((c, i) => c.order === i)) cards.reverse();
+    state.seq = {
+      proc, count: ordered.length, ordered, cards,
+      slots: Array(ordered.length).fill(null),
+      marks: Array(ordered.length).fill(''), // '', 'checking', 'right', 'wrong'
+      checking: false, won: false,
+    };
+    setRound();
+    ask(`「${proc.title}」 일을 올바른 순서대로 놓아요!`);
+    say('');
+    renderSeq();
+  }
+
+  function renderSeq() {
+    const s = state.seq;
+    const usedSet = new Set(s.slots.filter(x => x !== null));
+    let slotsHtml = '';
+    for (let i = 0; i < s.count; i++) {
+      const ci = s.slots[i];
+      const m = s.marks[i];
+      const filled = ci !== null;
+      const item = filled ? s.cards[ci] : null;
+      const cls = 'seq-slot' + (filled ? ' filled' : '') + (m ? ' ' + m : '');
+      const markIco = m === 'right' ? '✅' : m === 'wrong' ? '❌' : '';
+      slotsHtml += `
+        <div class="seq-slot-row">
+          <span class="seq-num">${i + 1}</span>
+          <button type="button" class="${cls}" data-slot="${i}" aria-label="${i + 1}번 칸"${s.checking || s.won ? ' disabled' : ''}>
+            ${filled ? `<span class="seq-ico">${item.ico}</span><span>${item.label}</span>` : '<span>카드를 눌러 여기에 놓아요</span>'}
+            ${markIco ? `<span class="seq-mark">${markIco}</span>` : ''}
+          </button>
+        </div>
+        ${i < s.count - 1 ? '<div class="seq-arrow">⬇️</div>' : ''}`;
+    }
+    $('area').innerHTML = `<div class="seq-head">${s.proc.ico} ${s.proc.title} (${s.count}단계)</div><div class="seq-slots">${slotsHtml}</div>`;
+
+    const dis = s.checking || s.won ? ' disabled' : '';
+    const cardsHtml = s.cards.map((c, i) =>
+      `<button type="button" class="seq-card${usedSet.has(i) ? ' used' : ''}" data-scard="${i}"${dis}><span class="seq-ico">${c.ico}</span><span>${c.label}</span></button>`
+    ).join('');
+    $('brain-ctrl').innerHTML = `
+      <div class="code-panel">
+        <div class="panel-sec">
+          <div class="panel-lbl"><span>순서 카드 고르기</span><small>차례대로 눌러 빈칸을 채워요</small></div>
+          <div class="seq-cards">${cardsHtml}</div>
+        </div>
+        <div class="run-row">
+          <button type="button" class="act-btn clr" id="seq-clear"${dis}>🧹 비우기</button>
+          <button type="button" class="act-btn go" id="seq-check"${dis}>✔ 확인하기</button>
+        </div>
+      </div>`;
+  }
+
+  function tapSeqCard(ci) {
+    const s = state.seq;
+    if (!s || s.checking || s.won) return;
+    if (s.slots.includes(ci)) return;
+    const empty = s.slots.indexOf(null);
+    if (empty === -1) return;
+    s.slots[empty] = ci;
+    s.marks = Array(s.count).fill('');
+    sndTap();
+    renderSeq();
+  }
+  function tapSeqSlot(si) {
+    const s = state.seq;
+    if (!s || s.checking || s.won) return;
+    if (s.slots[si] === null) return;
+    s.slots[si] = null;
+    s.marks = Array(s.count).fill('');
+    sndTap();
+    renderSeq();
+  }
+  function clearSeqSlots() {
+    const s = state.seq;
+    if (!s || s.checking || s.won) return;
+    s.slots = Array(s.count).fill(null);
+    s.marks = Array(s.count).fill('');
+    sndTap(); say('처음부터 다시 놓아 보아요!');
+    renderSeq();
+  }
+  function checkSeq() {
+    const s = state.seq;
+    if (!s || s.checking || s.won) return;
+    if (s.slots.includes(null)) {
+      say('빈칸을 모두 채우고 눌러 주세요! 😊'); sndBad(); return;
+    }
+    s.checking = true;
+    s.marks = Array(s.count).fill('');
+    renderSeq();
+    let wrongCount = 0;
+
+    const sweep = (i) => {
+      if (!state || state.seq !== s) return;
+      if (i >= s.count) {
+        s.checking = false;
+        if (wrongCount === 0) {
+          s.won = true;
+          state.done++;
+          state.score = Math.round(state.done / state.rounds * TOTAL);
+          renderStars();
+          praise();
+          renderSeq();
+          if (state.done >= state.rounds) later(finish, 1150);
+          else { state.round++; later(nextSeq, 1150); }
+        } else {
+          onMiss(); sndBad();
+          say(`빨간 칸 ${wrongCount}곳을 눌러 순서를 바꿔 보아요! 🍀`);
+          renderSeq();
+        }
+        return;
+      }
+      const isRight = s.cards[s.slots[i]].order === i;
+      s.marks[i] = isRight ? 'right' : 'wrong';
+      if (isRight) tone(523 + i * 75, 0, .1, 'triangle', .16);
+      else { wrongCount++; tone(220, 0, .14, 'sawtooth', .1); }
+      renderSeq();
+      later(() => sweep(i + 1), 150);
+    };
+    sweep(0);
+  }
+
+  /* 결과 */
+  function finish() {
+    clearTimers();
+    saveBest();
+    const s = state.score, m = state.mode;
+    $('result-score').textContent = '⭐ ' + s + ' / ' + TOTAL;
+    let extra = '';
+    if (m === 'bot') extra = state.bonusTotal
+      ? `로봇 길 안내 ${state.done}판 성공! 반짝 별 ${state.bonusStars}/${state.bonusTotal}개도 모았어요!`
+      : `로봇 길 안내 ${state.done}판을 모두 성공했어요!`;
+    if (m === 'light') extra = `파란 칸의 불을 ${state.done}판 모두 반짝반짝 켰어요!`;
+    if (m === 'loop') extra = `반복 마법으로 ${state.done}판을 멋지게 줄여 성공했어요!`;
+    if (m === 'seq') extra = `순서 맞추기 ${state.done}개를 모두 올바르게 줄 세웠어요!`;
+    const g = gradeResult(s, TOTAL);
+    if (g === 'perfect') { $('result-emoji').textContent = '🤖'; $('result-title').textContent = '완벽해요! 꼬마 코딩 박사님!'; $('result-msg').textContent = extra; }
+    else if (g === 'great') { $('result-emoji').textContent = '🌈'; $('result-title').textContent = '정말 잘했어요!'; $('result-msg').textContent = extra; }
+    else { $('result-emoji').textContent = '🌸'; $('result-title').textContent = '열심히 했어요!'; $('result-msg').textContent = extra; }
+    show('result'); sndWin(); confetti(g === 'perfect' ? 160 : 90);
+  }
+
+  function show(id) {
+    if (id !== 'game') clearTimers();
+    ['home','game','result','prestart'].forEach(x => $(x).hidden = x !== id);
+    if (window.rpFit) window.rpFit();
+    if (id === 'home') loadBest();
+    if (id === 'result') reportMission({ gameKey: GAME_KEY, level: state.level, mode: state.mode, score: state.score, total: TOTAL, diff: DIFF, onRaiseDiff: d => { DIFF = d; renderDiff(); } });
+  }
+  function setLevel(l) {
+    level = l;
+    document.querySelectorAll('.level button').forEach(b => b.setAttribute('aria-pressed', b.dataset.level === l ? 'true' : 'false'));
+    $('level-note').textContent = LEVEL_NOTE[l];
+    renderDiff();
+    for (const m of ALL_MODES) {
+      const [ico, title, small] = MODE_LABEL[l][m];
+      $('ico-' + m).textContent = ico;
+      $('label-' + m).innerHTML = title + '<small>' + small + '</small>';
+    }
+  }
+  function renderDiff() {
+    document.querySelectorAll('#diffrow button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.diff === DIFF ? 'true' : 'false'));
+    updatePsNote();
+  }
+
+  /* 이벤트 */
+  document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => openPrestart(b.dataset.mode)));
+  $('area').addEventListener('click', e => {
+    if (!state || state.mode !== 'seq') return;
+    const slot = e.target.closest('button[data-slot]');
+    if (slot) tapSeqSlot(+slot.dataset.slot);
+  });
+  $('brain-ctrl').addEventListener('click', e => {
+    if (!state) return;
+    const t = e.target;
+    if (state.mode === 'seq') {
+      const sc = t.closest('button[data-scard]'); if (sc) return tapSeqCard(+sc.dataset.scard);
+      if (t.closest('#seq-clear')) return clearSeqSlots();
+      if (t.closest('#seq-check')) return checkSeq();
+      return;
+    }
+    const cmd = t.closest('button[data-cmd]'); if (cmd) return addCmd(cmd.dataset.cmd);
+    const lcnt = t.closest('button[data-lcnt]'); if (lcnt && state.g && !state.running) { state.g.loopCount = +lcnt.dataset.lcnt; sndTap(); return renderCodeCtrl(); }
+    const ldir = t.closest('button[data-ldir]'); if (ldir) return addLoopBody(ldir.dataset.ldir);
+    const lslot = t.closest('button[data-lslot]'); if (lslot) return removeLoopBody(+lslot.dataset.lslot);
+    if (t.closest('#loop-add-btn')) return commitLoop();
+    const rm = t.closest('button[data-rm]'); if (rm) return removeBlock(+rm.dataset.rm);
+    if (t.closest('#cd-clear')) return clearQueue();
+    if (t.closest('#cd-hint')) return giveHint();
+    if (t.closest('#cd-run')) return runProgram();
+  });
+  addEventListener('resize', () => {
+    if (state && state.g && !$('game').hidden && state.mode !== 'seq') positionBot(state.g.x, state.g.y, true);
+  });
+  document.querySelectorAll('#diffrow button').forEach(b => b.addEventListener('click', () => {
+    DIFF = saveDiff(GAME_KEY, pendingMode || (state && state.mode) || 'x', +b.dataset.diff);
+    renderDiff();
+  }));
+  $('ps-start').addEventListener('click', () => { if (pendingMode) start(pendingMode); });
+  $('again').addEventListener('click', () => start(state.mode));
+  $('home-btn').addEventListener('click', () => { location.href = 'index.html'; });
+  $('quit').addEventListener('click', () => { location.href = 'index.html'; });
+
+  function launchFromUrl() {
+    const p = new URLSearchParams(location.search);
+    const m = p.get('mode');
+    if (!m || !MODE_LABEL.easy[m]) return false;
+    TOTAL = getParamN();
+    setLevel('easy'); openPrestart(m); return true;
+  }
+  setLevel('easy');
+  if (!launchFromUrl()) show('home');
+})();
+</script>
+</body>
+</html>

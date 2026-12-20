@@ -1,22 +1,34 @@
-/* 소화 놀이터 — 그림책 퀄리티 색칠공부 도안(12종 PNG), 원목 모양 퍼즐(10종) (점 잇기 100종은 dots-data.js) */
+/* 소화 놀이터 — 그림책 퀄리티 색칠공부 도안(24종 PNG), 원목 모양 퍼즐(10종) (점 잇기 100종은 dots-data.js) */
 (function () {
   window.COLORING_PAGES = [
-    /* 동물 */
-    { id: 'cat',       name: '아기 고양이', cat: 'animal',  ico: '🐱', img: 'img/coloring/cat.png' },
-    { id: 'dino',      name: '티라노 공룡', cat: 'animal',  ico: '🦖', img: 'img/coloring/dino.png' },
-    { id: 'whale',     name: '무지개 고래', cat: 'animal',  ico: '🐳', img: 'img/coloring/whale.png' },
-    /* 환상 */
-    { id: 'unicorn',   name: '날개 유니콘', cat: 'fantasy', ico: '🦄', img: 'img/coloring/unicorn.png' },
-    { id: 'castle',    name: '마법의 성',   cat: 'fantasy', ico: '🏰', img: 'img/coloring/castle.png' },
-    { id: 'mermaid',   name: '인어공주',    cat: 'fantasy', ico: '🧜', img: 'img/coloring/mermaid.png' },
-    /* 탈것 */
-    { id: 'rocket',    name: '우주 로켓',   cat: 'vehicle', ico: '🚀', img: 'img/coloring/rocket.png' },
-    { id: 'firetruck', name: '멍멍 소방차', cat: 'vehicle', ico: '🚒', img: 'img/coloring/firetruck.png' },
-    { id: 'train',     name: '칙칙 기차',   cat: 'vehicle', ico: '🚂', img: 'img/coloring/train.png' },
-    /* 일상 */
-    { id: 'cake',      name: '생일 케이크', cat: 'daily',   ico: '🎂', img: 'img/coloring/cake.png' },
-    { id: 'icecream',  name: '아이스크림차', cat: 'daily',  ico: '🍦', img: 'img/coloring/icecream.png' },
-    { id: 'butterfly', name: '요정 나비',   cat: 'daily',   ico: '🦋', img: 'img/coloring/butterfly.png' },
+    /* 동물 (6) */
+    { id: 'cat',       name: '아기 고양이',   cat: 'animal',  ico: '🐱', img: 'img/coloring/cat.png' },
+    { id: 'dino',      name: '티라노 공룡',   cat: 'animal',  ico: '🦖', img: 'img/coloring/dino.png' },
+    { id: 'whale',     name: '무지개 고래',   cat: 'animal',  ico: '🐳', img: 'img/coloring/whale.png' },
+    { id: 'puppy',     name: '아기 강아지',   cat: 'animal',  ico: '🐶', img: 'img/coloring/puppy.png' },
+    { id: 'bunny',     name: '토끼와 당근',   cat: 'animal',  ico: '🐰', img: 'img/coloring/bunny.png' },
+    { id: 'panda',     name: '대나무 판다',   cat: 'animal',  ico: '🐼', img: 'img/coloring/panda.png' },
+    /* 환상 (6) */
+    { id: 'unicorn',   name: '날개 유니콘',   cat: 'fantasy', ico: '🦄', img: 'img/coloring/unicorn.png' },
+    { id: 'castle',    name: '마법의 성',     cat: 'fantasy', ico: '🏰', img: 'img/coloring/castle.png' },
+    { id: 'mermaid',   name: '인어공주',      cat: 'fantasy', ico: '🧜', img: 'img/coloring/mermaid.png' },
+    { id: 'princess',  name: '공주님',        cat: 'fantasy', ico: '👸', img: 'img/coloring/princess.png' },
+    { id: 'fairy',     name: '꽃 요정',       cat: 'fantasy', ico: '🧚', img: 'img/coloring/fairy.png' },
+    { id: 'dragon',    name: '아기 용',       cat: 'fantasy', ico: '🐉', img: 'img/coloring/dragon.png' },
+    /* 탈것 (6) */
+    { id: 'rocket',    name: '우주 로켓',     cat: 'vehicle', ico: '🚀', img: 'img/coloring/rocket.png' },
+    { id: 'firetruck', name: '멍멍 소방차',   cat: 'vehicle', ico: '🚒', img: 'img/coloring/firetruck.png' },
+    { id: 'train',     name: '칙칙 기차',     cat: 'vehicle', ico: '🚂', img: 'img/coloring/train.png' },
+    { id: 'airplane',  name: '구름 비행기',   cat: 'vehicle', ico: '✈️', img: 'img/coloring/airplane.png' },
+    { id: 'police',    name: '출동 경찰차',   cat: 'vehicle', ico: '🚓', img: 'img/coloring/police.png' },
+    { id: 'ship',      name: '바다 유람선',   cat: 'vehicle', ico: '🚢', img: 'img/coloring/ship.png' },
+    /* 일상 (6) */
+    { id: 'cake',      name: '생일 케이크',   cat: 'daily',   ico: '🎂', img: 'img/coloring/cake.png' },
+    { id: 'icecream',  name: '아이스크림차',  cat: 'daily',   ico: '🍦', img: 'img/coloring/icecream.png' },
+    { id: 'butterfly', name: '요정 나비',     cat: 'daily',   ico: '🦋', img: 'img/coloring/butterfly.png' },
+    { id: 'house',     name: '무지개 집',     cat: 'daily',   ico: '🏠', img: 'img/coloring/house.png' },
+    { id: 'cupcake',   name: '딸기 컵케이크', cat: 'daily',   ico: '🧁', img: 'img/coloring/cupcake.png' },
+    { id: 'flower',    name: '해바라기 정원', cat: 'daily',   ico: '🌻', img: 'img/coloring/flower.png' },
   ];
 
   const SPARK = (x, y, s = 1) => `<path d="M${x} ${y - 12 * s} Q${x} ${y} ${x + 12 * s} ${y} Q${x} ${y} ${x} ${y + 12 * s} Q${x} ${y} ${x - 12 * s} ${y} Q${x} ${y} ${x} ${y - 12 * s} Z" fill="#FFF8B8" stroke="#FFB300" stroke-width="1.5"/>`;

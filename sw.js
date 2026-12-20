@@ -1,5 +1,5 @@
 /* 무지개 놀이터 서비스 워커: 오프라인에서도 놀 수 있게 파일을 저장해요 */
-const VERSION = 'rainbow-202612201402';
+const VERSION = 'rainbow-202612201806';
 const CORE = ['./', './index.html', './math.html', './hangul.html', './hangul-strokes.js', './brain.html', './arcade.html', './logic.html', './coding.html', './english.html', './science.html', './music.html', './studio.html', './coloring-art.js', './dots-data.js', './common.css', './common.js', './voice.js', './chars.js',
   './img/chars/fairy.png', './img/chars/mermaid.png', './img/chars/genie.png', './img/chars/wizard.png',
   './img/chars/elf.png', './img/chars/vampire.png', './img/chars/hero.png', './img/chars/phantom.png',
@@ -8,9 +8,13 @@ const CORE = ['./', './index.html', './math.html', './hangul.html', './hangul-st
   './img/chars/unicorn.png', './img/chars/pegasus.png', './img/chars/nine_tail_fox.png', './img/chars/qilin.png',
   './img/chars/gold_dragon.png', './img/chars/phoenix.png', './img/chars/angel.png', './img/chars/cosmic_whale.png',
   './img/coloring/cat.png', './img/coloring/dino.png', './img/coloring/whale.png',
+  './img/coloring/puppy.png', './img/coloring/bunny.png', './img/coloring/panda.png',
   './img/coloring/unicorn.png', './img/coloring/castle.png', './img/coloring/mermaid.png',
+  './img/coloring/princess.png', './img/coloring/fairy.png', './img/coloring/dragon.png',
   './img/coloring/rocket.png', './img/coloring/firetruck.png', './img/coloring/train.png',
+  './img/coloring/airplane.png', './img/coloring/police.png', './img/coloring/ship.png',
   './img/coloring/cake.png', './img/coloring/icecream.png', './img/coloring/butterfly.png',
+  './img/coloring/house.png', './img/coloring/cupcake.png', './img/coloring/flower.png',
   './layout.css', './layout.js', './fit.js', './audio/list.json', './qr.png', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

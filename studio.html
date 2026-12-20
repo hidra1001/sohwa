@@ -62,12 +62,12 @@
   .s-act:active { transform: translateY(2px); box-shadow: none; }
 
   /* 메인 작업대 */
-  .s-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 268px; gap: 10px; padding: 10px 12px 10px; overflow: hidden; }
+  .s-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 268px; gap: 10px; padding: 8px 12px max(34px, calc(26px + env(safe-area-inset-bottom, 0px))); overflow: hidden; }
   .s-stage-wrap {
     min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: #FFFDFB; border: 5px solid #F5D5B8; border-radius: 26px;
     box-shadow: 0 8px 0 #E0B896, 0 14px 28px rgba(120,70,40,.14);
-    position: relative; overflow: hidden; padding: 10px 10px 8px;
+    position: relative; overflow: hidden; padding: 10px 10px 14px;
   }
   body.theme-glow .s-stage-wrap {
     background: #0A0D24; border-color: #4F46E5;
@@ -81,7 +81,7 @@
   .s-side {
     min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
     background: rgba(255,255,255,.96); border: 4px solid #F5D5B8; border-radius: 24px;
-    box-shadow: 0 8px 0 #E0B896; padding: 10px;
+    box-shadow: 0 8px 0 #E0B896; padding: 10px 10px 16px;
   }
   body.theme-glow .s-side { background: rgba(20,22,58,.95); border-color: #4C4699; box-shadow: 0 8px 0 #1E1B4B; color: #E0E7FF; }
   .s-side h3 { font-family: var(--display); font-size: 14px; margin: 4px 0 3px; font-weight: normal; color: #C24178; }
@@ -105,7 +105,7 @@
   /* 하단 실제 SVG 크레파스 트레이 */
   .crayon-tray {
     display: flex; align-items: flex-end; justify-content: center; gap: 3px;
-    width: 100%; padding: 6px 6px 0; overflow-x: auto; flex: none; min-height: 58px;
+    width: 100%; padding: 16px 8px 10px; overflow-x: auto; flex: none; min-height: 70px; margin-top: 6px;
     background: linear-gradient(180deg, transparent 0%, rgba(245,213,184,.35) 100%);
     border-radius: 12px;
   }
@@ -118,12 +118,6 @@
   .crayon-btn svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
   .crayon-btn:hover { transform: translateY(-4px); }
   .crayon-btn[aria-pressed="true"] { transform: translateY(-13px) scale(1.1); filter: drop-shadow(0 6px 8px rgba(0,0,0,.22)); }
-  .pat-btn {
-    width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; flex: none;
-    cursor: pointer; font-size: 15px; display: grid; place-items: center; margin-bottom: 6px;
-    box-shadow: 0 3px 6px rgba(0,0,0,.18); transition: transform .15s;
-  }
-  .pat-btn[aria-pressed="true"] { transform: translateY(-8px) scale(1.15); border-color: #4A2540; }
 
   /* 3D 젤리 원형 도구 버튼 */
   .tool-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -184,7 +178,7 @@
   .glow-board canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #glow-cv { z-index: 2; cursor: crosshair; touch-action: none; }
   #glow-guide-cv { z-index: 3; pointer-events: none; }
-  .glow-tray { align-items: center; gap: 7px; padding: 6px 8px; min-height: 58px; }
+  .glow-tray { align-items: center; gap: 7px; padding: 12px 8px 10px; min-height: 64px; margin-top: 6px; }
   .glow-orb {
     width: 34px; height: 34px; border-radius: 50%; flex: none; padding: 0; cursor: pointer;
     border: 2.5px solid rgba(255,255,255,.55); position: relative; display: grid; place-items: center;
@@ -329,7 +323,7 @@
   .pz-wave { pointer-events: none; animation: pzWave .55s ease-out forwards; transform-box: fill-box; transform-origin: center; }
   @keyframes pzWave { from { opacity: .95; transform: scale(.65); } to { opacity: 0; transform: scale(1.55); } }
 
-  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--plum); color: #fff; padding: 10px 20px; border-radius: 30px; font-family: var(--display); font-size: 16px; z-index: 100; box-shadow: 0 8px 20px rgba(0,0,0,.22); max-width: 90vw; text-align: center; }
+  .toast { position: fixed; left: 50%; bottom: max(42px, calc(34px + env(safe-area-inset-bottom, 0px))); transform: translateX(-50%); background: var(--plum); color: #fff; padding: 10px 20px; border-radius: 30px; font-family: var(--display); font-size: 16px; z-index: 100; box-shadow: 0 8px 20px rgba(0,0,0,.22); max-width: 90vw; text-align: center; }
   @media (max-width: 760px) {
     .s-main { grid-template-columns: 1fr; grid-template-rows: 1fr 220px; }
     .pz-tray { grid-template-columns: repeat(4, 1fr); gap: 5px; }
@@ -425,9 +419,8 @@
       </div>
       <h3>도구</h3>
       <div class="tool-grid" id="c-tools">
-        <button type="button" class="tool-btn" data-tool="fill" aria-pressed="true"><i>🪣</i>채우기</button>
+        <button type="button" class="tool-btn" data-tool="pen" aria-pressed="true"><i>🖌️</i>매직펜</button>
         <button type="button" class="tool-btn" data-tool="crayon"><i>🖍️</i>크레용</button>
-        <button type="button" class="tool-btn" data-tool="pen"><i>🖌️</i>매직펜</button>
         <button type="button" class="tool-btn" data-tool="water"><i>💧</i>수채화</button>
         <button type="button" class="tool-btn" data-tool="rainbow"><i>🌈</i>무지개</button>
         <button type="button" class="tool-btn" data-tool="glitter"><i>✨</i>반짝이</button>
@@ -444,7 +437,7 @@
         <h3>도장 · 내 캐릭터</h3>
         <div class="stamp-grid" id="c-stamps"></div>
       </div>
-      <p class="note" style="margin-top:6px">아래 크레파스를 골라 톡톡 누르거나 슥슥 칠해요! <b>🔒 선 안 넘김</b>을 켜면 그림 선 밖으로 안 나가요.</p>
+      <p class="note" style="margin-top:6px">아래 크레파스를 골라 슥슥 칠해요! <b>🔒 선 안 넘김</b>을 켜면 그림 선 밖으로 안 나가요.</p>
     </div>
 
     <div id="side-glow" hidden>
@@ -583,14 +576,6 @@
   function getAc() {
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; }
   }
-  function sndSplashFill() {
-    const a = getAc(); if (!a) return;
-    const o = a.createOscillator(), g = a.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(320, a.currentTime);
-    o.frequency.exponentialRampToValueAtTime(760, a.currentTime + 0.14);
-    g.gain.setValueAtTime(.18, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + 0.18);
-    o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + 0.19);
-  }
   function sndSparkle() {
     [1568, 2093, 2349].forEach((f, i) => tone(f, i * 0.04, 0.14, 'sine', 0.06));
   }
@@ -649,6 +634,13 @@
   }
   $('frame-close').addEventListener('click', () => { $('frame-modal').hidden = true; });
   $('frame-modal').addEventListener('click', e => { if (e.target === $('frame-modal')) $('frame-modal').hidden = true; });
+  $('frame-dl').addEventListener('click', e => {
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveImage === 'function') {
+      e.preventDefault();
+      const ok = window.AndroidBridge.saveImage($('frame-dl').href, $('frame-dl').download || '소화놀이터-작품.png');
+      toast(ok ? '📷 갤러리(Pictures/소화놀이터)에 저장했어요!' : '저장에 실패했어요');
+    }
+  });
 
   const getMyChars = () => { try { return (loadJSON('rp-profile', {}) || {}).chars || []; } catch (e) { return []; } };
   const relPt = (el, e, lw, lh) => {
@@ -667,10 +659,6 @@
     const vb = svg.viewBox.baseVal;
     return { x: (clientX - r.left) * (vb.width / r.width), y: (clientY - r.top) * (vb.height / r.height) };
   };
-  const hexToRgb = hex => {
-    const h = hex.replace('#', '');
-    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
-  };
   const crayonSVG = hex => {
     const dark = hex.toUpperCase() === '#FFFFFF' ? '#D6C8BD' : 'rgba(0,0,0,.22)';
     return `<svg viewBox="0 0 32 60"><path d="M16 2 L27 20 H5 Z" fill="${hex}" stroke="${dark}" stroke-width="1.5"/>
@@ -680,18 +668,12 @@
       <rect x="6" y="22" width="4" height="34" rx="2" fill="rgba(255,255,255,.28)"/></svg>`;
   };
 
-  /* ══════════ 1. 색칠공부 (800x640 픽셀 Scanline Flood Fill + 마법봉 영역 클리핑) ══════════ */
+  /* ══════════ 1. 색칠공부 (800x640 브러시 + 영역 클리핑) ══════════ */
   const COLORS_16 = [
     '#FF4D6D','#FF6B6B','#FF9E44','#FFD93D',
     '#8CE977','#2ECC71','#4ECDC4','#4CC9F0',
     '#3B82F6','#7C5CFC','#C084FC','#FF85C0',
     '#A16E4B','#FFFFFF','#94A3B8','#3E2723'
-  ];
-  const PATTERNS = [
-    { id: 'pat-dots', label: '●', bg: 'radial-gradient(circle,#fff 3px,#FF70AC 3.5px)' },
-    { id: 'pat-stars', label: '★', bg: 'linear-gradient(135deg,#FFE066,#FF9800)' },
-    { id: 'pat-hearts', label: '♥', bg: 'linear-gradient(135deg,#FF5F7E,#B57EDC)' },
-    { id: 'pat-rainbow', label: '🌈', bg: 'linear-gradient(90deg,#FF6B6B,#FFE66D,#7ED957,#5DADE2,#B57EDC)' },
   ];
   const BASE_STAMPS = ['⭐','💗','🌸','👑','🦋','🌈','✨','🍀','🎀','🎵'];
 
@@ -707,15 +689,14 @@
   const bCtx = baseSnapCv.getContext('2d');
 
   let cState = {
-    page: COLORING_PAGES[0], tool: 'fill', color: '#FF4D6D', pattern: null, size: 28,
+    page: COLORING_PAGES[0], tool: 'pen', color: '#FF4D6D', size: 28,
     clipOn: true, stamp: '⭐', isLine: new Uint8Array(W * H), undo: [],
     drawing: false, last: null, hue: 0, activeMask: null,
   };
 
   function buildColorUI() {
     $('c-crayon-tray').innerHTML =
-      COLORS_16.map((c, i) => `<button type="button" class="crayon-btn" data-col="${c}" aria-pressed="${i === 0}" title="${c}">${crayonSVG(c)}</button>`).join('') +
-      PATTERNS.map(p => `<button type="button" class="pat-btn" data-pat="${p.id}" style="background:${p.bg}" aria-pressed="false" title="${p.id}">${p.label}</button>`).join('');
+      COLORS_16.map((c, i) => `<button type="button" class="crayon-btn" data-col="${c}" aria-pressed="${i === 0}" title="${c}">${crayonSVG(c)}</button>`).join('');
     const stamps = [...BASE_STAMPS, ...getMyChars().slice(0, 15)];
     $('c-stamps').innerHTML = stamps.map((s, i) => `<button type="button" class="stamp-btn" data-st="${s}" aria-pressed="${i === 0}">${s}</button>`).join('');
   }
@@ -808,69 +789,6 @@
     return dil;
   }
 
-  function patternPixel(patId, x, y) {
-    if (patId === 'pat-dots') {
-      const dx = (x % 26) - 13, dy = (y % 26) - 13;
-      return (dx * dx + dy * dy <= 34) ? [255, 255, 255] : [255, 130, 185];
-    }
-    if (patId === 'pat-stars') {
-      const px = (x % 32) - 16, py = (y % 32) - 16;
-      const d = Math.abs(px) + Math.abs(py);
-      return (d < 8 || (Math.abs(px) < 2 && Math.abs(py) < 11) || (Math.abs(py) < 2 && Math.abs(px) < 11)) ? [255, 160, 0] : [255, 244, 179];
-    }
-    if (patId === 'pat-hearts') {
-      const tx = ((x % 28) - 14) / 8, ty = -((y % 28) - 15) / 8;
-      const inside = Math.pow(tx * tx + ty * ty - 1, 3) - tx * tx * ty * ty * ty <= 0;
-      return inside ? [255, 77, 148] : [255, 224, 240];
-    }
-    // pat-rainbow
-    const hue = ((x * 0.45 + y * 0.35) % 360);
-    const k = n => (n + hue / 30) % 12;
-    const f = n => 0.62 - 0.35 * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-    return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
-  }
-
-  function applyFloodFill(x, y) {
-    if (!cState.page) {
-      pushColorUndo();
-      pCtx.fillStyle = cState.color; pCtx.fillRect(0, 0, W, H);
-      sndSplashFill(); return;
-    }
-    const mask = computeRegionMask(x, y);
-    if (!mask) return;
-    pushColorUndo();
-    const img = pCtx.getImageData(0, 0, W, H);
-    const d = img.data;
-    const pat = cState.pattern;
-    const [rr, gg, bb] = hexToRgb(cState.color);
-    for (let i = 0, p = 0; i < W * H; i++, p += 4) {
-      if (!mask[i]) continue;
-      if (pat) {
-        const y0 = Math.floor(i / W), x0 = i - y0 * W;
-        const c = patternPixel(pat, x0, y0);
-        d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255;
-      } else {
-        d[p] = rr; d[p + 1] = gg; d[p + 2] = bb; d[p + 3] = 255;
-      }
-    }
-    pCtx.putImageData(img, 0, 0);
-    sndSplashFill();
-    // 물방울 리플 효과
-    fxRipple(x, y, cState.color);
-  }
-  function fxRipple(x, y, col) {
-    let t = 0;
-    const anim = () => {
-      t += 0.1; fxCtx.clearRect(0, 0, W, H);
-      if (t >= 1) return;
-      fxCtx.strokeStyle = col; fxCtx.lineWidth = 6 * (1 - t); fxCtx.globalAlpha = 1 - t;
-      fxCtx.beginPath(); fxCtx.arc(x, y, 10 + t * 54, 0, Math.PI * 2); fxCtx.stroke();
-      fxCtx.globalAlpha = 1;
-      requestAnimationFrame(anim);
-    };
-    requestAnimationFrame(anim);
-  }
-
   function prepareBrushMask(x, y) {
     if (!cState.clipOn || !cState.page) return false;
     const mask = computeRegionMask(x, y);
@@ -945,7 +863,6 @@
   paintCv.addEventListener('pointerdown', e => {
     if (curMode !== 'color') return;
     const pt = relPt(paintCv, e, W, H);
-    if (cState.tool === 'fill') { applyFloodFill(pt.x, pt.y); return; }
     if (cState.tool === 'stamp') {
       pushColorUndo();
       const useClip = prepareBrushMask(pt.x, pt.y);
@@ -1005,11 +922,14 @@
   });
   $('c-crayon-tray').addEventListener('click', e => {
     const cb = e.target.closest('[data-col]');
-    const pb = e.target.closest('[data-pat]');
-    if (!cb && !pb) return;
+    if (!cb) return;
     document.querySelectorAll('#c-crayon-tray button').forEach(x => x.setAttribute('aria-pressed', 'false'));
-    if (cb) { cState.color = cb.dataset.col; cState.pattern = null; cb.setAttribute('aria-pressed', 'true'); }
-    else { cState.pattern = pb.dataset.pat; cState.tool = 'fill'; pb.setAttribute('aria-pressed', 'true'); document.querySelectorAll('#c-tools button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tool === 'fill' ? 'true' : 'false')); }
+    cState.color = cb.dataset.col;
+    cb.setAttribute('aria-pressed', 'true');
+    if (cState.tool === 'eraser') {
+      cState.tool = 'pen';
+      document.querySelectorAll('#c-tools button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tool === 'pen' ? 'true' : 'false'));
+    }
     sndTap();
   });
   $('c-sizes').addEventListener('click', e => {
@@ -1413,7 +1333,7 @@
     sun:     { fx: ['☀️','✨','🌻'], say: '따뜻한 햇님!', fn: () => sndSparkle() },
     flower:  { fx: ['🌸','🦋','💐'], say: '예쁜 꽃밭!', fn: () => sndPop() },
     chest:   { fx: ['💎','🪙','✨'], say: '보물 상자!', fn: () => [523,659,784,1046].forEach((f,i)=>tone(f,i*.05,.18,'triangle',.12)) },
-    bubble:  { fx: ['🫧','🐠','✨'], say: '보글보글!', fn: () => sndSplashFill() },
+    bubble:  { fx: ['🫧','🐠','✨'], say: '보글보글!', fn: () => { const a = getAc(); if (!a) return; const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(320, a.currentTime); o.frequency.exponentialRampToValueAtTime(760, a.currentTime + 0.14); g.gain.setValueAtTime(.18, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + 0.18); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + 0.19); } },
     moon:    { fx: ['🌙','⭐','✨'], say: '반짝 초승달!', fn: () => tone(880,0,.35,'sine',.1) },
     planet:  { fx: ['💫','🌠','🪐'], say: '토성 발견!', fn: () => [659,880,1174].forEach((f,i)=>tone(f,i*.05,.16,'sine',.1)) },
     gate:    { fx: ['✨','💖','👑'], say: '마법의 성문!', fn: () => [523,659,784,988].forEach((f,i)=>tone(f,i*.06,.2,'triangle',.11)) },

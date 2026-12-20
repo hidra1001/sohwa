@@ -270,7 +270,7 @@
   }
 
   /* ── 서비스 워커 등록 (공통) ── */
-  if ('serviceWorker' in navigator && !window.__rp_sw_init) {
+  if ('serviceWorker' in navigator && !window.__rp_sw_init && !window.AndroidBridge && location.hostname !== 'appassets.androidplatform.net') {
     window.__rp_sw_init = 1;
     addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -13,6 +13,9 @@
     } catch (e) { return 'clip'; }
   };
   function tts(text) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
+      try { window.AndroidBridge.speak(text); return; } catch (e) {}
+    }
     try {
       if (!('speechSynthesis' in window)) return;
       speechSynthesis.cancel();
@@ -36,6 +39,11 @@
       a.play().catch(() => tts(text));
     } catch (e) { tts(text); }
   };
-  window.rpStopSpeak = function () { try { if (cur) { cur.pause(); cur = null; } speechSynthesis.cancel(); } catch (e) {} };
+  window.rpStopSpeak = function () {
+    if (window.AndroidBridge && typeof window.AndroidBridge.stopSpeak === 'function') {
+      try { window.AndroidBridge.stopSpeak(); } catch (e) {}
+    }
+    try { if (cur) { cur.pause(); cur = null; } speechSynthesis.cancel(); } catch (e) {}
+  };
   if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 })();

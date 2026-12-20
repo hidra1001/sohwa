@@ -987,7 +987,7 @@
   /* 홈 화면에 앱으로 설치 */
   let deferredInstall = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
-  if (matchMedia('(display-mode: standalone)').matches) { $('install-btn').hidden = true; $('install-note').textContent = '이미 앱으로 설치되어 있어요.'; }
+  if (matchMedia('(display-mode: standalone)').matches || window.AndroidBridge) { $('install-btn').hidden = true; $('install-note').textContent = '이미 앱으로 설치되어 있어요.'; }
   $('install-btn').addEventListener('click', async () => {
     if (!deferredInstall) return toast('브라우저 메뉴(≡ 또는 ⋮)에서 "홈 화면에 추가"를 눌러 주세요');
     deferredInstall.prompt(); const r = await deferredInstall.userChoice; deferredInstall = null;

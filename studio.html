@@ -146,6 +146,34 @@
   .stamp-btn { border: 2px solid #FFD6E7; background: #fff; border-radius: 10px; font-size: 21px; padding: 3px; cursor: pointer; }
   .stamp-btn[aria-pressed="true"] { background: #FFF3C4; border-color: #FFB300; transform: scale(1.08); }
 
+  /* 10단계 펜 굵기 그리드 */
+  .size-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .sz-btn {
+    height: 36px; border: 2px solid #F5C8DC; background: #FFF5F9; color: var(--plum);
+    border-radius: 12px; padding: 0; cursor: pointer; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 0 #F0D2DF; transition: transform .08s;
+  }
+  .sz-btn i {
+    display: block; border-radius: 50%;
+    background: var(--cur-pen, #4A2540);
+    border: 1.5px solid rgba(74,37,64,.35);
+    pointer-events: none;
+  }
+  .sz-btn span {
+    position: absolute; right: 3px; bottom: 1px;
+    font-family: var(--display); font-size: 9px; line-height: 1; opacity: .65;
+  }
+  .sz-btn[aria-pressed="true"] {
+    background: var(--pink); border-color: var(--pink-deep); color: #fff;
+    box-shadow: 0 2px 0 #B5225F; transform: translateY(-1px);
+  }
+  .sz-btn[aria-pressed="true"] i { background: #fff; border-color: rgba(255,255,255,.7); }
+  body.theme-glow .sz-btn { background: #1E1B4B; border-color: #6366F1; color: #E0E7FF; box-shadow: 0 2px 0 #111033; }
+  body.theme-glow .sz-btn i { background: #A5B4FC; border-color: rgba(255,255,255,.45); }
+  body.theme-glow .sz-btn[aria-pressed="true"] { background: linear-gradient(180deg, #FF70AC, #A855F7); border-color: #F5D0FE; color: #fff; }
+  body.theme-glow .sz-btn[aria-pressed="true"] i { background: #fff; }
+
   /* 도안 선택 모달 & 완성 액자 모달 */
   .modal-bg { position: fixed; inset: 0; background: rgba(65,30,55,.65); backdrop-filter: blur(4px); display: grid; place-items: center; z-index: 70; }
   .modal-box { background: #FFFDFB; border: 5px solid #F5D5B8; border-radius: 28px; padding: 16px; width: min(820px, 94vw); max-height: 88vh; overflow-y: auto; box-shadow: 0 12px 0 #D9B393; }
@@ -285,6 +313,14 @@
   .list-scroll { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; overflow-y: auto; }
   .list-btn { border: 2px solid #F5D5B8; background: #FFF8F2; border-radius: 14px; padding: 7px 6px; font-family: var(--display); font-size: 13px; color: var(--plum); cursor: pointer; text-align: center; box-shadow: 0 2px 0 #EBD0B9; }
   .list-btn[aria-pressed="true"] { background: #FFF0B3; border-color: #FFB300; box-shadow: 0 2px 0 #E69D00; }
+  #side-dots { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .d-diff-row { display: flex; gap: 4px; margin: 5px 0 4px; flex: none; }
+  .d-diff-row .chip-btn { min-width: 0; padding: 4px 2px; font-size: 11px; }
+  .d-cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 5px; flex: none; }
+  .d-cat-grid .chip-btn { min-width: 0; padding: 4px 2px; font-size: 10.5px; }
+  #side-dots #d-list { flex: 1; min-height: 110px; align-content: start; gap: 4px; }
+  #side-dots .list-btn { padding: 6px 4px; font-size: 11.5px; display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.2; }
+  #side-dots .list-btn small { font-family: var(--body); font-size: 10px; color: var(--plum-soft); }
 
   /* ── 모양 퍼즐 (원목 나무 퍼즐판 · 4레이어 원목 홈 · 균일 트레이) ── */
   .pz-board-wrap {
@@ -334,6 +370,7 @@
 <script src="chars.js"></script>
 <script src="common.js"></script>
 <script src="coloring-art.js"></script>
+<script src="dots-data.js"></script>
 </head>
 <body>
 <canvas id="confetti"></canvas>
@@ -427,12 +464,8 @@
         <button type="button" class="tool-btn" data-tool="stamp"><i>🌟</i>도장</button>
         <button type="button" class="tool-btn" data-tool="eraser"><i>🧽</i>지우개</button>
       </div>
-      <h3>붓 굵기</h3>
-      <div class="row-btns" id="c-sizes">
-        <button type="button" class="chip-btn" data-sz="14">가늘게</button>
-        <button type="button" class="chip-btn" data-sz="28" aria-pressed="true">보통</button>
-        <button type="button" class="chip-btn" data-sz="48">굵게</button>
-      </div>
+      <h3>펜 굵기 <small id="c-sz-label" style="font-family:var(--body);color:var(--plum-soft)">5단계</small></h3>
+      <div class="size-grid" id="c-sizes"></div>
       <div id="c-stamp-box" hidden>
         <h3>도장 · 내 캐릭터</h3>
         <div class="stamp-grid" id="c-stamps"></div>
@@ -463,12 +496,8 @@
         <button type="button" class="tool-btn" data-gb="heart"><i>💖</i>하트빛</button>
         <button type="button" class="tool-btn" data-gb="bubble"><i>🫧</i>비눗방울</button>
       </div>
-      <h3>굵기</h3>
-      <div class="row-btns" id="g-sizes">
-        <button type="button" class="chip-btn" data-gsz="6">가늘게</button>
-        <button type="button" class="chip-btn" data-gsz="12" aria-pressed="true">보통</button>
-        <button type="button" class="chip-btn" data-gsz="22">굵게</button>
-      </div>
+      <h3>펜 굵기 <small id="g-sz-label" style="font-family:var(--body);color:#A5B4FC">5단계</small></h3>
+      <div class="size-grid" id="g-sizes"></div>
       <h3>밤하늘 배경</h3>
       <div class="g-trace-grid" id="g-bgs">
         <button type="button" class="chip-btn" data-gbg="space" aria-pressed="true">🌌 우주</button>
@@ -510,12 +539,20 @@
     </div>
 
     <div id="side-dots" hidden>
-      <div class="row-btns">
+      <div class="row-btns" style="flex:none">
         <button type="button" class="chip-btn" id="d-guide-toggle" aria-pressed="true">💡 길 안내</button>
+        <button type="button" class="chip-btn" id="d-random">🎲 랜덤</button>
       </div>
-      <h3>그림 고르기</h3>
+      <div class="d-diff-row" id="d-diffs">
+        <button type="button" class="chip-btn" data-diff="all" aria-pressed="true">전체</button>
+        <button type="button" class="chip-btn" data-diff="easy">⭐쉬움</button>
+        <button type="button" class="chip-btn" data-diff="mid">⭐⭐보통</button>
+        <button type="button" class="chip-btn" data-diff="hard">⭐⭐⭐도전</button>
+      </div>
+      <div class="d-cat-grid" id="d-cats"></div>
+      <h3 style="flex:none">그림 고르기 <small id="d-prog" style="font-family:var(--body);color:var(--plum-soft)"></small></h3>
       <div class="list-scroll" id="d-list"></div>
-      <div class="row-btns" id="d-done-acts" hidden style="margin-top:8px;flex-direction:column">
+      <div class="row-btns" id="d-done-acts" hidden style="margin-top:8px;flex-direction:column;flex:none">
         <button type="button" class="btn" id="d-save" style="font-size:15px;padding:10px;width:100%;background:linear-gradient(180deg,#5DADE2,#3B82F6);box-shadow:0 4px 0 #2563EB">💾 미술관에 저장</button>
         <button type="button" class="btn" id="d-to-color" style="font-size:15px;padding:10px;width:100%">🎨 이 그림 색칠하기</button>
         <button type="button" class="btn" id="d-next" style="font-size:15px;padding:10px;width:100%;background:var(--r4);box-shadow:0 4px 0 #5FB25A">다음 그림 ▶</button>
@@ -688,8 +725,9 @@
   const baseSnapCv = document.createElement('canvas'); baseSnapCv.width = W; baseSnapCv.height = H;
   const bCtx = baseSnapCv.getContext('2d');
 
+  const COLOR_SIZES = [4, 8, 12, 18, 24, 32, 40, 50, 62, 76];
   let cState = {
-    page: COLORING_PAGES[0], tool: 'pen', color: '#FF4D6D', size: 28,
+    page: COLORING_PAGES[0], tool: 'pen', color: '#FF4D6D', size: COLOR_SIZES[4],
     clipOn: true, stamp: '⭐', isLine: new Uint8Array(W * H), undo: [],
     drawing: false, last: null, hue: 0, activeMask: null,
   };
@@ -697,6 +735,11 @@
   function buildColorUI() {
     $('c-crayon-tray').innerHTML =
       COLORS_16.map((c, i) => `<button type="button" class="crayon-btn" data-col="${c}" aria-pressed="${i === 0}" title="${c}">${crayonSVG(c)}</button>`).join('');
+    $('c-sizes').innerHTML = COLOR_SIZES.map((sz, i) =>
+      `<button type="button" class="sz-btn" data-sz="${sz}" data-step="${i + 1}" aria-pressed="${i === 4}" title="${i + 1}단계 (${sz}px)"><i style="width:${4 + i * 2}px;height:${4 + i * 2}px"></i><span>${i + 1}</span></button>`
+    ).join('');
+    $('c-sizes').style.setProperty('--cur-pen', cState.color);
+    $('c-sz-label').textContent = '5단계';
     const stamps = [...BASE_STAMPS, ...getMyChars().slice(0, 15)];
     $('c-stamps').innerHTML = stamps.map((s, i) => `<button type="button" class="stamp-btn" data-st="${s}" aria-pressed="${i === 0}">${s}</button>`).join('');
   }
@@ -926,6 +969,7 @@
     document.querySelectorAll('#c-crayon-tray button').forEach(x => x.setAttribute('aria-pressed', 'false'));
     cState.color = cb.dataset.col;
     cb.setAttribute('aria-pressed', 'true');
+    $('c-sizes').style.setProperty('--cur-pen', cState.color);
     if (cState.tool === 'eraser') {
       cState.tool = 'pen';
       document.querySelectorAll('#c-tools button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tool === 'pen' ? 'true' : 'false'));
@@ -935,7 +979,9 @@
   $('c-sizes').addEventListener('click', e => {
     const b = e.target.closest('[data-sz]'); if (!b) return;
     cState.size = +b.dataset.sz;
+    $('c-sz-label').textContent = b.dataset.step + '단계';
     document.querySelectorAll('#c-sizes button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    sndTap();
   });
   $('c-stamps').addEventListener('click', e => {
     const b = e.target.closest('[data-st]'); if (!b) return;
@@ -978,9 +1024,10 @@
     let x = (seed >>> 0) || 1;
     return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; };
   };
+  const GLOW_SIZES = [3, 5, 7, 10, 13, 17, 21, 26, 32, 40];
   let gState = {
     sym: 8, mirror: true, guideOn: true, bg: 'space', trace: 'none',
-    color: 'rainbow', brush: 'neon', size: 12,
+    color: 'rainbow', brush: 'neon', size: GLOW_SIZES[4],
     drawing: false, last: null, prevMid: null, hue: 0,
     strokes: [], curStroke: null, replaying: false, replayRaf: null, noteAt: 0, seedSeq: 1,
   };
@@ -1087,6 +1134,10 @@
       `<button type="button" class="glow-orb" data-gcol="${c}" aria-pressed="false" title="${c}" style="background:${c};--orb:${c}"></button>`
     ).join('');
     $('g-crayon-tray').innerHTML = rainbowBtn + orbs;
+    $('g-sizes').innerHTML = GLOW_SIZES.map((sz, i) =>
+      `<button type="button" class="sz-btn" data-gsz="${sz}" data-step="${i + 1}" aria-pressed="${i === 4}" title="${i + 1}단계 (${sz}px)"><i style="width:${4 + i * 2}px;height:${4 + i * 2}px"></i><span>${i + 1}</span></button>`
+    ).join('');
+    $('g-sz-label').textContent = '5단계';
     initGlowBg();
     drawGlowGuide();
   }
@@ -1311,6 +1362,7 @@
   $('g-sizes').addEventListener('click', e => {
     const b = e.target.closest('[data-gsz]'); if (!b) return;
     gState.size = +b.dataset.gsz;
+    $('g-sz-label').textContent = b.dataset.step + '단계';
     document.querySelectorAll('#g-sizes button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     sndTap();
   });
@@ -1838,22 +1890,45 @@
     dRaf = dSparks.length ? requestAnimationFrame(loopDotSparks) : null;
   }
 
-  let dState = { idx: 0, step: 0, done: false, closing: false, dragging: false, guideOn: true, ptr: null, shakeIdx: -1 };
+  const DIFF_LABEL = { easy: '쉬움', mid: '보통', hard: '도전' };
+  let dState = { idx: 0, cat: 'all', diff: 'all', step: 0, done: false, closing: false, dragging: false, guideOn: true, ptr: null, shakeIdx: -1 };
   let dRevealTimer = null;
+  function getDotMetrics(n) {
+    if (n <= 15) return { rNext: 24, rDone: 16, rTodo: 19, fNext: 21, fTodo: 18, hitR: 38, swBg: 15, swFg: 10, ringR: 33, nodeStroke: 4 };
+    if (n <= 24) return { rNext: 20, rDone: 12.5, rTodo: 15, fNext: 17, fTodo: 13.5, hitR: 31, swBg: 12, swFg: 7.5, ringR: 28, nodeStroke: 3.5 };
+    return { rNext: 17, rDone: 9.5, rTodo: 12.5, fNext: 14, fTodo: 11, hitR: 26, swBg: 10, swFg: 6.5, ringR: 24, nodeStroke: 3 };
+  }
+  function getFilteredDotIndices() {
+    const out = [];
+    for (let i = 0; i < DOT_TEMPLATES.length; i++) {
+      const t = DOT_TEMPLATES[i];
+      if ((dState.cat === 'all' || t.cat === dState.cat) && (dState.diff === 'all' || t.diff === dState.diff)) {
+        out.push(i);
+      }
+    }
+    return out;
+  }
   function renderDotsList() {
-    $('d-list').innerHTML = DOT_TEMPLATES.map((t, i) =>
-      `<button type="button" class="list-btn" data-di="${i}" aria-pressed="${i === dState.idx}">${t.ico} ${t.name}${dDoneMap[t.id] ? ' ⭐' : ''}</button>`
-    ).join('');
+    const doneCount = DOT_TEMPLATES.filter(t => dDoneMap[t.id]).length;
+    $('d-prog').textContent = `(${doneCount}/${DOT_TEMPLATES.length} ⭐)`;
+    const indices = getFilteredDotIndices();
+    $('d-list').innerHTML = indices.map(i => {
+      const t = DOT_TEMPLATES[i];
+      return `<button type="button" class="list-btn" data-di="${i}" aria-pressed="${i === dState.idx}">${t.ico} ${t.name}<small>${t.pts.length}점${dDoneMap[t.id] ? ' ⭐' : ''}</small></button>`;
+    }).join('');
   }
   function buildDotsUI() {
+    $('d-cats').innerHTML = DOT_CATS.map(c =>
+      `<button type="button" class="chip-btn" data-dcat="${c.id}" aria-pressed="${c.id === dState.cat}">${c.label}</button>`
+    ).join('');
     renderDotsList();
     loadDot(0);
   }
   function loadDot(i) {
     if (dRevealTimer) { clearTimeout(dRevealTimer); dRevealTimer = null; }
     const idx = ((i % DOT_TEMPLATES.length) + DOT_TEMPLATES.length) % DOT_TEMPLATES.length;
-    dState = { idx, step: 0, done: false, closing: false, dragging: false, guideOn: dState.guideOn, ptr: null, shakeIdx: -1 };
-    document.querySelectorAll('#d-list button').forEach((b, k) => b.setAttribute('aria-pressed', k === idx ? 'true' : 'false'));
+    dState = { idx, cat: dState.cat, diff: dState.diff, step: 0, done: false, closing: false, dragging: false, guideOn: dState.guideOn, ptr: null, shakeIdx: -1 };
+    document.querySelectorAll('#d-list button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.di === idx ? 'true' : 'false'));
     $('d-done-acts').hidden = true;
     renderDots();
   }
@@ -1873,7 +1948,8 @@
     }
   }
   function renderDots() {
-    const t = DOT_TEMPLATES[dState.idx], pts = t.pts;
+    const t = DOT_TEMPLATES[dState.idx], pts = t.pts, n = pts.length;
+    const dm = getDotMetrics(n);
     if (dState.done) {
       $('dots-svg').innerHTML = `<g class="dot-reveal">${t.revealSvg}</g><text x="300" y="458" text-anchor="middle" font-family="Jua, sans-serif" font-size="30" fill="#E8408A">${t.ico} ${t.name} 완성! 🎉</text>`;
       return;
@@ -1883,37 +1959,44 @@
     if (dState.guideOn) {
       const allD = pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ') + (t.closed ? ' Z' : '');
       guide += `<path d="${allD}" fill="none" stroke="#EFE1D1" stroke-width="5" stroke-dasharray="6 10" stroke-linecap="round" stroke-linejoin="round"/>`;
-      if (dState.step > 0 && dState.step < pts.length) {
+      if (dState.step > 0 && dState.step < n) {
         const a = pts[dState.step - 1], b = pts[dState.step];
-        guide += `<line class="dot-guide" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#FF99C8" stroke-width="6" stroke-dasharray="12 12" stroke-linecap="round"/>`;
+        guide += `<line class="dot-guide" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#FF99C8" stroke-width="${Math.max(4, dm.swFg - 1)}" stroke-dasharray="12 12" stroke-linecap="round"/>`;
       } else if (dState.closing && t.closed) {
-        const a = pts[pts.length - 1], b = pts[0];
-        guide += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#FF5FA2" stroke-width="10" stroke-linecap="round"/>`;
+        const a = pts[n - 1], b = pts[0];
+        guide += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#FF5FA2" stroke-width="${dm.swFg}" stroke-linecap="round"/>`;
       }
     }
     // 연결 완료된 무지개 선 (흰 외곽선 + 밝은 색)
     let lines = '';
-    const segCount = dState.closing ? pts.length : Math.max(0, dState.step - 1);
+    const segCount = dState.closing ? n : Math.max(0, dState.step - 1);
     for (let i = 0; i < segCount; i++) {
-      const a = pts[i], b = pts[(i + 1) % pts.length];
-      if (!t.closed && i === pts.length - 1) continue;
-      const col = `hsl(${(i * 34) % 360},88%,58%)`;
-      lines += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round"/>` +
-               `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="10" stroke-linecap="round"/>`;
+      const a = pts[i], b = pts[(i + 1) % n];
+      if (!t.closed && i === n - 1) continue;
+      const col = `hsl(${(i * Math.max(12, Math.round(360 / Math.min(n, 24)))) % 360},88%,58%)`;
+      lines += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#FFFFFF" stroke-width="${dm.swBg}" stroke-linecap="round"/>` +
+               `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="${dm.swFg}" stroke-linecap="round"/>`;
     }
-    // 숫자 노드
+    // 숫자 노드 (점 개수별 적응형 크기)
     const nodes = pts.map((p, i) => {
       const done = i < dState.step, next = !dState.closing && i === dState.step;
       const shake = i === dState.shakeIdx;
-      const r = next ? 24 : done ? 18 : 19;
+      const r = next ? dm.rNext : done ? dm.rDone : dm.rTodo;
+      const fs = next ? dm.fNext : dm.fTodo;
+      const ty = p[1] + Math.round(fs * 0.35);
+      const inner = done
+        ? (n >= 20 ? `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#fff" style="pointer-events:none"/>`
+                   : `<text x="${p[0]}" y="${ty}" text-anchor="middle" font-family="Jua, sans-serif" font-size="${fs}" fill="#fff" style="pointer-events:none">✓</text>`)
+        : `<text x="${p[0]}" y="${ty}" text-anchor="middle" font-family="Jua, sans-serif" font-size="${fs}" fill="${next ? '#fff' : '#4A2540'}" style="pointer-events:none">${i + 1}</text>`;
       return `<g class="dot-node${next ? ' next' : ''}${shake ? ' shake' : ''}" data-doti="${i}">
-        ${next ? `<circle class="dot-ring" cx="${p[0]}" cy="${p[1]}" r="33" fill="none" stroke="#FF5FA2" stroke-width="6"/>` : ''}
-        <circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${done ? '#7ED957' : next ? '#FF5FA2' : '#FFFDF8'}" stroke="${done ? '#3FA85D' : '#4A2540'}" stroke-width="4"/>
-        <text x="${p[0]}" y="${p[1] + 7}" text-anchor="middle" font-family="Jua, sans-serif" font-size="${next ? 22 : 19}" fill="${done || next ? '#fff' : '#4A2540'}" style="pointer-events:none">${done ? '✓' : i + 1}</text>
+        ${next ? `<circle class="dot-ring" cx="${p[0]}" cy="${p[1]}" r="${dm.ringR}" fill="none" stroke="#FF5FA2" stroke-width="5"/>` : ''}
+        <circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${done ? '#7ED957' : next ? '#FF5FA2' : '#FFFDF8'}" stroke="${done ? '#3FA85D' : '#4A2540'}" stroke-width="${dm.nodeStroke}"/>
+        ${inner}
       </g>`;
     }).join('');
-    const title = `${t.ico} ${t.name} · (${dState.step}/${pts.length})`;
-    $('dots-svg').innerHTML = `<text x="300" y="34" text-anchor="middle" font-family="Jua, sans-serif" font-size="21" fill="#9A6A8C">${title}</text>${guide}${lines}<line id="dots-live-line" visibility="hidden" stroke="#FFB300" stroke-width="8" stroke-dasharray="10 8" stroke-linecap="round" opacity=".9"/>${nodes}`;
+    const dLbl = DIFF_LABEL[t.diff] || '보통';
+    const title = `${t.ico} ${t.name} (${dLbl}) · ${dState.step}/${n}`;
+    $('dots-svg').innerHTML = `<text x="300" y="34" text-anchor="middle" font-family="Jua, sans-serif" font-size="21" fill="#9A6A8C">${title}</text>${guide}${lines}<line id="dots-live-line" visibility="hidden" stroke="#FFB300" stroke-width="${Math.max(5, dm.swFg - 1)}" stroke-dasharray="10 8" stroke-linecap="round" opacity=".9"/>${nodes}`;
     updateLiveLine();
   }
   function finishDotPuzzle() {
@@ -1935,7 +2018,8 @@
     updateLiveLine();
     if (dState.done || dState.closing) return;
     const t = DOT_TEMPLATES[dState.idx], target = t.pts[dState.step];
-    if (target && Math.hypot(pt.x - target[0], pt.y - target[1]) < 38) {
+    const hitR = getDotMetrics(t.pts.length).hitR;
+    if (target && Math.hypot(pt.x - target[0], pt.y - target[1]) < hitR) {
       dState.shakeIdx = -1;
       sndNote(SCALE[dState.step % SCALE.length], .28);
       spawnDotSpark(target[0], target[1], 14);
@@ -1984,8 +2068,39 @@
     $('d-guide-toggle').textContent = dState.guideOn ? '💡 길 안내' : '🌑 힌트 끄기';
     renderDots(); sndTap();
   });
+  $('d-diffs').addEventListener('click', e => {
+    const b = e.target.closest('[data-diff]'); if (!b) return;
+    dState.diff = b.dataset.diff;
+    document.querySelectorAll('#d-diffs button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    renderDotsList();
+    const list = getFilteredDotIndices();
+    if (list.length && !list.includes(dState.idx)) loadDot(list[0]);
+    sndTap();
+  });
+  $('d-cats').addEventListener('click', e => {
+    const b = e.target.closest('[data-dcat]'); if (!b) return;
+    dState.cat = b.dataset.dcat;
+    document.querySelectorAll('#d-cats button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    renderDotsList();
+    const list = getFilteredDotIndices();
+    if (list.length && !list.includes(dState.idx)) loadDot(list[0]);
+    sndTap();
+  });
+  $('d-random').addEventListener('click', () => {
+    const list = getFilteredDotIndices();
+    const pool = list.length ? list : DOT_TEMPLATES.map((_, i) => i);
+    const todo = pool.filter(i => !dDoneMap[DOT_TEMPLATES[i].id]);
+    const pickPool = todo.length ? todo : pool.filter(i => i !== dState.idx);
+    loadDot(pick(pickPool.length ? pickPool : pool));
+    sndPop();
+  });
   $('d-list').addEventListener('click', e => { const b = e.target.closest('[data-di]'); if (b) { loadDot(+b.dataset.di); sndTap(); } });
-  $('d-next').addEventListener('click', () => loadDot(dState.idx + 1));
+  $('d-next').addEventListener('click', () => {
+    const list = getFilteredDotIndices();
+    if (!list.length) return loadDot(dState.idx + 1);
+    const pos = list.indexOf(dState.idx);
+    loadDot(list[(pos + 1) % list.length]);
+  });
   $('d-to-color').addEventListener('click', () => {
     const page = COLORING_PAGES.find(p => p.id === DOT_TEMPLATES[dState.idx].colorId);
     if (page) { switchMode('color'); loadColorPage(page); toast(`${page.name} 도안을 열었어요!`); }

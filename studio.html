@@ -436,8 +436,145 @@
   @keyframes pzWave { from { opacity: .95; transform: scale(.65); } to { opacity: 0; transform: scale(1.55); } }
 
   .toast { position: fixed; left: 50%; bottom: max(42px, calc(34px + env(safe-area-inset-bottom, 0px))); transform: translateX(-50%); background: var(--plum); color: #fff; padding: 10px 20px; border-radius: 30px; font-family: var(--display); font-size: 16px; z-index: 100; box-shadow: 0 8px 20px rgba(0,0,0,.22); max-width: 90vw; text-align: center; }
+
+  /* ── 색칠공부 풀스크린 아틀리에 + 플로팅 서랍 (body.mode-color 한정) ── */
+  body.mode-color { background: #FFFFFF; }
+  body.mode-color .s-top,
+  body.mode-color .s-side,
+  body.mode-color .rings { display: none !important; }
+  body.mode-color .s-main { display: block; padding: 0; height: 100dvh; }
+  body.mode-color .s-stage-wrap {
+    width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none;
+    background: #FFFFFF; padding: 8px 86px max(12px, env(safe-area-inset-bottom, 0px)) 86px;
+  }
+  body.mode-color .color-board { box-shadow: none; border-radius: 0; }
+  body:not(.mode-color) .cf-only { display: none !important; }
+
+  .cf-tl { position: fixed; left: 12px; top: 12px; z-index: 30; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .cf-tl-row { display: flex; align-items: center; gap: 8px; }
+  .cf-back {
+    width: 54px; height: 54px; border-radius: 50%; border: 4px solid #fff; cursor: pointer;
+    background: linear-gradient(180deg, #FFE66D, #FFB703); padding: 0;
+    display: grid; place-items: center; box-shadow: 0 0 0 2.5px #E5A000, 0 5px 14px rgba(180,120,0,.25);
+    transition: transform .1s;
+  }
+  .cf-back:active { transform: scale(.92); }
+  .cf-art {
+    width: 46px; height: 46px; border-radius: 50%; border: 3.5px solid #fff; cursor: pointer;
+    background: linear-gradient(180deg, #FFF7EC, #FFE4C7); padding: 0; font-size: 22px;
+    display: grid; place-items: center; box-shadow: 0 0 0 2px #F2BA88, 0 4px 10px rgba(140,80,30,.18);
+    transition: transform .1s;
+  }
+  .cf-art:active { transform: scale(.92); }
+  .cf-save-pill {
+    font-family: var(--display); font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    white-space: nowrap; border: 2px solid transparent; box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    pointer-events: none;
+  }
+  .cf-save-pill[data-state="saved"] { background: #EAF9EE; color: #2E7D32; border-color: #BFE9C8; }
+  .cf-save-pill[data-state="saving"] { background: #FFF8E1; color: #A66A00; border-color: #FFE082; }
+  .cf-save-pill[data-state="fresh"] { background: #F7F3F5; color: var(--plum-soft); border-color: #E8DCE2; }
+
+  .cf-bl {
+    position: fixed; left: 12px; bottom: max(14px, calc(10px + env(safe-area-inset-bottom, 0px)));
+    z-index: 30; display: flex; flex-direction: column; gap: 8px;
+  }
+  .cf-sq {
+    width: 56px; height: 48px; border-radius: 16px; border: 3.5px solid #fff; cursor: pointer;
+    display: grid; place-items: center; padding: 0; font-size: 22px; font-family: var(--display);
+    box-shadow: 0 4px 12px rgba(60,30,50,.18); transition: transform .1s, opacity .15s;
+  }
+  .cf-sq:active:not(:disabled) { transform: scale(.92); }
+  .cf-undo { background: linear-gradient(180deg, #F5F2F0, #DEDAD6); color: #6B5B5E; box-shadow: 0 0 0 2px #C8C0BA, 0 4px 10px rgba(60,40,30,.15); }
+  .cf-undo:disabled { opacity: .52; cursor: default; filter: grayscale(.4); }
+  .cf-trash { background: linear-gradient(180deg, #C4B5FD, #9F7AEA); color: #fff; box-shadow: 0 0 0 2px #7E57C2, 0 4px 12px rgba(100,60,180,.26); }
+  .cf-photo { background: linear-gradient(180deg, #86EFAC, #4ADE80); color: #fff; box-shadow: 0 0 0 2px #2E9E56, 0 4px 12px rgba(30,130,60,.22); font-size: 21px; }
+  .cf-more { background: linear-gradient(180deg, #FFF5F9, #FFE0EE); color: var(--plum); box-shadow: 0 0 0 2px #F2B5CF, 0 4px 10px rgba(160,60,100,.14); font-size: 22px; }
+
+  .cf-tr { position: fixed; right: 12px; top: 12px; z-index: 35; display: flex; flex-direction: column; gap: 10px; }
+  .cf-tab {
+    width: 64px; height: 64px; border-radius: 18px; border: 4px solid #fff; background: #FFFDF8;
+    padding: 4px; cursor: pointer; display: grid; place-items: center;
+    box-shadow: 0 0 0 3px #D8B4FE, 0 5px 14px rgba(80,40,90,.18);
+    transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s;
+  }
+  .cf-tab:active { transform: scale(.93); }
+  #cf-color-tab { box-shadow: 0 0 0 3px #F6C973, 0 5px 14px rgba(140,90,20,.18); padding: 6px; }
+  #cf-color-swatch {
+    width: 100%; height: 100%; border-radius: 12px; display: block;
+    border: 2px solid rgba(255,255,255,.9);
+    box-shadow: inset 0 2px 6px rgba(255,255,255,.45), inset 0 -2px 5px rgba(0,0,0,.14);
+    background-size: cover; background-position: center;
+  }
+  .cf-tab[aria-expanded="true"] { transform: scale(1.06); }
+  #cf-tool-tab[aria-expanded="true"] { box-shadow: 0 0 0 4px #A855F7, 0 7px 18px rgba(110,40,170,.28); }
+  #cf-color-tab[aria-expanded="true"] { box-shadow: 0 0 0 4px #F59E0B, 0 7px 18px rgba(180,100,0,.28); }
+
+  .cf-drawer {
+    position: fixed; right: 86px; top: 10px;
+    bottom: max(12px, calc(8px + env(safe-area-inset-bottom, 0px)));
+    z-index: 34; background: #FFFDF5; border: 4px solid #F7D89B; border-radius: 26px;
+    box-shadow: 0 12px 32px rgba(90,50,30,.20);
+    display: flex; flex-direction: column; padding: 10px; overflow: hidden;
+  }
+  #cf-tool-drawer { width: 244px; }
+  #cf-color-drawer { width: 196px; bottom: auto; max-height: calc(100dvh - 24px); }
+  .cf-tool-list {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+    overflow-y: auto; flex: 1; min-height: 0; padding: 2px;
+  }
+  .cf-tool-item {
+    height: 54px; border-radius: 15px; border: 2.5px solid #F3E2C6; background: #FFFFFF;
+    padding: 4px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1px; cursor: pointer; transition: transform .08s, background .12s, border-color .12s;
+  }
+  .cf-tool-item:active { transform: scale(.96); }
+  .cf-tool-item[aria-pressed="true"] {
+    background: #FFE7B8; border-color: #F59E0B; box-shadow: inset 0 0 0 2px #FFF8E1;
+  }
+  .cf-tool-item[data-tool="eraser"] { grid-column: 1 / -1; height: 46px; flex-direction: row; gap: 8px; }
+  .cf-tool-item svg { width: 78px; height: 32px; display: block; overflow: visible; }
+  .cf-tool-item span { font-family: var(--display); font-size: 10.5px; color: var(--plum); line-height: 1; }
+  .cf-drawer-foot {
+    border-top: 2px dashed #F3DEC0; padding-top: 8px; margin-top: 6px;
+    flex: none; display: flex; flex-direction: column; gap: 6px;
+  }
+  .cf-col-rb {
+    width: 100%; height: 46px; flex: none; border-radius: 14px; border: 3px solid #fff; cursor: pointer;
+    margin-bottom: 8px; position: relative;
+    background: linear-gradient(90deg, #FF4D6D 0%, #FF9E44 20%, #FFD93D 40%, #2ECC71 60%, #4CC9F0 80%, #A855F7 100%);
+    box-shadow: 0 0 0 2px #F5C39F, 0 3px 8px rgba(0,0,0,.14);
+    font-family: var(--display); font-size: 14px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.35);
+  }
+  .cf-col-rb[aria-pressed="true"] { outline: 3.5px solid #FF4D94; outline-offset: 2px; transform: scale(1.02); }
+  .cf-col-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; overflow-y: auto; padding: 3px; }
+  .cf-col-sw {
+    aspect-ratio: 1; border-radius: 14px; border: 3px solid #fff; padding: 0; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,.16), inset 0 3px 6px rgba(255,255,255,.35);
+    position: relative; transition: transform .1s;
+  }
+  .cf-col-sw:active { transform: scale(.92); }
+  .cf-col-sw[aria-pressed="true"] { outline: 3.5px solid #FF4D94; outline-offset: 1px; transform: scale(1.06); }
+
+  /* 도안 선택 모달 피치 파스텔 그림책 폴리싱 */
+  #art-modal .modal-box {
+    background: linear-gradient(180deg, #FFE4CC 0%, #FFF4EA 100%);
+    border-color: #F6C59F; box-shadow: 0 12px 0 #DFAC85;
+  }
+  #art-modal .art-card {
+    background: #FFFFFF; border: 3px solid #F6D8BF; border-radius: 20px;
+    box-shadow: 0 4px 0 #EED1B7;
+  }
+
   @media (max-width: 760px) {
     .s-main { grid-template-columns: 1fr; grid-template-rows: 1fr 220px; }
+    body.mode-color .s-stage-wrap { padding: 72px 8px max(74px, env(safe-area-inset-bottom, 0px)) 8px; }
+    .cf-bl { flex-direction: row; bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+    .cf-sq { width: 48px; height: 44px; }
+    .cf-tab { width: 54px; height: 54px; border-radius: 16px; }
+    .cf-drawer { right: 74px; top: 8px; }
+    #cf-tool-drawer { width: min(230px, calc(100vw - 88px)); }
+    #cf-color-drawer { width: min(186px, calc(100vw - 88px)); }
     .pz-tray { grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .pz-piece-btn { height: 50px; padding: 3px; }
   }
@@ -470,7 +607,7 @@
   <section class="s-stage-wrap">
     <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
-    <!-- 1. 색칠공부 (800x640 픽셀 엔진) -->
+    <!-- 1. 색칠공부 (풀스크린 흰 도화지 + 접히는 일러스트 서랍) -->
     <div class="s-panel" id="panel-color">
       <div class="color-frame">
         <div class="color-board" id="color-board">
@@ -479,7 +616,83 @@
           <canvas id="c-fx-cv" width="800" height="640"></canvas>
         </div>
       </div>
-      <div class="crayon-tray" id="c-crayon-tray"></div>
+
+      <!-- 좌측 상단: 뒤로가기 · 도안 책 · 저장 상태 -->
+      <div class="cf-tl cf-only">
+        <div class="cf-tl-row">
+          <button type="button" class="cf-back" id="cf-back" aria-label="그림·꾸미기로 돌아가기" title="그림·꾸미기">
+            <svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
+              <path d="M21 8 L9 18 L21 28 V21.5 H28 V14.5 H21 Z" fill="#FFFFFF" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" class="cf-art" id="cf-art" aria-label="도안 고르기" title="도안 고르기">🖼️</button>
+        </div>
+        <span class="cf-save-pill" id="cf-save-pill" data-state="fresh">✨ 새 작품</span>
+      </div>
+
+      <!-- 좌측 하단: 되돌리기 · 처음부터 · 사진 · 더보기 -->
+      <div class="cf-bl cf-only">
+        <button type="button" class="cf-sq cf-undo" id="cf-undo" aria-label="되돌리기" title="되돌리기" disabled>
+          <svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
+            <path d="M16 10 L7 18 L16 26 V21 C23 21 26 23 28 28 C28 19 24 14 16 14 Z" fill="currentColor"/>
+          </svg>
+        </button>
+        <button type="button" class="cf-sq cf-trash" id="cf-clear" aria-label="처음부터" title="처음부터">
+          <svg viewBox="0 0 36 36" width="26" height="26" aria-hidden="true">
+            <path d="M12 10 V8 C12 6.8 13 6 14.2 6 H21.8 C23 6 24 6.8 24 8 V10 H28.5 C29.6 10 30.5 10.9 30.5 12 C30.5 13.1 29.6 14 28.5 14 H7.5 C6.4 14 5.5 13.1 5.5 12 C5.5 10.9 6.4 10 7.5 10 Z M9.5 16 H26.5 L25 29 C24.8 30.2 23.8 31 22.5 31 H13.5 C12.2 31 11.2 30.2 11 29 Z M15 19.5 V26.5 M18 19.5 V26.5 M21 19.5 V26.5" fill="#fff" stroke="#7E57C2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="15" y1="20" x2="15" y2="26.5" stroke="#9F7AEA" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="18" y1="20" x2="18" y2="26.5" stroke="#9F7AEA" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="21" y1="20" x2="21" y2="26.5" stroke="#9F7AEA" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" class="cf-sq cf-photo" id="cf-save" aria-label="사진 저장" title="사진 저장">📸</button>
+        <button type="button" class="cf-sq cf-more" id="cf-more" aria-label="더보기" title="더보기">⋯</button>
+      </div>
+
+      <!-- 우측 상단: 도구 서랍 탭 / 컬러 스와치 탭 -->
+      <div class="cf-tr cf-only">
+        <button type="button" class="cf-tab" id="cf-tool-tab" aria-expanded="false" aria-label="도구 서랍" title="도구 고르기">
+          <svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+            <!-- 붓 -->
+            <g transform="rotate(-12 22 32)">
+              <rect x="13" y="24" width="18" height="30" rx="8" fill="#A78BFA" stroke="#6D28D9" stroke-width="2.8"/>
+              <rect x="12" y="19" width="20" height="8" rx="3" fill="#CBD5E1" stroke="#475569" stroke-width="2.4"/>
+              <path d="M12 19 C10 10 15 6 22 6 C29 6 34 10 32 19 Z" fill="#EDE9FE" stroke="#6D28D9" stroke-width="2.6"/>
+            </g>
+            <!-- 색연필 -->
+            <g transform="rotate(14 44 34)">
+              <polygon points="36,16 52,16 44,5" fill="#FDE68A" stroke="#6D28D9" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="41.5,9 46.5,9 44,5" fill="#7C3AED"/>
+              <rect x="36" y="16" width="16" height="34" rx="5" fill="#8B5CF6" stroke="#5B21B6" stroke-width="2.6"/>
+              <line x1="41" y1="18" x2="41" y2="48" stroke="#C4B5FD" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </button>
+        <button type="button" class="cf-tab" id="cf-color-tab" aria-expanded="false" aria-label="색깔 서랍" title="색깔 고르기">
+          <span id="cf-color-swatch"></span>
+        </button>
+      </div>
+
+      <!-- 플로팅 도구 서랍 -->
+      <div class="cf-drawer cf-only" id="cf-tool-drawer" hidden>
+        <div class="cf-tool-list" id="c-tools"></div>
+        <div id="c-pat-box" hidden style="margin-top:6px;flex:none">
+          <div class="pat-grid" id="c-pats"></div>
+        </div>
+        <div class="cf-drawer-foot">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span style="font-family:var(--display);font-size:12px;color:#C24178">굵기 <b id="c-sz-label">5단계</b></span>
+            <button type="button" class="chip-btn" id="clip-toggle" aria-pressed="true" style="flex:none;padding:4px 9px;font-size:11.5px">🔒 선 안 넘김</button>
+          </div>
+          <div class="size-grid" id="c-sizes"></div>
+        </div>
+      </div>
+
+      <!-- 플로팅 컬러 서랍 -->
+      <div class="cf-drawer cf-only" id="cf-color-drawer" hidden>
+        <button type="button" class="cf-col-rb" id="cf-rb-btn" data-col="rainbow" aria-pressed="false" title="무지개">🌈 무지개</button>
+        <div class="cf-col-grid" id="c-crayon-tray"></div>
+      </div>
     </div>
 
     <!-- 2. 야광 네온 (2중 캔버스 + 네온 오브 팔레트) -->
@@ -523,34 +736,7 @@
 
   <!-- 오른쪽 도구 패널 -->
   <aside class="s-side">
-    <div id="side-color">
-      <div class="row-btns">
-        <button type="button" class="chip-btn" id="open-art-btn">🖼️ 도안 고르기</button>
-        <button type="button" class="chip-btn" id="clip-toggle" aria-pressed="true">🔒 선 안 넘김</button>
-      </div>
-      <h3>도구</h3>
-      <div class="tool-grid" id="c-tools">
-        <button type="button" class="tool-btn" data-tool="pen" aria-pressed="true"><i>🖌️</i>매직펜</button>
-        <button type="button" class="tool-btn" data-tool="crayon"><i>🖍️</i>크레용</button>
-        <button type="button" class="tool-btn" data-tool="water"><i>💧</i>수채화</button>
-        <button type="button" class="tool-btn" data-tool="eraser"><i>🧽</i>지우개</button>
-        <button type="button" class="tool-btn" data-tool="spray"><i>💨</i>스프레이</button>
-        <button type="button" class="tool-btn" data-tool="cream"><i>🧁</i>생크림</button>
-        <button type="button" class="tool-btn" data-tool="pattern"><i>👗</i>무늬롤러</button>
-        <button type="button" class="tool-btn" data-tool="neon"><i>⚡</i>네온관</button>
-        <button type="button" class="tool-btn" data-tool="firework"><i>🎆</i>불꽃</button>
-        <button type="button" class="tool-btn" data-tool="star"><i>🌟</i>별빛</button>
-        <button type="button" class="tool-btn" data-tool="heart"><i>💖</i>하트빛</button>
-        <button type="button" class="tool-btn" data-tool="bubble"><i>🫧</i>비눗방울</button>
-      </div>
-      <h3>펜 굵기 <small id="c-sz-label" style="font-family:var(--body);color:var(--plum-soft)">5단계</small></h3>
-      <div class="size-grid" id="c-sizes"></div>
-      <div id="c-pat-box" hidden>
-        <h3>무늬 고르기 (6종)</h3>
-        <div class="pat-grid" id="c-pats"></div>
-      </div>
-      <p class="note" style="margin-top:6px">아래 크레파스를 골라 슥슥 칠해요! <b>🔒 선 안 넘김</b>을 켜면 그림 선 밖으로 안 나가요.</p>
-    </div>
+    <div id="side-color" hidden></div>
 
     <div id="side-glow" hidden>
       <div class="row-btns">
@@ -938,14 +1124,19 @@
   const pageKey = page => (page ? page.id : '__blank__');
 
   function setSaveBadge(state) {
-    const el = $('save-badge');
-    if (!el) return;
-    if (curMode === 'dots' || curMode === 'puzzle') { el.hidden = true; return; }
-    el.hidden = false;
-    el.dataset.state = state;
-    el.textContent = state === 'saved' ? '✅ 자동 저장됨'
+    const text = state === 'saved' ? '✅ 자동 저장됨'
       : state === 'saving' ? '⏳ 저장 중…'
       : '✨ 새 작품';
+    const el = $('save-badge');
+    if (el) {
+      if (curMode === 'dots' || curMode === 'puzzle') { el.hidden = true; }
+      else { el.hidden = false; el.dataset.state = state; el.textContent = text; }
+    }
+    const pill = $('cf-save-pill');
+    if (pill) {
+      pill.dataset.state = state;
+      pill.textContent = state === 'saved' ? '✅ 저장됨' : state === 'saving' ? '⏳ 저장 중…' : '✨ 새 작품';
+    }
   }
   function updateTopModeLabel() {
     const btn = $('mode-menu-btn');
@@ -1023,6 +1214,7 @@
       await refreshSavedPageIds();
     }
     setSaveBadge('fresh');
+    syncUndoBtnState();
     sndPop();
     toast('깨끗한 새 도화지로 시작해요!');
   }
@@ -1145,25 +1337,301 @@
       return `<button type="button" class="pat-btn" data-pat="${p.id}" aria-pressed="${p.id === cState.pattern}"><span class="pat-sw" style="background:url('${url}') repeat"></span>${p.name}</button>`;
     }).join('');
   }
+  /* ── 고정 종이결 노이즈 맵 (128×128, 색연필 질감용) ── */
+  const PAPER_GRAIN = (() => {
+    const arr = new Uint8Array(128 * 128);
+    let s = 918273645;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for (let y = 0; y < 128; y++) {
+      for (let x = 0; x < 128; x++) {
+        const wave = Math.sin(x * 0.42 + y * 0.17) * 0.5 + Math.cos(y * 0.38 - x * 0.11) * 0.5;
+        const v = rnd() * 0.72 + (wave * 0.5 + 0.5) * 0.28;
+        arr[y * 128 + x] = Math.round(v * 255);
+      }
+    }
+    return arr;
+  })();
+
+  /* ── 고밀도 글리터 젤펜 타일 캐시 (128×128) ── */
+  const glitterTileCache = new Map();
+  const glitterUrlCache = new Map();
+  function renderGlitterTile(col) {
+    const S = 128;
+    const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+    const ctx = cv.getContext('2d');
+    const isRb = col === 'rainbow';
+    const isWhite = (col || '').toUpperCase() === '#FFFFFF';
+    if (isRb) {
+      const gr = ctx.createLinearGradient(0, 0, S, S);
+      RAINBOW_6.forEach((c, i) => gr.addColorStop(i / (RAINBOW_6.length - 1), c));
+      ctx.fillStyle = gr;
+    } else {
+      ctx.fillStyle = isWhite ? '#D8DEE6' : col;
+    }
+    ctx.fillRect(0, 0, S, S);
+
+    let s = 135792468;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    const baseHex = isWhite ? '#94A3B8' : col;
+    const dark = isRb ? 'rgba(40,10,60,0.42)' : mixHex(baseHex, '#0B0B14', 0.48);
+    const mid = isRb ? 'rgba(255,255,255,0.22)' : baseHex;
+    const light = isRb ? '#FFF9C4' : mixHex(baseHex, '#FFFFFF', 0.55);
+
+    // 1단계: 초고밀도 미세 펄 입자 420개
+    for (let i = 0; i < 420; i++) {
+      const x = rnd() * S, y = rnd() * S;
+      const r = 1.0 + rnd() * 1.4;
+      const k = rnd();
+      ctx.fillStyle = k < 0.30 ? dark : k < 0.50 ? mid : k < 0.75 ? light : '#FFFFFF';
+      ctx.globalAlpha = k < 0.75 ? (0.55 + rnd() * 0.4) : (0.72 + rnd() * 0.28);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    // 2단계: 반짝 스팽글 55개 (흰색·은빛 원/마름모)
+    for (let i = 0; i < 55; i++) {
+      const x = rnd() * S, y = rnd() * S;
+      const r = 1.9 + rnd() * 1.5;
+      ctx.globalAlpha = 0.8 + rnd() * 0.2;
+      ctx.fillStyle = rnd() < 0.7 ? '#FFFFFF' : (isRb ? '#FFF59D' : light);
+      if (rnd() < 0.45) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4);
+        ctx.fillRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4); ctx.restore();
+      } else {
+        ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    // 3단계: 십자 별빛 글린트 16개
+    ctx.globalAlpha = 0.96;
+    ctx.fillStyle = '#FFFFFF';
+    for (let i = 0; i < 16; i++) {
+      drawStar4(ctx, rnd() * S, rnd() * S, 3.6 + rnd() * 3.0);
+    }
+    ctx.globalAlpha = 1;
+    return cv;
+  }
+  function getGlitterTile(col) {
+    const key = col || '#FF4D6D';
+    if (!glitterTileCache.has(key)) glitterTileCache.set(key, renderGlitterTile(key));
+    return glitterTileCache.get(key);
+  }
+  function getGlitterUrl(col) {
+    const key = col || '#FF4D6D';
+    if (!glitterUrlCache.has(key)) glitterUrlCache.set(key, getGlitterTile(key).toDataURL('image/png'));
+    return glitterUrlCache.get(key);
+  }
+
+  /* ── 색상에 따라 실시간으로 바뀌는 일러스트 도구 SVG 13종 ── */
+  const COLOR_TOOLS_13 = [
+    { id: 'pen',      name: '매직펜' },
+    { id: 'glitter',  name: '글리터펜' },
+    { id: 'pencil',   name: '색연필' },
+    { id: 'pattern',  name: '무늬테이프' },
+    { id: 'water',    name: '수채화붓' },
+    { id: 'spray',    name: '스프레이' },
+    { id: 'cream',    name: '생크림' },
+    { id: 'neon',     name: '네온관' },
+    { id: 'firework', name: '불꽃' },
+    { id: 'star',     name: '별빛' },
+    { id: 'heart',    name: '하트빛' },
+    { id: 'bubble',   name: '비눗방울' },
+    { id: 'eraser',   name: '지우개' },
+  ];
+  function toolIllustSVG(id, col) {
+    const isRb = col === 'rainbow';
+    const isWhite = (col || '').toUpperCase() === '#FFFFFF';
+    const stroke = isWhite ? '#8C7A72' : '#4B3543';
+    const gid = 'tg-' + id;
+    const rbDefs = isRb ? `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF4D6D"/><stop offset="20%" stop-color="#FF9E44"/>
+      <stop offset="40%" stop-color="#FFD93D"/><stop offset="60%" stop-color="#2ECC71"/>
+      <stop offset="80%" stop-color="#4CC9F0"/><stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient></defs>` : '';
+    const fill = isRb ? `url(#${gid})` : (isWhite ? '#FAF7F5' : col);
+    const tipFill = isRb ? '#FF4D94' : (isWhite ? '#E2E8F0' : col);
+
+    if (id === 'pen') {
+      return `<svg viewBox="0 0 96 38">${rbDefs}
+        <path d="M10 19 L25 11 V27 Z" fill="${tipFill}" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="24" y="9" width="12" height="20" rx="4" fill="#94A3B8" stroke="${stroke}" stroke-width="2.4"/>
+        <rect x="34" y="6" width="52" height="26" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>
+        <rect x="39" y="10" width="40" height="5" rx="2.5" fill="rgba(255,255,255,.45)"/>
+      </svg>`;
+    }
+    if (id === 'glitter') {
+      return `<svg viewBox="0 0 96 38">${rbDefs}
+        <path d="M10 19 L26 11 V27 Z" fill="${tipFill}" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"/>
+        <rect x="24" y="9" width="12" height="20" rx="4" fill="#CBD5E1" stroke="${stroke}" stroke-width="2.4"/>
+        <rect x="34" y="6" width="52" height="26" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>
+        <g fill="#FFFFFF">
+          <circle cx="44" cy="14" r="2.2"/><circle cx="55" cy="24" r="1.9"/><circle cx="66" cy="13" r="2.4"/>
+          <circle cx="74" cy="23" r="2.1"/><circle cx="48" cy="25" r="1.5"/><circle cx="61" cy="19" r="1.8"/>
+          <path d="M52 12 l1.3 3.2 3.2 1.3 -3.2 1.3 -1.3 3.2 -1.3 -3.2 -3.2 -1.3 3.2 -1.3 z"/>
+          <path d="M77 12 l1.1 2.6 2.6 1.1 -2.6 1.1 -1.1 2.6 -1.1 -2.6 -2.6 -1.1 2.6 -1.1 z"/>
+        </g>
+      </svg>`;
+    }
+    if (id === 'pencil') {
+      return `<svg viewBox="0 0 96 38">${rbDefs}
+        <polygon points="8,19 28,7 28,31" fill="#FDE6C4" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"/>
+        <polygon points="8,19 16,14.2 16,23.8" fill="${tipFill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        <rect x="28" y="7" width="56" height="24" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>
+        <line x1="29" y1="15" x2="83" y2="15" stroke="rgba(255,255,255,.45)" stroke-width="3"/>
+        <line x1="29" y1="23" x2="83" y2="23" stroke="rgba(0,0,0,.14)" stroke-width="3"/>
+      </svg>`;
+    }
+    if (id === 'pattern') {
+      const pc = isRb ? '#FF5FA2' : (isWhite ? '#B57EDC' : col);
+      const bg = isRb ? '#FFF2F8' : (isWhite ? '#F5F0FA' : mixHex(col, '#FFFFFF', 0.72));
+      return `<svg viewBox="0 0 96 38">
+        <path d="M12 7 L16 11 L12 15 L16 19 L12 23 L16 27 L12 31 H84 L80 27 L84 23 L80 19 L84 15 L80 11 L84 7 Z" fill="${bg}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="28" cy="14" r="4.2" fill="${pc}"/><circle cx="48" cy="24" r="4.2" fill="${isRb ? '#4CC9F0' : pc}"/>
+        <circle cx="66" cy="14" r="4.2" fill="${isRb ? '#FFB347' : pc}"/><circle cx="30" cy="26" r="2.8" fill="${isRb ? '#7ED957' : '#fff'}"/>
+        <circle cx="49" cy="12" r="2.8" fill="${isRb ? '#A855F7' : '#fff'}"/><circle cx="67" cy="26" r="2.8" fill="${isRb ? '#FFD93D' : '#fff'}"/>
+      </svg>`;
+    }
+    if (id === 'water') {
+      return `<svg viewBox="0 0 96 38">${rbDefs}
+        <path d="M12 19 C12 9 26 7 32 10 V28 C26 31 12 29 12 19 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>
+        <rect x="31" y="9" width="11" height="20" rx="2" fill="#CBD5E1" stroke="${stroke}" stroke-width="2.4"/>
+        <path d="M42 10 C58 8 84 11 86 19 C84 27 58 30 42 28 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>
+        <path d="M46 14 Q64 13 78 16" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    }
+    if (id === 'spray') {
+      return `<svg viewBox="0 0 96 38">${rbDefs}
+        <circle cx="12" cy="12" r="2.4" fill="${tipFill}" opacity=".9"/>
+        <circle cx="18" cy="19" r="1.9" fill="${tipFill}" opacity=".7"/>
+        <circle cx="11" cy="26" r="2.6" fill="${tipFill}" opacity=".85"/>
+        <rect x="26" y="13" width="11" height="12" rx="3" fill="#E2E8F0" stroke="${stroke}" stroke-width="2.2"/>
+        <path d="M37 14 C39 9 43 7 47 7 H82 C85 7 87 9 87 12 V26 C87 29 85 31 82 31 H47 C43 31 39 29 37 24 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>
+        <rect x="44" y="11" width="36" height="4.5" rx="2.2" fill="rgba(255,255,255,.45)"/>
+      </svg>`;
+    }
+    if (id === 'cream') {
+      const cFill = isWhite ? '#FFF8EE' : fill;
+      return `<svg viewBox="0 0 96 38">${rbDefs}
+        <path d="M48 4 C38 8 34 15 35 19 C28 21 25 26 27 31 H69 C71 26 68 21 61 19 C62 15 58 8 48 4 Z" fill="${cFill}" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M38 18 Q48 13 58 18 M34 25 Q48 20 62 25" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="43" cy="11" r="2.4" fill="rgba(255,255,255,.9)"/>
+      </svg>`;
+    }
+    if (id === 'neon') {
+      return `<svg viewBox="0 0 96 38">${rbDefs}
+        <path d="M12 24 C28 6 42 32 58 14 C68 4 78 24 85 16" fill="none" stroke="${fill}" stroke-width="14" stroke-linecap="round" opacity=".32"/>
+        <path d="M12 24 C28 6 42 32 58 14 C68 4 78 24 85 16" fill="none" stroke="${fill}" stroke-width="8.5" stroke-linecap="round"/>
+        <path d="M12 24 C28 6 42 32 58 14 C68 4 78 24 85 16" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    }
+    if (id === 'firework') {
+      const c1 = isRb ? '#FF4D6D' : tipFill, c2 = isRb ? '#FFB347' : tipFill, c3 = isRb ? '#4CC9F0' : tipFill;
+      return `<svg viewBox="0 0 96 38">
+        <g stroke-width="3.2" stroke-linecap="round">
+          <line x1="48" y1="19" x2="48" y2="5" stroke="${c1}"/><line x1="48" y1="19" x2="48" y2="33" stroke="${c2}"/>
+          <line x1="48" y1="19" x2="31" y2="19" stroke="${c3}"/><line x1="48" y1="19" x2="65" y2="19" stroke="${c1}"/>
+          <line x1="48" y1="19" x2="36" y2="8" stroke="${c2}"/><line x1="48" y1="19" x2="60" y2="8" stroke="${c3}"/>
+          <line x1="48" y1="19" x2="36" y2="30" stroke="${c3}"/><line x1="48" y1="19" x2="60" y2="30" stroke="${c2}"/>
+        </g>
+        <circle cx="48" cy="19" r="5" fill="#FFFFFF" stroke="${c1}" stroke-width="2.5"/>
+      </svg>`;
+    }
+    if (id === 'star') {
+      return `<svg viewBox="0 0 96 38">${rbDefs}
+        <polygon points="48,3 53,13.5 64.5,15 56,23 58,34.5 48,29 38,34.5 40,23 31.5,15 43,13.5" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="48,10 50.6,15.5 56.5,16.2 52.2,20.2 53.3,26 48,23.2 42.7,26 43.8,20.2 39.5,16.2 45.4,15.5" fill="#FFFFFF"/>
+        <circle cx="24" cy="12" r="3" fill="${fill}"/><circle cx="72" cy="24" r="2.6" fill="#FFD93D"/>
+      </svg>`;
+    }
+    if (id === 'heart') {
+      return `<svg viewBox="0 0 96 38">${rbDefs}
+        <path d="M48 33 C28 21 26 6 39 6 C44 6 47 10 48 13 C49 10 52 6 57 6 C70 6 68 21 48 33 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M48 25 C39 19 38 12 43.5 12 C46 12 47.4 14 48 15.5 C48.6 14 50 12 52.5 12 C58 12 57 19 48 25 Z" fill="rgba(255,255,255,.82)"/>
+      </svg>`;
+    }
+    if (id === 'bubble') {
+      const bc = isRb ? '#4CC9F0' : (isWhite ? '#94A3B8' : col);
+      return `<svg viewBox="0 0 96 38">
+        <circle cx="42" cy="19" r="14" fill="${bc}" fill-opacity=".22" stroke="${bc}" stroke-width="3"/>
+        <circle cx="37" cy="14" r="3.6" fill="#FFFFFF"/>
+        <circle cx="63" cy="22" r="8.5" fill="${isRb ? '#FF85C0' : bc}" fill-opacity=".22" stroke="${isRb ? '#FF85C0' : bc}" stroke-width="2.6"/>
+        <circle cx="60" cy="19" r="2.2" fill="#FFFFFF"/>
+      </svg>`;
+    }
+    // eraser: 투톤 둥근 고무 지우개
+    return `<svg viewBox="0 0 96 38">
+      <rect x="14" y="6" width="68" height="26" rx="12" fill="#FEF3E7" stroke="${stroke}" stroke-width="2.4"/>
+      <path d="M48 6 H70 A12 12 0 0 1 82 18 V20 A12 12 0 0 1 70 32 H48 Z" fill="#93C5FD" stroke="${stroke}" stroke-width="2.4"/>
+      <line x1="22" y1="12" x2="42" y2="12" stroke="rgba(255,255,255,.8)" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+  }
+  function renderColorToolIcons() {
+    const el = $('c-tools');
+    if (!el) return;
+    el.innerHTML = COLOR_TOOLS_13.map(t =>
+      `<button type="button" class="cf-tool-item" data-tool="${t.id}" aria-pressed="${t.id === cState.tool}">${toolIllustSVG(t.id, cState.color)}<span>${t.name}</span></button>`
+    ).join('');
+  }
+  function syncUndoBtnState() {
+    const u = $('cf-undo');
+    if (u) u.disabled = cState.undo.length === 0;
+  }
+  function syncColorSwatchesUI() {
+    const sw = $('cf-color-swatch');
+    if (sw) {
+      if (cState.tool === 'glitter') {
+        sw.style.background = `url('${getGlitterUrl(cState.color)}') center/cover no-repeat`;
+      } else if (cState.color === 'rainbow') {
+        sw.style.background = 'linear-gradient(90deg,#FF4D6D,#FF9E44,#FFD93D,#2ECC71,#4CC9F0,#A855F7)';
+      } else {
+        sw.style.background = cState.color;
+      }
+    }
+    const rb = $('cf-rb-btn');
+    if (rb) rb.setAttribute('aria-pressed', cState.color === 'rainbow' ? 'true' : 'false');
+    document.querySelectorAll('#c-crayon-tray button').forEach(b => {
+      b.setAttribute('aria-pressed', b.dataset.col === cState.color ? 'true' : 'false');
+    });
+    renderColorToolIcons();
+    syncPenDotColor();
+    buildPatternSwatches();
+  }
+  function openColorDrawer(which) {
+    const td = $('cf-tool-drawer'), cd = $('cf-color-drawer');
+    const tt = $('cf-tool-tab'), ct = $('cf-color-tab');
+    if (!td || !cd) return;
+    const showTool = which === 'tool';
+    const showColor = which === 'color';
+    td.hidden = !showTool;
+    cd.hidden = !showColor;
+    if (tt) tt.setAttribute('aria-expanded', String(showTool));
+    if (ct) ct.setAttribute('aria-expanded', String(showColor));
+    if (showTool) {
+      renderColorToolIcons();
+      $('c-pat-box').hidden = cState.tool !== 'pattern';
+      if (cState.tool === 'pattern') buildPatternSwatches();
+    }
+  }
+
   function buildColorUI() {
-    const rbBtn = `<button type="button" class="crayon-btn" data-col="rainbow" aria-pressed="false" title="무지개">${rainbowCrayonSVG()}</button>`;
-    $('c-crayon-tray').innerHTML =
-      rbBtn + COLORS_16.map((c, i) => `<button type="button" class="crayon-btn" data-col="${c}" aria-pressed="${i === 0}" title="${c}">${crayonSVG(c)}</button>`).join('');
+    $('c-crayon-tray').innerHTML = COLORS_16.map((c, i) => {
+      const border = c.toUpperCase() === '#FFFFFF' ? 'border-color:#D8CFC8;' : '';
+      return `<button type="button" class="cf-col-sw" data-col="${c}" aria-pressed="${i === 0}" title="${c}" style="background:${c};${border}"></button>`;
+    }).join('');
     $('c-sizes').innerHTML = COLOR_SIZES.map((sz, i) =>
       `<button type="button" class="sz-btn" data-sz="${sz}" data-step="${i + 1}" aria-pressed="${i === 4}" title="${i + 1}단계 (${sz}px)"><i style="width:${4 + i * 2}px;height:${4 + i * 2}px"></i><span>${i + 1}</span></button>`
     ).join('');
-    syncPenDotColor();
     $('c-sz-label').textContent = '5단계';
-    buildPatternSwatches();
+    syncColorSwatchesUI();
+    syncUndoBtnState();
   }
   function pushColorUndo() {
     try {
       cState.undo.push(pCtx.getImageData(0, 0, W, H));
       if (cState.undo.length > 15) cState.undo.shift();
+      syncUndoBtnState();
     } catch (e) {}
   }
   function undoColor() {
     const img = cState.undo.pop();
+    syncUndoBtnState();
     if (!img) return toast('더 되돌릴 게 없어요');
     pCtx.putImageData(img, 0, 0);
     cState.dirty = true;
@@ -1248,7 +1716,7 @@
     cState.hasPaint = false;
     cState.booted = true;
     if (window.StudioDB) StudioDB.setLastWorkId(draftScope(), 'color', cState.workId);
-    if (curMode === 'color') { updateTopModeLabel(); setSaveBadge('fresh'); }
+    if (curMode === 'color') { updateTopModeLabel(); setSaveBadge('fresh'); syncUndoBtnState(); }
 
     pCtx.fillStyle = '#FFFFFF'; pCtx.fillRect(0, 0, W, H);
     lCtx.clearRect(0, 0, LW, LH);
@@ -1327,7 +1795,7 @@
 
   /* ── 반짝이/네온 브러시 색상 헬퍼 & 도형 프리미티브 ── */
   const RAINBOW_6 = ['#FF4D6D', '#FF9E44', '#FFD93D', '#2ECC71', '#4CC9F0', '#A855F7'];
-  const MAGIC_TOOLS = new Set(['neon', 'firework', 'star', 'heart', 'bubble']);
+  const MAGIC_TOOLS = new Set(['glitter', 'neon', 'firework', 'star', 'heart', 'bubble']);
   const PATH_GLOW_TOOLS = new Set(['neon']);
 
   function nextRainbowCol(step = 14) {
@@ -1448,6 +1916,7 @@
     const isRb = cState.color === 'rainbow';
     const col = (isRb || (cState.color || '').toUpperCase() === '#FFFFFF') ? `hsl(${cState.hue},96%,52%)` : cState.color;
     const palette = isRb ? RAINBOW_6
+      : tool === 'glitter' ? ['#FFFFFF', '#FFF59D', col, '#E2E8F0']
       : tool === 'firework' ? ['#FF4D6D', '#FFD93D', '#00E5FF', '#FF85C0', col]
       : tool === 'star' ? ['#FFD93D', '#FFF59D', col, '#FFFFFF']
       : tool === 'heart' ? [col, '#FF4D94', '#FF85C0', '#FFD93D']
@@ -1619,19 +2088,46 @@
     if (tool === 'eraser') {
       ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = sz * 1.3;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    } else if (tool === 'crayon') {
-      if (isRb) cState.hue = (cState.hue + Math.max(1.5, dist * 0.35)) % 360;
-      else ctx.fillStyle = cState.color;
-      const n = Math.max(1, Math.ceil(dist / 3));
+    } else if (tool === 'pencil' || tool === 'crayon') {
+      // 종이결 색연필: 128x128 고정 종이결 노이즈 맵 기반 포근한 질감 + 연속 무지개
+      const step = Math.max(1.8, sz * 0.14);
+      const n = Math.max(1, Math.ceil(dist / step));
+      const rad = Math.max(4, sz * 0.52);
+      const baseRgb = isRb ? null : hexToRgb(cState.color);
       for (let i = 0; i <= n; i++) {
-        const px = a.x + (b.x - a.x) * i / n, py = a.y + (b.y - a.y) * i / n;
-        for (let k = 0; k < 8; k++) {
-          if (isRb) ctx.fillStyle = `hsl(${(cState.hue + k * 18) % 360}, 95%, 52%)`;
-          ctx.globalAlpha = 0.25 + Math.random() * 0.5;
-          ctx.fillRect(px + (Math.random() - .5) * sz, py + (Math.random() - .5) * sz, 2.5 + Math.random() * 3.5, 2.5 + Math.random() * 3.5);
+        const t = n === 0 ? 1 : i / n;
+        const px = a.x + (b.x - a.x) * t;
+        const py = a.y + (b.y - a.y) * t;
+        if (isRb) {
+          cState.hue = (cState.hue + Math.max(1.2, step * 0.55)) % 360;
+          ctx.fillStyle = `hsl(${cState.hue}, 96%, 52%)`;
+        } else {
+          ctx.fillStyle = `rgb(${baseRgb.r},${baseRgb.g},${baseRgb.b})`;
+        }
+        for (let k = 0; k < 24; k++) {
+          const ang = Math.random() * Math.PI * 2;
+          const rr = Math.sqrt(Math.random()) * rad;
+          const x = px + Math.cos(ang) * rr;
+          const y = py + Math.sin(ang) * rr;
+          const gx = ((x | 0) & 127), gy = ((y | 0) & 127);
+          const grain = PAPER_GRAIN[gy * 128 + gx];
+          if (grain < 75) continue;
+          ctx.globalAlpha = 0.16 + ((grain - 75) / 180) * 0.44;
+          const br = 0.8 + Math.random() * 1.1;
+          ctx.beginPath(); ctx.arc(x, y, br, 0, Math.PI * 2); ctx.fill();
         }
       }
       sndCrayon();
+    } else if (tool === 'glitter') {
+      // 고밀도 글리터 젤펜: 128x128 펄·스팽글·별빛 타일 패턴
+      const tile = getGlitterTile(cState.color);
+      const pat = ctx.createPattern(tile, 'repeat');
+      if (pat) {
+        ctx.strokeStyle = pat;
+        ctx.lineWidth = Math.max(10, sz * 1.15);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      if (isTap || Math.random() < 0.42) { spawnColorFx(b.x, b.y, 'glitter'); sndSparkle(); }
     } else if (tool === 'water') {
       ctx.strokeStyle = resolveColor(Math.max(2, dist * 0.4));
       ctx.lineWidth = sz * 1.35;
@@ -1831,6 +2327,7 @@
 
   paintCv.addEventListener('pointerdown', e => {
     if (curMode !== 'color') return;
+    openColorDrawer(null);
     const pt = relPt(paintCv, e, W, H);
     pushColorUndo();
     paintCv.setPointerCapture(e.pointerId);
@@ -1934,7 +2431,29 @@
     renderArtModalPage(targetPg);
     $('art-modal').hidden = false;
   }
-  $('open-art-btn').addEventListener('click', () => openArtModal());
+  $('cf-art').addEventListener('click', () => { openColorDrawer(null); openArtModal(); });
+  $('cf-back').addEventListener('click', async () => { openColorDrawer(null); await saveActiveWork(); location.href = 'index.html#studio'; });
+  $('cf-undo').addEventListener('click', () => undoColor());
+  $('cf-clear').addEventListener('click', () => { openColorDrawer(null); clearColor(); });
+  $('cf-save').addEventListener('click', () => { openColorDrawer(null); exportColorArtwork(); });
+  $('cf-more').addEventListener('click', () => { openColorDrawer(null); openMoreModal(); });
+  $('cf-tool-tab').addEventListener('click', () => {
+    const isOpen = !$('cf-tool-drawer').hidden;
+    openColorDrawer(isOpen ? null : 'tool');
+    sndTap();
+  });
+  $('cf-color-tab').addEventListener('click', () => {
+    const isOpen = !$('cf-color-drawer').hidden;
+    openColorDrawer(isOpen ? null : 'color');
+    sndTap();
+  });
+  $('cf-rb-btn').addEventListener('click', () => {
+    cState.color = 'rainbow';
+    if (cState.tool === 'eraser') cState.tool = 'pen';
+    syncColorSwatchesUI();
+    openColorDrawer(null);
+    sndTap();
+  });
   $('art-close').addEventListener('click', () => { $('art-modal').hidden = true; });
   $('art-modal').addEventListener('click', e => { if (e.target === $('art-modal')) $('art-modal').hidden = true; });
   $('art-blank-btn').addEventListener('click', () => {
@@ -1995,24 +2514,19 @@
   $('c-tools').addEventListener('click', e => {
     const b = e.target.closest('[data-tool]'); if (!b) return;
     cState.tool = b.dataset.tool;
-    document.querySelectorAll('#c-tools button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     const showPat = cState.tool === 'pattern';
     $('c-pat-box').hidden = !showPat;
-    if (showPat) buildPatternSwatches();
+    syncColorSwatchesUI();
+    if (!showPat) openColorDrawer(null);
     sndTap();
   });
   $('c-crayon-tray').addEventListener('click', e => {
     const cb = e.target.closest('[data-col]');
     if (!cb) return;
-    document.querySelectorAll('#c-crayon-tray button').forEach(x => x.setAttribute('aria-pressed', 'false'));
     cState.color = cb.dataset.col;
-    cb.setAttribute('aria-pressed', 'true');
-    syncPenDotColor();
-    buildPatternSwatches();
-    if (cState.tool === 'eraser') {
-      cState.tool = 'pen';
-      document.querySelectorAll('#c-tools button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tool === 'pen' ? 'true' : 'false'));
-    }
+    if (cState.tool === 'eraser') cState.tool = 'pen';
+    syncColorSwatchesUI();
+    openColorDrawer(null);
     sndTap();
   });
   $('c-sizes').addEventListener('click', e => {
@@ -3657,7 +4171,9 @@
     if (curMode === 'glow' && mode !== 'glow') { stopGlowReplay(true); saveCurrentGlowWork(); }
     if (curMode === 'sticker' && mode !== 'sticker') { saveCurrentStickerWork(); }
     curMode = mode;
+    document.body.classList.toggle('mode-color', mode === 'color');
     document.body.classList.toggle('theme-glow', mode === 'glow');
+    if (mode !== 'color') openColorDrawer(null);
     document.querySelectorAll('#mode-menu-grid [data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));
     MODES.forEach(m => { $('panel-' + m).hidden = m !== mode; $('side-' + m).hidden = m !== mode; });
     $('act-replay').hidden = mode !== 'glow';

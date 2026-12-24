@@ -1,5 +1,5 @@
 /* 무지개 놀이터 서비스 워커: 오프라인에서도 놀 수 있게 파일을 저장해요 */
-const VERSION = 'rainbow-202612241554';
+const VERSION = 'rainbow-202612241558';
 const CORE = ['./', './index.html', './math.html', './hangul.html', './hangul-strokes.js', './brain.html', './arcade.html', './logic.html', './coding.html', './english.html', './science.html', './music.html', './studio.html', './studio-db.js', './coloring-art.js', './dots-data.js', './common.css', './common.js', './voice.js', './chars.js',
   './img/chars/fairy.png', './img/chars/mermaid.png', './img/chars/genie.png', './img/chars/wizard.png',
   './img/chars/elf.png', './img/chars/vampire.png', './img/chars/hero.png', './img/chars/phantom.png',

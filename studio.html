@@ -438,24 +438,107 @@
 
   .toast { position: fixed; left: 50%; bottom: max(42px, calc(34px + env(safe-area-inset-bottom, 0px))); transform: translateX(-50%); background: var(--plum); color: #fff; padding: 10px 20px; border-radius: 30px; font-family: var(--display); font-size: 16px; z-index: 100; box-shadow: 0 8px 20px rgba(0,0,0,.22); max-width: 90vw; text-align: center; }
 
-  /* 3열 색 연동 일러스트 도구 그리드 (#c-tools) */
-  .illust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-  .illust-btn {
-    height: 48px; border-radius: 14px; border: 2px solid #F5D0E0; background: linear-gradient(180deg, #FFFFFF, #FFF4F9);
-    padding: 3px 3px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    box-shadow: 0 3px 0 #F0D2DF; transition: transform .08s, background .12s, border-color .12s;
+  /* ── 색칠공부 하이브리드: 기존 상단바·스케치북 + 오른쪽 2단 트레이·탭 레일 ── */
+  body.mode-color-side .s-main { grid-template-columns: minmax(0, 1fr) 304px; }
+  body.mode-color-side .s-side { background: transparent; border: 0; box-shadow: none; padding: 0; overflow: visible; }
+  body.mode-color-side .s-stage-wrap { padding: 8px 10px 10px; }
+  #side-color { height: 100%; min-height: 0; display: flex; gap: 10px; align-items: stretch; }
+  .c-tray-card {
+    position: relative; flex: 1; min-width: 0; height: 100%;
+    background: #FFFDF5; border: 4px solid #F7D89B; border-radius: 24px;
+    box-shadow: 0 8px 0 #E4BC7C, 0 10px 22px rgba(120,70,30,.14);
+    display: flex; flex-direction: column; padding: 8px; overflow: visible;
   }
-  .illust-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #F0D2DF; }
+  .c-tray-card::before, .c-tray-card::after {
+    content: ""; position: absolute; right: -14px; top: 24px;
+    border-style: solid; pointer-events: none;
+    transition: top .18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .c-tray-card::before {
+    border-width: 10px 0 10px 12px;
+    border-color: transparent transparent transparent #F7D89B;
+  }
+  .c-tray-card::after {
+    right: -9px; top: 26px;
+    border-width: 8px 0 8px 10px;
+    border-color: transparent transparent transparent #FFFDF5;
+  }
+  .c-tray-card[data-tab="color"]::before { top: 98px; }
+  .c-tray-card[data-tab="color"]::after { top: 100px; }
+  .c-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .illust-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+    overflow-y: auto; flex: 1; min-height: 0; padding: 2px; align-content: start;
+  }
+  .illust-btn {
+    height: 54px; border-radius: 15px; border: 2.5px solid #F3E2C6; background: #FFFFFF;
+    padding: 3px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    box-shadow: 0 3px 0 #EDD8B8; transition: transform .08s, background .12s, border-color .12s;
+  }
+  .illust-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #EDD8B8; }
   .illust-btn[aria-pressed="true"] {
     background: linear-gradient(180deg, #FFF3C4, #FFE08A); border-color: #F59E0B;
     box-shadow: 0 3px 0 #D97706; transform: translateY(-1px);
   }
-  .illust-btn svg { width: 68px; height: 27px; display: block; overflow: visible; }
+  .illust-btn svg { width: 82px; height: 32px; display: block; overflow: visible; }
   .illust-btn span { font-family: var(--display); font-size: 10.5px; color: var(--plum); line-height: 1; white-space: nowrap; }
-  .illust-btn[data-tool="eraser"] { grid-column: 1 / -1; height: 36px; flex-direction: row; gap: 8px; }
-  .illust-btn[data-tool="eraser"] svg { width: 64px; height: 24px; }
-  .crayon-btn.glitter-on[aria-pressed="true"] {
-    filter: drop-shadow(0 0 8px rgba(255,215,64,.95)) drop-shadow(0 6px 8px rgba(0,0,0,.22));
+  .illust-btn[data-tool="eraser"] { grid-column: 1 / -1; height: 42px; flex-direction: row; gap: 8px; }
+  .illust-btn[data-tool="eraser"] svg { width: 68px; height: 26px; }
+  .c-col-rb {
+    width: 100%; height: 46px; flex: none; border-radius: 14px; border: 3px solid #fff; margin-bottom: 8px; cursor: pointer;
+    background: linear-gradient(90deg, #FF4D6D, #FF9E44, #FFD93D, #2ECC71, #4CC9F0, #A855F7);
+    box-shadow: 0 0 0 2px #F5C39F, 0 3px 8px rgba(0,0,0,.14);
+    font-family: var(--display); font-size: 14px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.35);
+    background-size: cover; background-position: center;
+  }
+  .c-col-rb[aria-pressed="true"] { outline: 3.5px solid #FF4D94; outline-offset: 2px; }
+  .c-col-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+    overflow-y: auto; flex: 1; min-height: 0; padding: 3px; align-content: start;
+  }
+  .c-col-sw {
+    aspect-ratio: 1; border-radius: 14px; border: 3px solid #fff; padding: 0; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,.16), inset 0 3px 6px rgba(255,255,255,.35);
+    background-size: cover; background-position: center; transition: transform .1s;
+  }
+  .c-col-sw:active { transform: scale(.92); }
+  .c-col-sw[aria-pressed="true"] { outline: 3.5px solid #FF4D94; outline-offset: 1px; transform: scale(1.06); }
+  .c-tray-foot {
+    border-top: 2px dashed #F1DCBE; padding-top: 7px; margin-top: 6px;
+    flex: none; display: flex; flex-direction: column; gap: 5px;
+  }
+  .c-rail {
+    width: 68px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 2px;
+  }
+  .c-rail-tab {
+    width: 64px; height: 64px; border-radius: 18px; border: 4px solid #fff; background: #FFFDF8;
+    padding: 4px; cursor: pointer; display: grid; place-items: center;
+    box-shadow: 0 0 0 3px #D8B4FE, 0 5px 0 #C4B5FD, 0 7px 14px rgba(80,40,90,.16);
+    transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s;
+  }
+  .c-rail-tab:active { transform: scale(.94); }
+  #c-tab-color { box-shadow: 0 0 0 3px #F6C973, 0 5px 0 #E4B254, 0 7px 14px rgba(140,90,20,.16); padding: 6px; }
+  .c-rail-tab[aria-pressed="true"] { transform: scale(1.05); }
+  #c-tab-tool[aria-pressed="true"] { box-shadow: 0 0 0 3.5px #9333EA, 0 5px 0 #7E22CE, 0 8px 16px rgba(110,40,170,.24); }
+  #c-tab-color[aria-pressed="true"] { box-shadow: 0 0 0 3.5px #F59E0B, 0 5px 0 #D97706, 0 8px 16px rgba(180,100,0,.24); }
+  #c-rail-swatch {
+    width: 100%; height: 100%; border-radius: 12px; display: block;
+    border: 2px solid rgba(255,255,255,.9);
+    box-shadow: inset 0 2px 6px rgba(255,255,255,.45), inset 0 -2px 5px rgba(0,0,0,.14);
+    background-size: cover; background-position: center;
+  }
+  .c-rail-act {
+    width: 64px; height: 54px; border-radius: 16px; border: 3px solid #fff;
+    background: linear-gradient(180deg, #FFF7EC, #FFE4C7); color: var(--plum);
+    font-family: var(--display); font-size: 11px; line-height: 1.1; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    box-shadow: 0 0 0 2px #F2BA88, 0 4px 0 #E0A36D;
+  }
+  .c-rail-act i { font-style: normal; font-size: 20px; line-height: 1; }
+  .c-rail-act:active { transform: translateY(2px); box-shadow: 0 0 0 2px #F2BA88, 0 2px 0 #E0A36D; }
+  #clip-toggle.c-rail-act[aria-pressed="true"] {
+    background: linear-gradient(180deg, #FF85B3, #FF4D94); color: #fff;
+    box-shadow: 0 0 0 2px #D62F73, 0 4px 0 #B5225F;
   }
 
   /* 도안 선택 모달 피치 파스텔 그림책 폴리싱 */
@@ -470,6 +553,7 @@
 
   @media (max-width: 760px) {
     .s-main { grid-template-columns: 1fr; grid-template-rows: 1fr 220px; }
+    body.mode-color-side .s-main { grid-template-columns: 1fr; grid-template-rows: 1fr 245px; }
     .pz-tray { grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .pz-piece-btn { height: 50px; padding: 3px; }
   }
@@ -502,7 +586,7 @@
   <section class="s-stage-wrap">
     <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
-    <!-- 1. 색칠공부 (800x640 픽셀 엔진 + 하단 17색 크레파스 트레이) -->
+    <!-- 1. 색칠공부 (800x640 픽셀 엔진 · 컬러/도구 우측 2단 통합) -->
     <div class="s-panel" id="panel-color">
       <div class="color-frame">
         <div class="color-board" id="color-board">
@@ -511,7 +595,6 @@
           <canvas id="c-fx-cv" width="800" height="640"></canvas>
         </div>
       </div>
-      <div class="crayon-tray" id="c-crayon-tray"></div>
     </div>
 
     <!-- 2. 야광 네온 (2중 캔버스 + 네온 오브 팔레트) -->
@@ -556,18 +639,56 @@
   <!-- 오른쪽 도구 패널 -->
   <aside class="s-side">
     <div id="side-color">
-      <div class="row-btns">
-        <button type="button" class="chip-btn" id="open-art-btn">🖼️ 도안 고르기</button>
-        <button type="button" class="chip-btn" id="clip-toggle" aria-pressed="true">🔒 선 안 넘김</button>
+      <div class="c-tray-card" id="c-tray-card" data-tab="tool">
+        <div class="c-pane" id="c-pane-tools">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin:0 2px 4px;flex:none">
+            <h3 style="margin:0">도구</h3>
+            <small id="c-tool-label" style="font-family:var(--body);font-size:12px;color:var(--plum-soft)">매직펜</small>
+          </div>
+          <div class="illust-grid" id="c-tools"></div>
+          <div id="c-pat-box" hidden style="margin-top:6px;flex:none">
+            <div class="pat-grid" id="c-pats"></div>
+          </div>
+        </div>
+        <div class="c-pane" id="c-pane-colors" hidden>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px;flex:none">
+            <h3 style="margin:0">색깔</h3>
+            <small id="c-col-label" style="font-family:var(--body);font-size:12px;color:var(--plum-soft)">기본색</small>
+          </div>
+          <button type="button" class="c-col-rb" id="c-rb-btn" data-col="rainbow" aria-pressed="false" title="무지개">🌈 무지개</button>
+          <div class="c-col-grid" id="c-crayon-tray"></div>
+        </div>
+        <div class="c-tray-foot">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-family:var(--display);font-size:12px;color:#C24178">펜 굵기</span>
+            <small id="c-sz-label" style="font-family:var(--body);font-size:11.5px;color:var(--plum-soft)">5단계</small>
+          </div>
+          <div class="size-grid" id="c-sizes"></div>
+        </div>
       </div>
-      <h3>도구 <small id="c-tool-label" style="font-family:var(--body);color:var(--plum-soft)">매직펜</small></h3>
-      <div class="illust-grid" id="c-tools"></div>
-      <div id="c-pat-box" hidden>
-        <h3>무늬 고르기 (6종)</h3>
-        <div class="pat-grid" id="c-pats"></div>
+
+      <div class="c-rail">
+        <button type="button" class="c-rail-tab" id="c-tab-tool" aria-pressed="true" aria-label="도구 선택" title="도구">
+          <svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+            <g transform="rotate(-12 22 32)">
+              <rect x="13" y="24" width="18" height="30" rx="8" fill="#A78BFA" stroke="#6D28D9" stroke-width="2.8"/>
+              <rect x="12" y="19" width="20" height="8" rx="3" fill="#CBD5E1" stroke="#475569" stroke-width="2.4"/>
+              <path d="M12 19 C10 10 15 6 22 6 C29 6 34 10 32 19 Z" fill="#EDE9FE" stroke="#6D28D9" stroke-width="2.6"/>
+            </g>
+            <g transform="rotate(14 44 34)">
+              <polygon points="36,16 52,16 44,5" fill="#FDE68A" stroke="#6D28D9" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="41.5,9 46.5,9 44,5" fill="#7C3AED"/>
+              <rect x="36" y="16" width="16" height="34" rx="5" fill="#8B5CF6" stroke="#5B21B6" stroke-width="2.6"/>
+              <line x1="41" y1="18" x2="41" y2="48" stroke="#C4B5FD" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </button>
+        <button type="button" class="c-rail-tab" id="c-tab-color" aria-pressed="false" aria-label="색깔 선택" title="색깔">
+          <span id="c-rail-swatch"></span>
+        </button>
+        <button type="button" class="c-rail-act" id="open-art-btn" style="margin-top:auto"><i>🖼️</i>도안</button>
+        <button type="button" class="c-rail-act" id="clip-toggle" aria-pressed="true"><i>🔒</i>선안</button>
       </div>
-      <h3>펜 굵기 <small id="c-sz-label" style="font-family:var(--body);color:var(--plum-soft)">5단계</small></h3>
-      <div class="size-grid" id="c-sizes"></div>
     </div>
 
     <div id="side-glow" hidden>
@@ -1406,25 +1527,56 @@
     if (!u) return;
     u.disabled = curMode === 'color' ? (cState.undo.length === 0) : false;
   }
+  function setColorSideTab(tab) {
+    const t = tab === 'color' ? 'color' : 'tool';
+    const card = $('c-tray-card');
+    if (card) card.dataset.tab = t;
+    if ($('c-pane-tools')) $('c-pane-tools').hidden = t !== 'tool';
+    if ($('c-pane-colors')) $('c-pane-colors').hidden = t !== 'color';
+    if ($('c-tab-tool')) $('c-tab-tool').setAttribute('aria-pressed', String(t === 'tool'));
+    if ($('c-tab-color')) $('c-tab-color').setAttribute('aria-pressed', String(t === 'color'));
+  }
   function syncColorSwatchesUI() {
     const isGlitter = cState.tool === 'glitter';
+    const railSw = $('c-rail-swatch');
+    if (railSw) {
+      if (isGlitter) {
+        railSw.style.background = `url('${getGlitterUrl(cState.color)}') center/cover no-repeat`;
+      } else if (cState.color === 'rainbow') {
+        railSw.style.background = 'linear-gradient(90deg,#FF4D6D,#FF9E44,#FFD93D,#2ECC71,#4CC9F0,#A855F7)';
+      } else {
+        railSw.style.background = cState.color;
+      }
+    }
+    const rb = $('c-rb-btn');
+    if (rb) {
+      rb.setAttribute('aria-pressed', cState.color === 'rainbow' ? 'true' : 'false');
+      rb.style.background = isGlitter
+        ? `url('${getGlitterUrl('rainbow')}') center/cover no-repeat`
+        : 'linear-gradient(90deg,#FF4D6D,#FF9E44,#FFD93D,#2ECC71,#4CC9F0,#A855F7)';
+    }
     document.querySelectorAll('#c-crayon-tray button').forEach(b => {
-      b.setAttribute('aria-pressed', b.dataset.col === cState.color ? 'true' : 'false');
-      b.classList.toggle('glitter-on', isGlitter);
+      const col = b.dataset.col;
+      b.setAttribute('aria-pressed', col === cState.color ? 'true' : 'false');
+      b.style.background = isGlitter ? `url('${getGlitterUrl(col)}') center/cover no-repeat` : col;
     });
+    const cl = $('c-col-label');
+    if (cl) cl.textContent = isGlitter ? '✨ 글리터색' : (cState.color === 'rainbow' ? '🌈 무지개' : '기본색');
     renderColorToolIcons();
     syncPenDotColor();
     buildPatternSwatches();
   }
 
   function buildColorUI() {
-    const rbBtn = `<button type="button" class="crayon-btn" data-col="rainbow" aria-pressed="false" title="무지개">${rainbowCrayonSVG()}</button>`;
-    $('c-crayon-tray').innerHTML =
-      rbBtn + COLORS_16.map((c, i) => `<button type="button" class="crayon-btn" data-col="${c}" aria-pressed="${i === 0}" title="${c}">${crayonSVG(c)}</button>`).join('');
+    $('c-crayon-tray').innerHTML = COLORS_16.map((c, i) => {
+      const border = c.toUpperCase() === '#FFFFFF' ? 'border-color:#D8CFC8;' : '';
+      return `<button type="button" class="c-col-sw" data-col="${c}" aria-pressed="${i === 0}" title="${c}" style="background:${c};${border}"></button>`;
+    }).join('');
     $('c-sizes').innerHTML = COLOR_SIZES.map((sz, i) =>
       `<button type="button" class="sz-btn" data-sz="${sz}" data-step="${i + 1}" aria-pressed="${i === 4}" title="${i + 1}단계 (${sz}px)"><i style="width:${4 + i * 2}px;height:${4 + i * 2}px"></i><span>${i + 1}</span></button>`
     ).join('');
     $('c-sz-label').textContent = '5단계';
+    setColorSideTab('tool');
     syncColorSwatchesUI();
     syncUndoBtnState();
   }
@@ -2291,7 +2443,15 @@
   $('clip-toggle').addEventListener('click', () => {
     cState.clipOn = !cState.clipOn;
     $('clip-toggle').setAttribute('aria-pressed', String(cState.clipOn));
-    $('clip-toggle').textContent = cState.clipOn ? '🔒 선 안 넘김' : '🔓 자유 칠하기';
+    $('clip-toggle').innerHTML = cState.clipOn ? '<i>🔒</i>선안' : '<i>🔓</i>자유';
+    sndTap();
+  });
+  $('c-tab-tool').addEventListener('click', () => { setColorSideTab('tool'); sndTap(); });
+  $('c-tab-color').addEventListener('click', () => { setColorSideTab('color'); sndTap(); });
+  $('c-rb-btn').addEventListener('click', () => {
+    cState.color = 'rainbow';
+    if (cState.tool === 'eraser') cState.tool = 'pen';
+    syncColorSwatchesUI();
     sndTap();
   });
   $('c-tools').addEventListener('click', e => {
@@ -3952,6 +4112,7 @@
     if (curMode === 'glow' && mode !== 'glow') { stopGlowReplay(true); saveCurrentGlowWork(); }
     if (curMode === 'sticker' && mode !== 'sticker') { saveCurrentStickerWork(); }
     curMode = mode;
+    document.body.classList.toggle('mode-color-side', mode === 'color');
     document.body.classList.toggle('theme-glow', mode === 'glow');
     syncUndoBtnState();
     document.querySelectorAll('#mode-menu-grid [data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false'));

@@ -1,8 +1,11 @@
-/* 무지개 놀이터 목소리: 미리 녹음한 클립(밝은 '선희' 목소리)을 먼저 쓰고, 없으면 기기 목소리를 밝게 조절해서 읽어요 */
+/* 무지개 놀이터 목소리: 미리 녹음한 클립(한국어 '선희' · 영어 'Ana')을 먼저 쓰고, 없으면 기기 목소리를 밝게 조절해서 읽어요 */
 (function () {
   const safe = t => String(t).replace(/[.?!,]/g, '').trim().replace(/ /g, '_');
+  const safeEn = t => String(t).replace(/[.?!,]/g, '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   let list = null;
+  let enList = null;
   try { fetch('audio/list.json').then(r => r.ok ? r.json() : null).then(a => { if (a) list = new Set(a); }).catch(() => {}); } catch (e) {}
+  try { fetch('audio/en/list.json').then(r => r.ok ? r.json() : null).then(a => { if (a) enList = new Set(a); }).catch(() => {}); } catch (e) {}
   let cur = null;
   const mode = () => {
     try {
@@ -27,6 +30,24 @@
       speechSynthesis.speak(u);
     } catch (e) {}
   }
+  function ttsEn(text) {
+    const raw = String(text).trim();
+    const say = /^[A-Z]{2,}$/.test(raw) ? raw.toLowerCase() : raw;
+    try {
+      if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(say);
+        u.lang = 'en-US'; u.rate = 0.86; u.pitch = 1.12;
+        const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith('en'));
+        const pref = vs.find(v => /en-us/i.test(v.lang) && /female|samantha|zira|google|natural/i.test(v.name)) || vs.find(v => /en-us/i.test(v.lang)) || vs[0];
+        if (pref) u.voice = pref;
+        speechSynthesis.speak(u);
+        return;
+      }
+    } catch (e) {}
+    if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
+      try { window.AndroidBridge.speak(say); } catch (e) {}
+    }
+  }
   window.rpSpeak = function (text) {
     if (!text) return;
     try { if (cur) { cur.pause(); cur = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
@@ -42,20 +63,14 @@
   window.rpSpeakEn = function (text) {
     if (!text) return;
     try { if (cur) { cur.pause(); cur = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+    if (mode() === 'tts') return ttsEn(text);
+    const key = safeEn(text);
+    if (!key || (enList && !enList.has(key))) return ttsEn(text);
     try {
-      if ('speechSynthesis' in window) {
-        const u = new SpeechSynthesisUtterance(String(text));
-        u.lang = 'en-US'; u.rate = 0.86; u.pitch = 1.12;
-        const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith('en'));
-        const pref = vs.find(v => /en-us/i.test(v.lang) && /female|samantha|zira|google|natural/i.test(v.name)) || vs.find(v => /en-us/i.test(v.lang)) || vs[0];
-        if (pref) u.voice = pref;
-        speechSynthesis.speak(u);
-        return;
-      }
-    } catch (e) {}
-    if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
-      try { window.AndroidBridge.speak(String(text)); } catch (e) {}
-    }
+      const a = new Audio('audio/en/' + encodeURIComponent(key) + '.mp3');
+      cur = a; a.onerror = () => ttsEn(text);
+      a.play().catch(() => ttsEn(text));
+    } catch (e) { ttsEn(text); }
   };
   window.rpStopSpeak = function () {
     if (window.AndroidBridge && typeof window.AndroidBridge.stopSpeak === 'function') {

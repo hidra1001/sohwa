@@ -929,17 +929,21 @@
     raf = bits.length ? requestAnimationFrame(loop) : (cx.clearRect(0, 0, cv.width, cv.height), null);
   }
 
-  /* 발음 클립 미리 받기 */
+  /* 발음 클립 미리 받기 (한글 + 영어) */
   function warmAudio() {
     if (!navigator.onLine || !('serviceWorker' in navigator)) return;
-    fetch('audio/list.json').then(r => r.ok ? r.json() : []).then(async list => {
-      const key = 'rp-audio-warm', done = load(key, 0);
-      if (done >= list.length) return;
-      let i = 0;
-      const next = async () => { while (i < list.length) { const n = list[i++]; try { await fetch('audio/' + encodeURIComponent(n) + '.mp3'); } catch (e) {} if (i % 25 === 0) save(key, i); } };
-      await Promise.all([next(), next(), next()]);
-      save(key, list.length);
-    }).catch(() => {});
+    const warmList = (listUrl, dir, key) => {
+      fetch(listUrl).then(r => r.ok ? r.json() : []).then(async list => {
+        const done = load(key, 0);
+        if (done >= list.length) return;
+        let i = 0;
+        const next = async () => { while (i < list.length) { const n = list[i++]; try { await fetch(dir + encodeURIComponent(n) + '.mp3'); } catch (e) {} if (i % 25 === 0) save(key, i); } };
+        await Promise.all([next(), next(), next()]);
+        save(key, list.length);
+      }).catch(() => {});
+    };
+    warmList('audio/list.json', 'audio/', 'rp-audio-warm');
+    warmList('audio/en/list.json', 'audio/en/', 'rp-audio-en-warm');
   }
 
   /* 이벤트 */

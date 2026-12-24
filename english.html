@@ -222,7 +222,7 @@
 
 <script>
 (function () {
-  const { $, rnd, pick, shuffle, PRAISE, sndGood, sndBad, sndTap, sndWin, sndCombo, confetti, speakEn, getParamN, loadDiff, saveDiff, initBuddy, onHit, onMiss, gradeResult, reportMission } = RP;
+  const { $, rnd, pick, shuffle, PRAISE, sndGood, sndBad, sndTap, sndNote, sndWin, sndCombo, confetti, speakEn, getParamN, loadDiff, saveDiff, initBuddy, onHit, onMiss, gradeResult, reportMission } = RP;
   const GAME_KEY = 'english';
   const ALL_MODES = ['pair','phonics','spell','atrace'];
   let TOTAL = getParamN();
@@ -1054,6 +1054,7 @@
         <button type="button" class="en-pill-btn amber" id="sp-reset-btn">↩ 다시 놓기</button>
       </div>`;
   }
+  const SPELL_SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
   function tapSpellTile(btn) {
     if (state.locked) return;
     const sp = state.sp, tid = +btn.dataset.tile;
@@ -1063,8 +1064,7 @@
     if (emptyIdx === -1) return;
     tile.used = true;
     sp.slots[emptyIdx] = tid;
-    sndTap();
-    speakEn(tile.ch.toLowerCase());
+    sndNote(SPELL_SCALE[emptyIdx % SPELL_SCALE.length], 0.22);
     renderSpell();
     if (!sp.slots.includes(null)) checkSpellWord();
   }

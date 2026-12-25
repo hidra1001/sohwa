@@ -225,6 +225,20 @@
   .modal-box { background: #FFFDFB; border: 5px solid #F5D5B8; border-radius: 28px; padding: 16px; width: min(820px, 94vw); max-height: 88vh; overflow-y: auto; box-shadow: 0 12px 0 #D9B393; }
   .modal-box h2 { font-family: var(--display); font-size: 21px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: normal; color: var(--plum); }
   .art-head-acts { display: flex; align-items: center; gap: 6px; }
+  .art-cats { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .art-cat-btn {
+    position: relative; border: 2.5px solid #F5D5B8; background: #FFF8F2; color: var(--plum);
+    font-family: var(--display); font-size: 14px; padding: 7px 14px; border-radius: 999px;
+    cursor: pointer; box-shadow: 0 3px 0 #EBD0B9; transition: transform .1s;
+  }
+  .art-cat-btn[aria-pressed="true"] {
+    background: linear-gradient(180deg, #FF70AC, #E8408A); border-color: #C22568; color: #fff;
+    box-shadow: 0 3px 0 #9E1B53; transform: translateY(-1px);
+  }
+  .art-cat-btn.has-draft::after {
+    content: ""; position: absolute; right: 2px; top: 0; width: 10px; height: 10px;
+    border-radius: 50%; background: #FF4D94; border: 2px solid #fff;
+  }
   .art-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; touch-action: pan-y; }
   @media (max-width: 600px) { .art-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
   .art-pager { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
@@ -792,12 +806,13 @@
 <div class="modal-bg" id="art-modal" hidden>
   <div class="modal-box" style="width:min(860px,95vw)">
     <h2>
-      <span id="art-modal-title">🖼️ 색칠 도안 (48종)</span>
+      <span id="art-modal-title">🖼️ 색칠 도안 (64종)</span>
       <span class="art-head-acts">
         <button type="button" class="chip-btn" id="art-blank-btn" style="flex:none">📄 자유 도화지</button>
         <button type="button" class="chip-btn" id="art-close" style="flex:none">닫기</button>
       </span>
     </h2>
+    <div class="art-cats" id="art-cats"></div>
     <div class="art-grid" id="art-grid"></div>
     <div class="art-pager" id="art-pager">
       <button type="button" class="pg-nav" id="art-prev">◀ 이전</button>
@@ -825,7 +840,7 @@
     <h2><span>🧭 어디로 갈까요?</span><button type="button" class="chip-btn" id="mode-close" style="flex:none">닫기</button></h2>
     <p class="note" style="text-align:left;margin:0 0 6px">지금 그리던 작품은 자동으로 저장되어 있어서 언제든 다시 이어 그릴 수 있어요!</p>
     <div class="mode-menu-grid" id="mode-menu-grid">
-      <button type="button" class="mode-pick" data-mode="color"><i>🎨</i><span>색칠공부<small>도안 48종 · 자동 저장</small></span></button>
+      <button type="button" class="mode-pick" data-mode="color"><i>🎨</i><span>색칠공부<small>도안 64종 · 티니핑 포함</small></span></button>
       <button type="button" class="mode-pick" data-mode="glow"><i>✨</i><span>야광 그리기<small>네온 6종 브러시 · 자동 저장</small></span></button>
       <button type="button" class="mode-pick" data-mode="sticker"><i>🧸</i><span>스티커 놀이터<small>배경 6종 · 자동 저장</small></span></button>
       <button type="button" class="mode-pick" data-mode="dots"><i>🔗</i><span>점 잇기<small>숫자 100종</small></span></button>
@@ -2346,16 +2361,33 @@
   }));
 
   const ART_PER_PAGE = 8;
+  let artModalCat = 'basic';
   let artModalPage = 0;
 
+  function getCatPages(cat) {
+    return COLORING_PAGES.filter(p => (p.cat || 'basic') === cat);
+  }
+  function renderArtModalCats() {
+    const cats = window.COLORING_CATS || [{ id: 'basic', name: '🎨 그림책 도안' }];
+    $('art-cats').innerHTML = cats.map(c => {
+      const list = getCatPages(c.id);
+      const hasDraft = list.some(p => savedPageIds.has(p.id));
+      return `<button type="button" class="art-cat-btn${hasDraft ? ' has-draft' : ''}" data-acat="${c.id}" aria-pressed="${c.id === artModalCat}">${c.name} (${list.length})</button>`;
+    }).join('');
+  }
   function renderArtModalPage(pg) {
-    const totalPages = Math.max(1, Math.ceil(COLORING_PAGES.length / ART_PER_PAGE));
+    const cats = window.COLORING_CATS || [{ id: 'basic', name: '🎨 그림책 도안' }];
+    const catObj = cats.find(c => c.id === artModalCat) || cats[0];
+    artModalCat = catObj.id;
+    const list = getCatPages(artModalCat);
+    const totalPages = Math.max(1, Math.ceil(list.length / ART_PER_PAGE));
     artModalPage = Math.max(0, Math.min(totalPages - 1, pg));
     const curK = pageKey(cState.page);
     const start = artModalPage * ART_PER_PAGE;
-    const slice = COLORING_PAGES.slice(start, start + ART_PER_PAGE);
+    const slice = list.slice(start, start + ART_PER_PAGE);
 
-    $('art-modal-title').textContent = `🖼️ 색칠 도안 (${COLORING_PAGES.length}종) · ${artModalPage + 1}/${totalPages}쪽`;
+    renderArtModalCats();
+    $('art-modal-title').textContent = `🖼️ ${catObj.name} (${list.length}종) · ${artModalPage + 1}/${totalPages}쪽`;
 
     const blankBtn = $('art-blank-btn');
     const blankInProg = savedPageIds.has('__blank__');
@@ -2373,7 +2405,7 @@
     $('art-prev').disabled = artModalPage <= 0;
     $('art-next').disabled = artModalPage >= totalPages - 1;
     $('art-pages').innerHTML = Array.from({ length: totalPages }, (_, i) => {
-      const hasDraft = COLORING_PAGES.slice(i * ART_PER_PAGE, (i + 1) * ART_PER_PAGE).some(p => savedPageIds.has(p.id));
+      const hasDraft = list.slice(i * ART_PER_PAGE, (i + 1) * ART_PER_PAGE).some(p => savedPageIds.has(p.id));
       return `<button type="button" class="pg-num${hasDraft ? ' has-draft' : ''}" data-apg="${i}" aria-pressed="${i === artModalPage}">${i + 1}</button>`;
     }).join('');
   }
@@ -2382,12 +2414,20 @@
     if (cState.dirty) saveCurrentColorDraft();
     let targetPg = pg;
     if (typeof targetPg !== 'number') {
-      const curIdx = cState.page ? COLORING_PAGES.findIndex(p => p.id === cState.page.id) : 0;
+      artModalCat = (cState.page && cState.page.cat) || 'basic';
+      const list = getCatPages(artModalCat);
+      const curIdx = cState.page ? list.findIndex(p => p.id === cState.page.id) : 0;
       targetPg = curIdx >= 0 ? Math.floor(curIdx / ART_PER_PAGE) : 0;
     }
     renderArtModalPage(targetPg);
     $('art-modal').hidden = false;
   }
+  $('art-cats').addEventListener('click', e => {
+    const b = e.target.closest('[data-acat]'); if (!b) return;
+    artModalCat = b.dataset.acat;
+    renderArtModalPage(0);
+    sndTap();
+  });
   $('open-art-btn').addEventListener('click', () => openArtModal());
   $('art-close').addEventListener('click', () => { $('art-modal').hidden = true; });
   $('art-modal').addEventListener('click', e => { if (e.target === $('art-modal')) $('art-modal').hidden = true; });
@@ -2409,7 +2449,7 @@
     const dx = e.clientX - artSwipeX;
     artSwipeX = null;
     if (Math.abs(dx) >= 48) {
-      const totalPages = Math.max(1, Math.ceil(COLORING_PAGES.length / ART_PER_PAGE));
+      const totalPages = Math.max(1, Math.ceil(getCatPages(artModalCat).length / ART_PER_PAGE));
       const next = dx < 0 ? artModalPage + 1 : artModalPage - 1;
       if (next >= 0 && next < totalPages) { renderArtModalPage(next); sndTap(); }
     }

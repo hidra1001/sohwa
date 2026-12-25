@@ -1,5 +1,5 @@
 /* 무지개 놀이터 서비스 워커: 오프라인에서도 놀 수 있게 파일을 저장해요 */
-const VERSION = 'rainbow-202612241626';
+const VERSION = 'rainbow-202612260101';
 const CORE = ['./', './index.html', './math.html', './hangul.html', './hangul-strokes.js', './brain.html', './arcade.html', './logic.html', './coding.html', './english.html', './science.html', './music.html', './studio.html', './studio-db.js', './coloring-art.js', './dots-data.js', './common.css', './common.js', './voice.js', './chars.js',
   './img/chars/fairy.png', './img/chars/mermaid.png', './img/chars/genie.png', './img/chars/wizard.png',
   './img/chars/elf.png', './img/chars/vampire.png', './img/chars/hero.png', './img/chars/phantom.png',
@@ -19,6 +19,10 @@ const CORE = ['./', './index.html', './math.html', './hangul.html', './hangul-st
   './img/coloring/pegasus.png', './img/coloring/wizard.png', './img/coloring/robot.png', './img/coloring/alien.png',
   './img/coloring/dolphin.png', './img/coloring/shark.png', './img/coloring/helicopter.png', './img/coloring/excavator.png',
   './img/coloring/bus.png', './img/coloring/balloon.png', './img/coloring/pizza.png', './img/coloring/snowman.png',
+  './img/coloring/tp_heart.png', './img/coloring/tp_star.png', './img/coloring/tp_ribbon.png', './img/coloring/tp_cloud.png',
+  './img/coloring/tp_berry.png', './img/coloring/tp_music.png', './img/coloring/tp_flower.png', './img/coloring/tp_candy.png',
+  './img/coloring/tp_princess.png', './img/coloring/tp_gem.png', './img/coloring/tp_rainbow.png', './img/coloring/tp_moon.png',
+  './img/coloring/tp_kitty.png', './img/coloring/tp_bunny.png', './img/coloring/tp_mermaid.png', './img/coloring/tp_ice.png',
   './layout.css', './layout.js', './fit.js', './audio/list.json', './audio/en/list.json', './qr.png', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

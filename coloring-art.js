@@ -1,5 +1,10 @@
-/* 소화 놀이터 — 그림책 퀄리티 색칠공부 도안(48종 PNG · 6페이지), 원목 모양 퍼즐(10종) (점 잇기 100종은 dots-data.js) */
+/* 소화 놀이터 — 그림책 퀄리티 색칠공부 도안(64종: 그림책 도안 48종 + 티니핑 16종 PNG), 원목 모양 퍼즐(10종) (점 잇기 100종은 dots-data.js) */
 (function () {
+  window.COLORING_CATS = [
+    { id: 'basic',      name: '🎨 그림책 도안' },
+    { id: 'teenieping', name: '💖 티니핑' },
+  ];
+
   window.COLORING_PAGES = [
     /* 1페이지 (1~8) */
     { id: 'cat',            name: '아기 고양이',   ico: '🐱', img: 'img/coloring/cat.png' },
@@ -55,6 +60,24 @@
     { id: 'balloon',        name: '곰돌이 열기구', ico: '🎈', img: 'img/coloring/balloon.png' },
     { id: 'pizza',          name: '스마일 피자',   ico: '🍕', img: 'img/coloring/pizza.png' },
     { id: 'snowman',        name: '겨울 눈사람',   ico: '⛄', img: 'img/coloring/snowman.png' },
+    /* 티니핑 1페이지 (1~8) */
+    { id: 'tp_heart',       name: '하츄핑',        ico: '💖', cat: 'teenieping', img: 'img/coloring/tp_heart.png' },
+    { id: 'tp_star',        name: '반짝핑',        ico: '⭐', cat: 'teenieping', img: 'img/coloring/tp_star.png' },
+    { id: 'tp_ribbon',      name: '샤샤핑',        ico: '🎀', cat: 'teenieping', img: 'img/coloring/tp_ribbon.png' },
+    { id: 'tp_cloud',       name: '포실핑',        ico: '☁️', cat: 'teenieping', img: 'img/coloring/tp_cloud.png' },
+    { id: 'tp_berry',       name: '베리핑',        ico: '🍓', cat: 'teenieping', img: 'img/coloring/tp_berry.png' },
+    { id: 'tp_music',       name: '라라핑',        ico: '🎵', cat: 'teenieping', img: 'img/coloring/tp_music.png' },
+    { id: 'tp_flower',      name: '차차핑',        ico: '🌸', cat: 'teenieping', img: 'img/coloring/tp_flower.png' },
+    { id: 'tp_candy',       name: '말랑핑',        ico: '🍭', cat: 'teenieping', img: 'img/coloring/tp_candy.png' },
+    /* 티니핑 2페이지 (9~16) */
+    { id: 'tp_princess',    name: '로미 공주',     ico: '👑', cat: 'teenieping', img: 'img/coloring/tp_princess.png' },
+    { id: 'tp_gem',         name: '보석핑',        ico: '💎', cat: 'teenieping', img: 'img/coloring/tp_gem.png' },
+    { id: 'tp_rainbow',     name: '무지개핑',      ico: '🌈', cat: 'teenieping', img: 'img/coloring/tp_rainbow.png' },
+    { id: 'tp_moon',        name: '달빛핑',        ico: '🌙', cat: 'teenieping', img: 'img/coloring/tp_moon.png' },
+    { id: 'tp_kitty',       name: '야옹핑',        ico: '🐱', cat: 'teenieping', img: 'img/coloring/tp_kitty.png' },
+    { id: 'tp_bunny',       name: '토끼핑',        ico: '🐰', cat: 'teenieping', img: 'img/coloring/tp_bunny.png' },
+    { id: 'tp_mermaid',     name: '인어핑',        ico: '🧜', cat: 'teenieping', img: 'img/coloring/tp_mermaid.png' },
+    { id: 'tp_ice',         name: '눈꽃핑',        ico: '❄️', cat: 'teenieping', img: 'img/coloring/tp_ice.png' },
   ];
 
   const SPARK = (x, y, s = 1) => `<path d="M${x} ${y - 12 * s} Q${x} ${y} ${x + 12 * s} ${y} Q${x} ${y} ${x} ${y + 12 * s} Q${x} ${y} ${x - 12 * s} ${y} Q${x} ${y} ${x} ${y - 12 * s} Z" fill="#FFF8B8" stroke="#FFB300" stroke-width="1.5"/>`;
